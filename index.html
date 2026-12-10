@@ -73,6 +73,12 @@ a:hover{text-decoration:underline}
    otherwise Safari expands the layout viewport (shrink-to-fit) to fit the
    longest URL and the whole page renders zoomed-out with empty space. */
 .content p,.content li{overflow-wrap:anywhere}
+/* headings and table cells are not covered by the rules above: a question
+   title like "dispatchTouchEvent/onInterceptTouchEvent/onTouchEvent" is one
+   unbreakable 53-char run, and on a phone it widens the whole page the same
+   way the bare source URL did on the Kotlin page (fix round 3). */
+.content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
+.side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:#f9fafb;font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:#f3f4f6;border-radius:4px;padding:1px 5px}
