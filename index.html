@@ -24,7 +24,11 @@ a:hover{text-decoration:underline}
 .topbar .meta{font-size:13px;color:var(--muted);white-space:nowrap}
 .menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;font-size:18px;line-height:1;padding:6px 10px;cursor:pointer;color:var(--text)}
 /* layout */
-.layout{display:flex}
+/* layout: only .content is in normal flow (sidebar/outline are fixed),
+   so plain block layout; flex would let .content refuse to shrink below
+   its widest unbreakable token (long source URLs) and push the whole
+   page wider than the phone screen. */
+.layout{display:block}
 .sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:var(--side-w);background:var(--side-bg);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0 40px;z-index:90}
 .side-title{font-size:17px;font-weight:700;padding:0 20px}
 .side-sub{font-size:12px;color:var(--muted);line-height:1.6;padding:6px 20px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
@@ -56,6 +60,9 @@ a:hover{text-decoration:underline}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
 .table-wrap table{margin:0}
 .content td code,.content th code{overflow-wrap:anywhere}
+/* long bare URLs (sources list) and long inline code must be allowed to
+   break anywhere, or they set the page width on phones. */
+.content a,.content code{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:#f9fafb;font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:#f3f4f6;border-radius:4px;padding:1px 5px}
