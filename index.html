@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Kotlin 面经宝典（中文版）</title>
 <style>
 :root{
@@ -63,6 +63,11 @@ a:hover{text-decoration:underline}
 /* long bare URLs (sources list) and long inline code must be allowed to
    break anywhere, or they set the page width on phones. */
 .content a,.content code{overflow-wrap:anywhere}
+/* the sources list writes URLs as bare text (not links), so the rule above
+   does not cover them: allow breaks inside any paragraph / list item text,
+   otherwise Safari expands the layout viewport (shrink-to-fit) to fit the
+   longest URL and the whole page renders zoomed-out with empty space. */
+.content p,.content li{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:#f9fafb;font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:#f3f4f6;border-radius:4px;padding:1px 5px}
