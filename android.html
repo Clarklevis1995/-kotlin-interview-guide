@@ -5175,14 +5175,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h3 id="_287">简要回答</h3>
 <ol>
 <li><strong>生命周期绑定靠一个“透明 Fragment”</strong>：<code>Glide.with(activity)</code> 会往 Activity 里加一个无界面的 Fragment，用它的生命周期回调来暂停、恢复与清理请求。</li>
-<li><strong>Engine 是加载的总调度</strong>：先查内存缓存与正在用的资源，再查进行中的任务，最后才启动新的解码任务；同一张图多个请求会合并成一个任务。</li>
+<li><strong>Engine 是加载的总调度</strong>：先查活动资源（正在用的资源）与内存缓存，再查进行中的任务，最后才启动新的解码任务；同一张图多个请求会合并成一个任务。</li>
 <li><strong>解码是分阶段的</strong>：<code>DecodeJob</code> 按“内存缓存 → 磁盘缓存 → 原始数据”逐级尝试，每级失败才往下一级走，解码成功后按策略写回缓存。</li>
 <li><strong>缓存是三级</strong>：活动资源（正在显示的弱引用集合）、内存缓存（LRU）、磁盘缓存（DiskLruCache），命中越靠前越快。</li>
 </ol>
 <h3 id="_288">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>生命周期绑定</strong>：<code>Glide.with()</code> 的参数决定生命周期归属：传 Activity/Fragment 时，<code>RequestManagerRetriever</code> 会向对应的 FragmentManager 添加一个 <code>SupportRequestManagerFragment</code>（或 <code>RequestManagerFragment</code>），它把自身的 <code>onStart/onStop/onDestroy</code> 转发给 <code>RequestManager</code>：<code>onStart</code> 恢复请求、<code>onStop</code> 暂停请求、<code>onDestroy</code> 清理请求。传 Application Context 时拿不到页面生命周期，只能拿到一个应用级、不感知页面生命周期的 <code>RequestManager</code>。这就是“<code>Glide.with()</code> 不要传 Application Context”的源码依据。</p>
-<p>② <strong>Engine 的调度</strong>：<code>RequestManager</code> 把加载请求交给 <code>Engine.load()</code>。<code>Engine</code> 内部按顺序查：内存缓存（<code>MemoryCache</code>）→ 活动资源（<code>ActiveResources</code>，正在被某个 View 使用的资源，用弱引用持有）→ 进行中的任务表（<code>jobs</code>，同一 key 已有任务在跑就直接挂回调、不重复加载）→ 都没有才新建 <code>EngineJob</code> 与 <code>DecodeJob</code>，把任务提交到线程池。<code>EngineJob</code> 负责把结果分发给所有等待的回调，<code>DecodeJob</code> 负责真正取数据与解码。</p>
+<p>② <strong>Engine 的调度</strong>：<code>RequestManager</code> 把加载请求交给 <code>Engine.load()</code>。<code>Engine</code> 内部按顺序查：活动资源（<code>ActiveResources</code>，正在被某个 View 使用的资源，用弱引用持有）→ 内存缓存（<code>MemoryCache</code>）→ 进行中的任务表（<code>jobs</code>，同一 key 已有任务在跑就直接挂回调、不重复加载）→ 都没有才新建 <code>EngineJob</code> 与 <code>DecodeJob</code>，把任务提交到线程池。<code>EngineJob</code> 负责把结果分发给所有等待的回调，<code>DecodeJob</code> 负责真正取数据与解码。</p>
 <p>③ <strong>DecodeJob 的分阶段解码</strong>：<code>DecodeJob</code> 的 <code>Stage</code> 按顺序走：<code>INITIALIZE</code> → <code>RESOURCE_CACHE</code>（磁盘里有没有解码好的资源）→ <code>DATA_CACHE</code>（磁盘里有没有原始数据）→ <code>SOURCE</code>（从数据源拉取，如网络或本地文件）→ <code>ENCODE</code>（按策略把结果写回磁盘缓存）→ <code>FINISHED</code>。每一步的取数由 <code>DataFetcherGenerator</code> 负责，解码由 <code>DecodePath</code>（解码器 + 变换 + 转码）负责；图片下采样（<code>Downsampler</code>）在这里按目标尺寸算采样率，避免把大图全尺寸解进内存。</p>
 <p>④ <strong>缓存与 Bitmap 复用</strong>：内存缓存默认是 <code>LruResourceCache</code>（LRU 策略），磁盘缓存默认是基于 <code>DiskLruCache</code> 的实现；解码后的 <code>Bitmap</code> 会进 <code>BitmapPool</code>（<code>LruBitmapPool</code>）复用，减少频繁分配与 GC。<code>DiskCacheStrategy</code> 决定写不写磁盘缓存、写原始数据还是写解码后的资源，面试里常考的 <code>DATA</code>/<code>RESOURCE</code>/<code>ALL</code>/<code>NONE</code> 就是这四个取值的含义。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 生命周期绑定：with() 传 Fragment，请求随 Fragment 走</span>
@@ -5197,7 +5197,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <ul>
 <li>入口：<code>com.bumptech.glide.Glide</code>（<code>with()</code> 各重载）；<code>com.bumptech.glide.RequestManager</code>（请求的创建与生命周期回调 <code>onStart/onStop/onDestroy</code>）。</li>
 <li>生命周期：<code>com.bumptech.glide.manager.RequestManagerRetriever</code>（按参数类型取或建 <code>RequestManager</code>）；<code>com.bumptech.glide.manager.SupportRequestManagerFragment</code> / <code>com.bumptech.glide.manager.RequestManagerFragment</code>（无界面 Fragment，转发生命周期）；<code>com.bumptech.glide.manager.ActivityFragmentLifecycle</code>（生命周期回调分发）。</li>
-<li>调度与解码：<code>com.bumptech.glide.load.engine.Engine</code>（<code>load()</code>：内存缓存 → 活动资源 → 进行中任务 → 新建任务）；<code>com.bumptech.glide.load.engine.EngineJob</code>（结果分发）；<code>com.bumptech.glide.load.engine.DecodeJob</code>（分阶段解码，<code>Stage</code> 枚举）；<code>com.bumptech.glide.load.engine.DecodePath</code>（解码 + 变换 + 转码）。</li>
+<li>调度与解码：<code>com.bumptech.glide.load.engine.Engine</code>（<code>load()</code>：活动资源 → 内存缓存 → 进行中任务 → 新建任务）；<code>com.bumptech.glide.load.engine.EngineJob</code>（结果分发）；<code>com.bumptech.glide.load.engine.DecodeJob</code>（分阶段解码，<code>Stage</code> 枚举）；<code>com.bumptech.glide.load.engine.DecodePath</code>（解码 + 变换 + 转码）。</li>
 <li>缓存：<code>com.bumptech.glide.load.engine.cache.MemoryCache</code>（接口，内存缓存）；<code>com.bumptech.glide.load.engine.cache.DiskCache</code>（接口，磁盘缓存）；<code>com.bumptech.glide.load.engine.executor.GlideExecutor</code>（解码与磁盘 IO 线程池）。</li>
 </ul>
 <p><strong>面试常问点</strong></p>
@@ -5209,7 +5209,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h3 id="_289">面试官常追问</h3>
 <ul>
 <li>Glide 是怎么感知生命周期的？——<code>RequestManagerRetriever</code> 往页面里加一个无界面 Fragment，它的 <code>onStart/onStop/onDestroy</code> 转发给 <code>RequestManager</code>。</li>
-<li>内存缓存、活动资源、磁盘缓存的查找顺序？——<code>Engine.load()</code> 先内存缓存，再活动资源，再进行中任务，最后才新建解码任务；解码内部再按磁盘资源缓存 → 磁盘数据缓存 → 原始数据源逐级尝试。</li>
+<li>内存缓存、活动资源、磁盘缓存的查找顺序？——<code>Engine.load()</code> 先活动资源，再内存缓存，再进行中任务，最后才新建解码任务；解码内部再按磁盘资源缓存 → 磁盘数据缓存 → 原始数据源逐级尝试。</li>
 <li>大图是怎么避免 OOM 的？——按目标尺寸下采样（<code>Downsampler</code>）、<code>BitmapPool</code> 复用、内存缓存 LRU 有上限；不要绕过采样直接加载原图。</li>
 </ul>
 <h2 id="74-coil">7.4 Coil 代码解读：拦截器链、协程、内存与磁盘缓存？</h2>
