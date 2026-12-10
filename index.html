@@ -23,6 +23,11 @@ a:hover{text-decoration:underline}
 .topbar .spacer{flex:1}
 .topbar .meta{font-size:13px;color:var(--muted);white-space:nowrap}
 .menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;font-size:18px;line-height:1;padding:6px 10px;cursor:pointer;color:var(--text)}
+/* book switcher */
+.book-nav{display:flex;gap:4px;margin-left:4px}
+.book-nav a{font-size:13px;color:var(--muted);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.book-nav a:hover{color:var(--text);text-decoration:none;background:#f3f4f6}
+.book-nav a.active{color:var(--brand-dark);background:#eef7f2;font-weight:700}
 /* layout */
 /* layout: only .content is in normal flow (sidebar/outline are fixed),
    so plain block layout; flex would let .content refuse to shrink below
@@ -103,6 +108,7 @@ strong{font-weight:700}
 }
 @media (max-width:480px){
   .topbar .ver{display:none}
+  .book-nav a{padding:5px 7px}
 }
 
 pre { line-height: 125%; }
@@ -186,6 +192,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   <button class="menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
   <span class="brand">Kotlin <b>面经宝典</b></span>
   <span class="ver">中文版 · Kotlin 1.9+ / 2.x</span>
+  <nav class="book-nav" aria-label="切换宝典">
+    <a href="index.html" class="active">Kotlin</a>
+    <a href="android.html">Android</a>
+  </nav>
   <span class="spacer"></span>
   <span class="meta">正文 100 道 + 附录速记 30 道</span>
 </header>
