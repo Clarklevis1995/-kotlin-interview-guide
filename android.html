@@ -318,6 +318,16 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <a class="side-q" href="#610-android-16" data-target="610-android-16">6.10 折叠屏与桌面模式（Android 16 桌面窗口）</a>
 <a class="side-q" href="#611-onbackinvokedcallback" data-target="611-onbackinvokedcallback">6.11 预测式返回手势与 OnBackInvokedCa…</a>
 <a class="side-q" href="#612-material-3-expressive" data-target="612-material-3-expressive">6.12 Material 3 Expressive 与新…</a>
+<a class="side-q" href="#613-expectactual-source-set" data-target="613-expectactual-source-set">6.13 expect/actual 机制与 source…</a>
+<a class="side-q" href="#614-kotlinnative-ios" data-target="614-kotlinnative-ios">6.14 Kotlin/Native 内存模型与 iOS …</a>
+<a class="side-q" href="#615-kmp-flow-suspendflow-swift" data-target="615-kmp-flow-suspendflow-swift">6.15 KMP + 协程/Flow 跨端：suspend…</a>
+<a class="side-q" href="#616-kmp-ktorkotlinxserializationsqldelight" data-target="616-kmp-ktorkotlinxserializationsqldelight">6.16 KMP 网络与数据层：Ktor、kotlinx.…</a>
+<a class="side-q" href="#617-kmp-koinviewmodel" data-target="617-kmp-koinviewmodel">6.17 KMP 依赖注入与共享架构：Koin、ViewM…</a>
+<a class="side-q" href="#618-ios-frameworkxcframeworkcocoapodsspm" data-target="618-ios-frameworkxcframeworkcocoapodsspm">6.18 iOS 端集成与发布：Framework/XCF…</a>
+<a class="side-q" href="#619-kmp-gradle-multiplatform-plugintargetscinterop" data-target="619-kmp-gradle-multiplatform-plugintargetscinterop">6.19 KMP 构建与 Gradle 配置：multip…</a>
+<a class="side-q" href="#620-cmp-ui" data-target="620-cmp-ui">6.20 CMP 共享 UI 的边界与实战差异</a>
+<a class="side-q" href="#621-kmp" data-target="621-kmp">6.21 KMP 落地策略与常见踩坑</a>
+<a class="side-q" href="#622-kmp" data-target="622-kmp">6.22 KMP 选型决策：什么时候该用、什么时候不该用</a>
 </div>
 <div class="side-group">
 <a class="side-chapter" href="#7">第 7 章 常用开源库代码解读</a>
@@ -338,7 +348,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <a class="side-chapter" href="#30">附录：高频速记 30 题</a>
 </div>
 <div class="side-group">
-<a class="side-chapter" href="#_318">资料来源</a>
+<a class="side-chapter" href="#_348">资料来源</a>
 </div>
 </nav>
 <div class="scrim" id="scrim"></div>
@@ -353,7 +363,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <hr />
 <h2 id="_1">学习路线</h2>
 <blockquote>
-<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 100 道题，而是每道题都能讲清原理、通过追问。</p>
+<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 110 道题，而是每道题都能讲清原理、通过追问。</p>
 </blockquote>
 <p><strong>学习原则：每一阶段都要有“能交付的东西”。</strong> 只看题很容易出现一种错觉：名词都认识，面试一追问就卡住。下面的“完成标志”比“看完多少题”更重要：每学完一章，合上书把该章的“简要回答”口述一遍，卡住的地方就是你的缺口。</p>
 <h3 id="ui">第一阶段：基础与 UI，把四大组件和渲染链路练成基本功</h3>
@@ -4535,7 +4545,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h1 id="6">第 6 章 新技术</h1>
 <h2 id="_242">全景</h2>
 <p>本章讲的是“新”——不是追热点，而是面试里用来区分“只会做业务”和“跟得上平台演进”的那部分。第 5 章（并发：协程与 Flow）讲的是基本功，本章讲的是基本功长在什么新土壤上：Compose 是现在写 UI 的默认方式，KMP/CMP 决定了跨端逻辑怎么写，端侧 AI 与 Agent 是近两年高频出现的新方向，隐私合规与性能工具则是每个大厂都会反复问的“工程素养”。第 7 章讲开源库源码，本章讲平台本身的变化；两章合起来，回答的是“你对 Android 现在是什么样子有没有概念”。</p>
-<p>本章按“UI → 跨端 → AI → 合规 → 性能工具 → 系统版本 → 形态与设计”的逻辑排布：先把 Compose 的声明式模型、状态与性能讲透（6.1–6.3），再讲跨端（6.4）与端侧 AI（6.5），然后是隐私合规（6.6）与性能分析工具（6.7–6.8），最后落到具体版本行为变化（6.9）、新形态设备（6.10–6.11）与设计语言（6.12）。刷的时候不用按顺序死记，6.1–6.3 是必答题，6.9–6.11 适合结合自己项目的 targetSdk 讲，6.5 讲不清细节时宁可讲清边界、不要硬编。</p>
+<p>本章按“UI → 跨端 → AI → 合规 → 性能工具 → 系统版本 → 形态与设计”的逻辑排布：先把 Compose 的声明式模型、状态与性能讲透（6.1–6.3），再讲跨端（6.4、6.13–6.22）与端侧 AI（6.5），然后是隐私合规（6.6）与性能分析工具（6.7–6.8），最后落到具体版本行为变化（6.9）、新形态设备（6.10–6.11）与设计语言（6.12）。刷的时候不用按顺序死记，6.1–6.3 是必答题，6.9–6.11 适合结合自己项目的 targetSdk 讲，6.5 讲不清细节时宁可讲清边界、不要硬编。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -4554,6 +4564,21 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <td>跨端</td>
 <td>KMP/CMP、expect/actual、共享逻辑</td>
 <td>6.4</td>
+</tr>
+<tr>
+<td>KMP 机制深入</td>
+<td>expect/actual、source set、内存模型、iOS 互操作</td>
+<td>6.13、6.14</td>
+</tr>
+<tr>
+<td>KMP 跨端能力</td>
+<td>协程/Flow、Ktor、序列化、SQLDelight、依赖注入</td>
+<td>6.15、6.16、6.17</td>
+</tr>
+<tr>
+<td>KMP 落地</td>
+<td>iOS 集成、Gradle 构建、CMP 边界、踩坑、选型</td>
+<td>6.18、6.19、6.20、6.21、6.22</td>
 </tr>
 <tr>
 <td>端侧 AI 与 Agent</td>
@@ -5027,13 +5052,322 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>应用侧怎么落地？——升级 Material 3 组件库、跟随动态取色与设计 token、低版本靠组件库兼容回退，不要手写两套 UI。</li>
 <li>升级后最容易出什么问题？——自定义主题与自定义样式和新版组件冲突，需要回归检查；动效要尊重系统的减弱动效设置。</li>
 </ul>
-<h3 id="_279">知识拓展</h3>
+<h2 id="613-expectactual-source-set">6.13 expect/actual 机制与 source set 结构？</h2>
+<h3 id="_279">简要回答</h3>
+<ol>
+<li><strong>expect/actual 是 KMP 的平台分界机制</strong>：<code>commonMain</code> 里用 <code>expect</code> 声明“需要一个平台实现”，各平台 source set 里用 <code>actual</code> 提供实现，编译期强制每个目标平台都有实现。</li>
+<li><strong>source set 是分层的</strong>：<code>commonMain</code> 放全平台共享的代码；中间层（如 <code>appleMain</code>）放一组平台共享的代码；<code>androidMain</code>、<code>iosMain</code> 放单平台的代码。</li>
+<li><strong>expect 可以声明函数、属性、类</strong>：<code>actual</code> 可以用 <code>typealias</code> 把平台已有的类型直接对接上，不用再包一层。</li>
+<li><strong>不是所有平台差异都要走 expect/actual</strong>：纯逻辑差异用接口 + 注入更灵活，expect/actual 留给“必须在编译期按平台分叉”的平台能力。</li>
+</ol>
+<h3 id="_280">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>source set 的层级</strong>：声明 <code>androidTarget()</code>、<code>iosArm64()</code>、<code>iosSimulatorArm64()</code> 后，Gradle 会生成对应的 source set：<code>commonMain</code>（全平台）、<code>androidMain</code>、<code>iosArm64Main</code>/<code>iosSimulatorArm64Main</code>，以及中间层（如 <code>appleMain</code>，由 iOS 与 macOS 目标共享；<code>nativeMain</code>，由所有 Native 目标共享）。依赖声明也在 source set 层级：<code>commonMain</code> 的依赖所有平台可见，平台 source set 的依赖只对该平台可见。</p>
+<p>② <strong>expect/actual 的三种形态</strong>：函数（<code>expect fun</code> / <code>actual fun</code>）、属性（<code>expect val</code> / <code>actual val</code>）、类（<code>expect class</code> / <code>actual class</code> 或 <code>actual typealias</code>）。编译器按目标平台逐个检查：某个平台缺了 <code>actual</code>，编译直接失败。</p>
+<p>③ <strong>typealias 的用法</strong>：平台上已有现成类型时，<code>actual</code> 可以用 <code>typealias</code> 把它对接到 <code>expect</code> 声明的类上，不用再包一层；包一层反而多一次转发与一次出错机会。</p>
+<p>④ <strong>expect/actual vs 接口注入</strong>：expect/actual 适合“平台能力”本身（取设备名、读文件路径、取系统时间）；业务逻辑的差异（不同平台不同的缓存策略）更适合在 common 代码里定义接口、由各平台在初始化时注入实现——后者更好测试，也更容易在 <code>commonTest</code> 里换假实现。</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// commonMain</span>
+<span class="kd">expect</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getPlatformName</span><span class="p">():</span><span class="w"> </span><span class="kt">String</span>
+<span class="kd">expect</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">currentTimeMillis</span><span class="p">():</span><span class="w"> </span><span class="kt">Long</span>
+
+<span class="c1">// androidMain</span>
+<span class="kd">actual</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getPlatformName</span><span class="p">():</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Android"</span>
+<span class="kd">actual</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">currentTimeMillis</span><span class="p">():</span><span class="w"> </span><span class="kt">Long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">System</span><span class="p">.</span><span class="na">currentTimeMillis</span><span class="p">()</span>
+
+<span class="c1">// iosMain</span>
+<span class="kd">actual</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getPlatformName</span><span class="p">():</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"iOS"</span>
+<span class="kd">actual</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">currentTimeMillis</span><span class="p">():</span><span class="w"> </span><span class="kt">Long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">NSDate</span><span class="p">().</span><span class="na">timeIntervalSince1970</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">1000</span><span class="p">).</span><span class="na">toLong</span><span class="p">()</span>
+</code></pre></div>
+
+<p>⑤ <strong>编译期的检查范围</strong>：expect/actual 只保证“每个平台都有实现”，不保证“各平台实现行为一致”——两个平台的 <code>actual</code> 返回不同格式、不同单位，编译器不会管，行为一致性要靠测试（<code>commonTest</code> + 平台测试）保证。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>expect/actual 不是运行时分支</strong>：它是编译期机制；写 <code>if (platform == IOS) ... else ...</code> 的运行时判断是另一回事，不要混淆。
+② <strong>commonMain 里不能引用平台 API</strong>：引用了只有 <code>androidMain</code> 才有的类，编译 common 代码就失败。
+③ <strong>中间层 source set 的名字由 targets 决定</strong>：只配了 <code>iosArm64</code>/<code>iosSimulatorArm64</code> 时才有 <code>appleMain</code> 层；不要凭空写不存在的 source set 名。
+④ <strong>actual 的签名必须与 expect 完全一致</strong>：参数、返回值、可见性对不上就编译失败；改 <code>expect</code> 要同步改所有平台的 <code>actual</code>。</p>
+<h3 id="_281">面试官常追问</h3>
+<ul>
+<li>source set 是怎么分层的？——<code>commonMain</code> 全平台共享，中间层（如 <code>appleMain</code>）给一组平台共享，平台 source set 只对自己可见；依赖也按层级声明。</li>
+<li>expect/actual 和接口注入怎么选？——平台能力本身用 expect/actual；业务逻辑差异用接口 + 注入，后者好测试、好换实现。</li>
+<li>漏写某个平台的 actual 会怎样？——编译失败，编译期就暴露，不会等到运行时。</li>
+<li>actual 能用 typealias 吗？——能，平台已有类型可直接 <code>typealias</code> 对接，不用再包一层。</li>
+</ul>
+<h2 id="614-kotlinnative-ios">6.14 Kotlin/Native 内存模型与 iOS 互操作？</h2>
+<h3 id="_282">简要回答</h3>
+<ol>
+<li><strong>新内存模型（Kotlin 1.7.20 起默认）</strong>：对象可在多线程间自由共享，不用再 freeze；旧模型要求跨线程共享的对象必须冻结，冻结后不可变。</li>
+<li><strong>内存管理是自动的</strong>：Kotlin/Native 用引用计数 + 循环回收器管理对象，不用手动 retain/release；与 ObjC 对象互操作时按 ARC 规则走。</li>
+<li><strong>互操作有边界</strong>：Swift/ObjC 能看到的 Kotlin API 是子集——suspend 函数、带泛型的复杂签名、Kotlin 特有的类型不会出现在生成的头文件里。</li>
+<li><strong>空安全与异常要转译</strong>：Kotlin 的可空类型映射为 ObjC 的 nullable；Kotlin 抛出的异常不会自动转成 Swift 的 NSError，错误要转成返回值或回调。</li>
+</ol>
+<h3 id="_283">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>旧模型 vs 新模型</strong>：旧内存模型下对象默认绑定在创建它的线程，跨线程共享要 freeze，freeze 后对象图整体不可变，写操作会抛异常；新内存模型取消了这些限制，对象可在任意线程访问和修改，代价是开发者要自己保证线程安全（与 JVM 上的规则一致）。Kotlin 1.7.20 起新模型是默认，面试里说“现在不用 freeze 了”要补一句“线程安全责任回到了开发者手里”。</p>
+<p>② <strong>引用计数与循环回收</strong>：Kotlin/Native 用自动引用计数管理对象，循环引用由周期性的循环回收器处理；与 ObjC 对象互相持有时，同样要注意循环引用（例如 Kotlin 对象持有 Swift 回调、Swift 侧又持有 Kotlin 对象）。</p>
+<p>③ <strong>ObjC 头文件里有什么</strong>：Kotlin/Native 编译 Framework 时生成 ObjC 头文件，Swift 通过它调用。可见的是：类、函数、属性、枚举；不可见或受限的是：suspend 函数（不生成）、泛型函数/类（部分受限）、Kotlin 的扩展函数（不生成）、<code>Unit</code> 返回值映射为 <code>void</code>。想在 Swift 侧用 suspend，要在共享层包一层回调式 API 或用社区方案。</p>
+<p>④ <strong>类型映射要点</strong>：Kotlin <code>String</code> 对应 <code>NSString</code>；<code>Int</code> 按平台对应 <code>NSNumber</code>/<code>NSInteger</code>；可空类型对应 nullable 注解；Kotlin 集合（<code>List</code>/<code>Map</code>）映射为不可变的 <code>NSArray</code>/<code>NSDictionary</code>——Swift 侧拿到的是只读集合，改它不会影响 Kotlin 侧。</p>
+<p>⑤ <strong>命名与可见性</strong>：Kotlin 的 <code>internal</code> 不会暴露给 Swift；公开 API 的命名要按 Swift 习惯（驼峰、无下划线），否则 Swift 侧调用起来别扭；包名与类名冲突时要在共享模块里提前规划。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要说“KMP 在 iOS 上还是老内存模型”</strong>：1.7.20 起新模型是默认，freeze 是历史包袱。
+② <strong>不要在共享层 API 里直接暴露 suspend 函数给 Swift</strong>：头文件里根本没有，Swift 调不到。
+③ <strong>Kotlin 集合到 Swift 侧是只读拷贝</strong>：不要以为改了 Swift 侧的数组就改了 Kotlin 侧的数据。
+④ <strong>跨边界不要抛异常</strong>：错误用 Result、sealed 接口或回调传回 Swift 侧。</p>
+<h3 id="_284">面试官常追问</h3>
+<ul>
+<li>新内存模型改了什么？——取消了 freeze 限制，对象可跨线程共享；线程安全责任回到开发者手里，与 JVM 规则一致。</li>
+<li>Swift 为什么调不到 suspend 函数？——Kotlin/Native 不把 suspend 函数导出到 ObjC 头文件；要在共享层包回调式 API 或用社区的协程桥接方案。</li>
+<li>Kotlin 的异常能抛到 Swift 吗？——不能自动转换，未捕获会崩溃；共享层对外用 Result 或回调承载错误。</li>
+<li>Kotlin 对象和 Swift 对象互相持有会怎样？——同样有循环引用风险，两侧都要注意弱引用与及时释放。</li>
+</ul>
+<h2 id="615-kmp-flow-suspendflow-swift">6.15 KMP + 协程/Flow 跨端：suspend、Flow 在 Swift 侧怎么消费？</h2>
+<h3 id="_285">简要回答</h3>
+<ol>
+<li><strong>协程与 Flow 的逻辑可以全放共享层</strong>：Repository 里写 suspend 函数、暴露 <code>StateFlow</code>/<code>SharedFlow</code>，Android 与 iOS 共用同一套数据流。</li>
+<li><strong>suspend 函数 Swift 调不到</strong>：共享层对外要包一层回调式 API，或用社区的协程桥接方案生成 Swift 友好的包装。</li>
+<li><strong>Flow 在 Swift 侧要“订阅”</strong>：<code>StateFlow</code> 的值、<code>SharedFlow</code> 的事件都要通过包装器转成 Swift 能订阅的形式，不能直接在 Swift 里 collect。</li>
+<li><strong>作用域要分平台</strong>：Android 用 <code>viewModelScope</code>，iOS 侧要在合适的生命周期里启动与取消收集，避免泄漏。</li>
+</ol>
+<h3 id="_286">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>共享层的标准写法</strong>：Repository 暴露 <code>suspend fun load(): Data</code> 和 <code>val state: StateFlow&lt;UiState&gt;</code>；UseCase 里组合多个 Flow；这些代码完全在 <code>commonMain</code>，与平台无关。Android 侧用 <code>viewModelScope.launch { repo.state.collect { ... } }</code> 直接消费。</p>
+<p>② <strong>suspend 的桥接</strong>：Swift 侧调不到 suspend 函数。两种做法：一是共享层再包一层回调式 API，如 <code>fun loadData(onResult: (Result&lt;Data&gt;) -&gt; Unit)</code>，内部用协程实现；二是用社区方案（如 KMP-NativeCoroutines）在编译期生成 Swift 可调的包装（把 suspend 转成带 completionHandler 的方法、把 Flow 转成可订阅的包装）。面试里两种都要提到，并说清“回调式最稳、社区方案最省事但要多一个依赖”。</p>
+<p>③ <strong>Flow 的订阅</strong>：<code>StateFlow</code> 在 Swift 侧的典型用法是包装后订阅值的变化；<code>SharedFlow</code> 的事件流同样要包装。注意线程：回调可能发生在后台线程，更新 UI 前要切回主线程；订阅要在界面消失时取消，否则共享层的 Flow 一直有人订阅、相关协程不结束。</p>
+<p>④ <strong>作用域与生命周期</strong>：Android 侧作用域跟 ViewModel 走（<code>viewModelScope</code>）；iOS 侧没有 ViewModel 的等价物，通常在 ViewController/<code>ObservableObject</code> 里持有收集任务，在 deinit 或 onDisappear 时取消；不要在共享层持有“全局不取消”的作用域去跑界面相关的收集。</p>
+<p>⑤ <strong>调度器</strong>：<code>Dispatchers.Default</code>/<code>IO</code> 在各平台都有对应实现；<code>Dispatchers.Main</code> 在 iOS 上对应主线程，可用于回主线程更新 UI。不要在共享层写“切到 Android 主线程”这种平台假设。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要在共享层 API 直接暴露 suspend 给 Swift</strong>：Swift 侧看不到，是“不存在”，不是“调了会崩”。
+② <strong>Flow 订阅忘取消</strong>：iOS 侧界面消失后还订阅着，协程不结束、内存不释放。
+③ <strong>回调线程假设</strong>：共享层回调不保证在主线程，Swift 侧更新 UI 前要自己切主线程。
+④ <strong>不要在共享层用 Android 的 viewModelScope</strong>：作用域是平台概念，共享层只负责数据流，作用域由各平台持有。</p>
+<h3 id="_287">面试官常追问</h3>
+<ul>
+<li>suspend 函数 Swift 侧怎么调？——直接调不到；包回调式 API 或用社区桥接方案生成包装。</li>
+<li>StateFlow 在 iOS 侧怎么消费？——通过包装器订阅值的变化，界面消失时取消订阅，回调里切主线程再更新 UI。</li>
+<li>共享层的协程作用域谁持有？——各平台持有：Android 用 <code>viewModelScope</code>，iOS 在界面生命周期里启动与取消。</li>
+<li>Dispatchers.Main 在 iOS 上能用吗？——能，对应主线程；但不要在共享层假设调用方的线程模型。</li>
+</ul>
+<h2 id="616-kmp-ktorkotlinxserializationsqldelight">6.16 KMP 网络与数据层：Ktor、kotlinx.serialization、SQLDelight？</h2>
+<h3 id="_288">简要回答</h3>
+<ol>
+<li><strong>网络层用 Ktor Client</strong>：同一套请求代码跑在各平台，引擎按平台选——Android 用 OkHttp，iOS 用 Darwin，纯 Kotlin 场景用 CIO。</li>
+<li><strong>序列化用 kotlinx.serialization</strong>：数据类加 <code>@Serializable</code>，JSON 解析逻辑全在共享层；<code>Json</code> 配置（如 <code>ignoreUnknownKeys</code>）也在共享层统一。</li>
+<li><strong>本地存储用 SQLDelight</strong>：<code>.sq</code> 文件写 SQL，编译期生成类型安全的 Kotlin API；驱动按平台选——Android 用 <code>AndroidSqliteDriver</code>，iOS 用 <code>NativeSqliteDriver</code>，JVM 用 <code>JdbcSqliteDriver</code>。</li>
+<li><strong>分层</strong>：网络、序列化、缓存策略都在共享层；平台只提供引擎与驱动这两类“插头”。</li>
+</ol>
+<h3 id="_289">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>Ktor 的引擎选择</strong>：Ktor Client 的 API 跨平台一致，真正发请求的引擎按平台配：Android 用 OkHttp 引擎（复用 OkHttp 生态、拦截器与连接池），iOS 用 Darwin 引擎（走 NSURLSession，与系统网络栈一致），桌面/JVM 场景常用 CIO（纯 Kotlin 实现）。面试里要讲清“引擎是平台实现，请求逻辑是共享的”。</p>
+<p>② <strong>ContentNegotiation + Json</strong>：Ktor 的 ContentNegotiation 插件配 kotlinx.serialization 的 <code>Json</code>，响应体自动反序列化成数据类；<code>Json</code> 的配置（<code>ignoreUnknownKeys</code>、<code>isLenient</code>、<code>encodeDefaults</code>）在共享层统一配一次，各平台行为一致——服务端多返回字段时，<code>ignoreUnknownKeys</code> 能避免解析崩掉。</p>
+<p>③ <strong>SQLDelight 的工作方式</strong>：<code>.sq</code> 文件里写 SQL，编译期生成对应的 Kotlin 接口与实现，查询返回类型安全的实体；迁移用 <code>.sq</code> 的版本号管理。驱动按平台选：<code>AndroidSqliteDriver</code>、<code>NativeSqliteDriver</code>、<code>JdbcSqliteDriver</code>。缓存策略（先读缓存再拉网络、过期刷新）写在 Repository 层，全平台同一套。</p>
+<p>④ <strong>数据层分层</strong>：API 接口（Ktor）→ DTO（<code>@Serializable</code>）→ 领域模型 → Repository（组合网络与本地）→ 暴露 Flow；这一层完全在 <code>commonMain</code>，Android 与 iOS 只消费，不重复写。</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// commonMain</span>
+<span class="nd">@Serializable</span>
+<span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">UserDto</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span>
+
+<span class="kd">class</span><span class="w"> </span><span class="nc">UserRepository</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">client</span><span class="p">:</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">,</span><span class="w"> </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">db</span><span class="p">:</span><span class="w"> </span><span class="n">AppDatabase</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getUser</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="n">client</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">"https://api.example.com/users/</span><span class="si">$</span><span class="n">id</span><span class="s">"</span><span class="p">).</span><span class="na">body</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>引擎不要配错平台</strong>：iOS 上配 OkHttp 引擎编不过（OkHttp 是 JVM 的），iOS 用 Darwin。
+② <strong>ignoreUnknownKeys 忘开</strong>：服务端加字段就解析失败，这是线上最常见的崩法之一。
+③ <strong>SQLDelight 的驱动不要混用</strong>：<code>AndroidSqliteDriver</code> 只能在 Android 侧，iOS 侧要用 <code>NativeSqliteDriver</code>，驱动是平台“插头”。
+④ <strong>不要在共享层写平台网络细节</strong>：证书校验、代理、网络状态监听这类能力走 expect/actual 或注入，不要把平台 API 漏进 <code>commonMain</code>。</p>
+<h3 id="_290">面试官常追问</h3>
+<ul>
+<li>Ktor 在各平台用什么引擎？——Android OkHttp、iOS Darwin、纯 Kotlin 用 CIO；请求逻辑共享、引擎是平台实现。</li>
+<li>服务端多返回字段，解析会崩吗？——<code>Json</code> 配 <code>ignoreUnknownKeys</code> 就不会；这是共享层统一配的。</li>
+<li>SQLDelight 的驱动怎么选？——Android 用 <code>AndroidSqliteDriver</code>，iOS 用 <code>NativeSqliteDriver</code>，JVM 用 <code>JdbcSqliteDriver</code>。</li>
+<li>缓存策略放哪层？——Repository 层，全平台同一套，平台不重复写。</li>
+</ul>
+<h2 id="617-kmp-koinviewmodel">6.17 KMP 依赖注入与共享架构：Koin、ViewModel 归属？</h2>
+<h3 id="_291">简要回答</h3>
+<ol>
+<li><strong>共享层首选构造器注入</strong>：Repository、UseCase 靠构造函数传依赖，不依赖容器，<code>commonTest</code> 里直接传假实现就能测。</li>
+<li><strong>容器用 Koin 这类支持多平台的方案</strong>：模块定义写在 <code>commonMain</code>，各平台只提供平台相关的依赖（如 Context、数据库驱动）。</li>
+<li><strong>ViewModel 不共享</strong>：Android 用 androidx ViewModel，iOS 用 <code>ObservableObject</code> 桥接；共享的是 ViewModel 底下的 UseCase 与 <code>StateFlow</code>。</li>
+<li><strong>不要在共享层放带平台状态的单例</strong>：单例的生命周期跨平台不一致，平台状态要由各平台在初始化时注入。</li>
+</ol>
+<h3 id="_292">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>构造器注入优先</strong>：共享模块里 Repository、UseCase、数据源都用构造函数传参，不引入容器也能跑；测试时直接 new 假实现。这就是 KMP 共享层最稳的做法，也是面试里最该先讲的。</p>
+<p>② <strong>Koin 的多平台用法</strong>：Koin 支持 KMP，模块定义（<code>module { single { ... } }</code>）写在 <code>commonMain</code>；平台相关的依赖（如 Android 的 Context、iOS 的数据库路径）由各平台的模块提供，再在应用启动时把两层模块拼起来。注意 Koin 的版本要与 Kotlin 版本对齐，升级 Kotlin 时要一起核 Koin 的兼容。</p>
+<p>③ <strong>ViewModel 的归属</strong>：androidx 的 ViewModel 是 Android 专属，不进共享层。常见做法是共享层暴露 UseCase + <code>StateFlow</code>，Android 侧写一个薄 ViewModel 转一层，iOS 侧用 <code>ObservableObject</code> 持有共享的状态流并转发给 SwiftUI。这样“状态逻辑共享、生命周期各管各的”。</p>
+<p>④ <strong>单例与状态</strong>：共享层可以放无状态的单例（如 <code>Json</code> 配置、常量），但不要放持有平台状态的单例（网络状态、登录态缓存）——各平台的进程模型与生命周期不同，状态的初始化与清理时机要由平台侧控制，共享层只提供“怎么存、怎么清”的方法。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要把 androidx ViewModel 塞进共享层</strong>：它是 Android 专属，<code>commonMain</code> 编不过。
+② <strong>不要在共享层直接 new 平台对象</strong>：Context、<code>NSUserDefaults</code> 这类平台对象必须从平台侧注入。
+③ <strong>Koin 模块不要全堆在 commonMain</strong>：平台依赖放平台模块，启动时再拼，混在一起会让 common 代码碰平台 API。
+④ <strong>单例不要藏平台状态</strong>：登录态、缓存这类状态放共享单例里，清理时机与多进程行为会失控。</p>
+<h3 id="_293">面试官常追问</h3>
+<ul>
+<li>共享层怎么做依赖注入？——优先构造器注入；要用容器就选支持多平台的 Koin，模块分 common 与平台两层。</li>
+<li>ViewModel 能共享吗？——不能直接共享；共享 UseCase 与 <code>StateFlow</code>，ViewModel 各平台自己写薄薄一层。</li>
+<li>平台相关的依赖怎么给共享层？——初始化时注入，平台模块提供 Context、驱动这类“插头”。</li>
+<li>共享单例能放状态吗？——无状态的可以；带平台状态的不行，生命周期与清理时机由平台侧控制。</li>
+</ul>
+<h2 id="618-ios-frameworkxcframeworkcocoapodsspm">6.18 iOS 端集成与发布：Framework/XCFramework、CocoaPods/SPM、包体积？</h2>
+<h3 id="_294">简要回答</h3>
+<ol>
+<li><strong>产物是 Framework</strong>：Kotlin/Native 把共享模块编成 iOS 可用的 Framework，Xcode 工程直接引用。</li>
+<li><strong>多架构用 XCFramework</strong>：真机（arm64）与模拟器（arm64/x86_64）是不同 slice，打包成 XCFramework 一次分发；Gradle 的 XCFramework 任务负责聚合。</li>
+<li><strong>接入方式二选一</strong>：CocoaPods 插件生成 podspec、Xcode 侧 pod install；或把 XCFramework 作为 binaryTarget 写进 Package.swift 走 SPM。</li>
+<li><strong>包体积要讲清构成</strong>：Framework 里含 Kotlin 运行时与标准库，体积比纯 Swift 壳大；但共享得越多、分摊成本越低，不能只看绝对值。</li>
+</ol>
+<h3 id="_295">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>产物链路</strong>：共享模块经 Kotlin/Native 编译成 Framework（<code>.framework</code>），里面是共享代码编译后的机器码 + Kotlin 运行时 + 标准库；Xcode 工程把它当作普通 Framework 链接，Swift 代码 import 后直接调用。</p>
+<p>② <strong>XCFramework 的必要性</strong>：真机与模拟器架构不同，单个 Framework 只含一种架构；XCFramework 把多个 slice（真机 arm64、模拟器 arm64、模拟器 x86_64）包在一起，Xcode 按目标自动选 slice。Gradle 提供 XCFramework 任务聚合各架构的 Framework，产物可直接分发给 iOS 团队。</p>
+<p>③ <strong>CocoaPods 接入</strong>：Kotlin 的 CocoaPods 插件会生成 podspec，Xcode 工程 pod install 后拿到 Framework；优点是与 iOS 团队现有流程一致，缺点是多一层 CocoaPods 的同步与缓存。SPM 接入：把 XCFramework 作为 binaryTarget 写进 Package.swift，Xcode 直接解析；优点是无需 CocoaPods，缺点是 XCFramework 的更新要手动换文件或走内部托管。</p>
+<p>④ <strong>Debug 与 Release</strong>：开发期用 Debug Framework（编得快、带调试信息），发布用 Release Framework（优化过、体积更小）；iOS 侧构建时 Gradle 会按配置编对应的 Framework，CI 上要分开配，不要拿 Debug 包去提审。</p>
+<p>⑤ <strong>包体积</strong>：Framework 的体积由三部分构成——共享代码本身、Kotlin 运行时与标准库、以及导出的 ObjC 头信息。共享代码越少，运行时占比越高，体感“为一点逻辑付出很大体积”；共享得越多，分摊越划算。面试里不要报具体 MB 数（随 Kotlin 版本与共享量变化），讲清构成与分摊逻辑即可。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要只给一个架构的 Framework</strong>：真机包与模拟器包分开，iOS 团队联调时缺 slice 会直接链接失败。
+② <strong>Debug 包不要提审</strong>：体积大、没优化，发布必须用 Release 配置编出的 Framework。
+③ <strong>CocoaPods 与 SPM 不要混着配</strong>：选一种接入方式，两种混用容易出现重复链接与版本冲突。
+④ <strong>包体积不要报绝对数字</strong>：它随 Kotlin 版本与共享代码量变化，讲清“运行时 + 标准库 + 业务代码”的构成与分摊逻辑。</p>
+<h3 id="_296">面试官常追问</h3>
+<ul>
+<li>共享模块到 iOS 侧的产物是什么？——Framework，多架构聚合为 XCFramework。</li>
+<li>iOS 工程怎么接入？——CocoaPods 插件生成 podspec，或 XCFramework 作为 binaryTarget 走 SPM。</li>
+<li>Debug 与 Release 的 Framework 有什么区别？——Debug 编得快、带调试信息；Release 优化过、体积小，提审必须用 Release。</li>
+<li>KMP 会让包变大多少？——不报绝对数；Framework 含 Kotlin 运行时与标准库，共享得越多分摊越划算。</li>
+</ul>
+<h2 id="619-kmp-gradle-multiplatform-plugintargetscinterop">6.19 KMP 构建与 Gradle 配置：multiplatform plugin、targets、cinterop？</h2>
+<h3 id="_297">简要回答</h3>
+<ol>
+<li><strong>插件是 kotlin("multiplatform")</strong>：共享模块用它声明多平台，而不是普通的 kotlin("android") 或 kotlin("jvm")。</li>
+<li><strong>targets 声明要编哪些平台</strong>：<code>androidTarget()</code>、<code>iosArm64()</code>、<code>iosSimulatorArm64()</code>、<code>jvm()</code> 等，每个 target 对应一套产物。</li>
+<li><strong>sourceSets 按层级配依赖</strong>：<code>commonMain</code> 的依赖全平台可见，平台 source set 的依赖只对自己可见。</li>
+<li><strong>cinterop 是调 C/ObjC 库的桥</strong>：写 <code>.def</code> 文件描述头文件与链接参数，Gradle 生成 Kotlin 绑定，共享层就能调 C 库或第三方 ObjC 框架。</li>
+</ol>
+<h3 id="_298">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>插件与 targets</strong>：共享模块的 build.gradle.kts 以 <code>kotlin("multiplatform")</code> 开头；<code>kotlin { }</code> 块里声明 targets——<code>androidTarget()</code> 出 AAR、<code>iosArm64()</code> 与 <code>iosSimulatorArm64()</code> 出 Framework、<code>jvm()</code> 出 Jar。target 声明决定了产物与 source set 结构，增减平台就是增减 target。</p>
+<p>② <strong>sourceSets 的依赖</strong>：<code>sourceSets { commonMain.dependencies { implementation(...) } }</code>——<code>commonMain</code> 的依赖所有平台都能用；平台 source set（如 <code>androidMain</code>）里再加平台专属依赖（如 Ktor 的 OkHttp 引擎）。依赖版本建议用版本目录（libs.versions.toml）统一管理，Kotlin 与各库版本要对齐。</p>
+<p>③ <strong>cinterop 的工作方式</strong>：Kotlin/Native 调 C 语言库或 ObjC 框架要走 cinterop——写 <code>.def</code> 文件，写明头文件路径、链接参数与包名，Gradle 的 cinterop 任务生成对应的 Kotlin 绑定代码；用 CocoaPods 依赖的第三方 ObjC 库时，Kotlin 的 CocoaPods 插件会代劳这一步（commonizer 生成绑定）。直接在 common 代码里调平台 C API 而不经过 cinterop 是编不过的。</p>
+<p>④ <strong>常用构建任务</strong>：<code>linkDebugFrameworkIosArm64</code> 这类任务编出对应架构的 Framework；<code>assembleXCFramework</code> 聚合多架构；<code>check</code> 跑各平台测试。CI 上要按目标平台分别跑测试，不要只跑 JVM 测试就以为全平台都过了。</p>
+<div class="highlight"><pre><span></span><code><span class="n">kotlin</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">androidTarget</span><span class="p">()</span>
+<span class="w">    </span><span class="n">iosArm64</span><span class="p">()</span>
+<span class="w">    </span><span class="n">iosSimulatorArm64</span><span class="p">()</span>
+<span class="w">    </span><span class="n">sourceSets</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">commonMain</span><span class="p">.</span><span class="na">dependencies</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">ktor</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">core</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">androidMain</span><span class="p">.</span><span class="na">dependencies</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">ktor</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">okhttp</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">iosMain</span><span class="p">.</span><span class="na">dependencies</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">implementation</span><span class="p">(</span><span class="n">libs</span><span class="p">.</span><span class="na">ktor</span><span class="p">.</span><span class="na">client</span><span class="p">.</span><span class="na">darwin</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>⑤ <strong>版本对齐</strong>：Kotlin、KMP 插件、Ktor、序列化、SQLDelight 的版本要一起升；只升 Kotlin 不升其他库，编译期或运行期可能出不兼容问题，升级前要核各库的兼容表。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要用 kotlin("android") 建共享模块</strong>：共享模块必须用 kotlin("multiplatform")，否则没有 targets 与 source set 结构。
+② <strong>平台依赖不要写进 commonMain</strong>：OkHttp 引擎这类 JVM 专属依赖只能放 <code>androidMain</code>，写进 <code>commonMain</code> 会让 iOS 编译失败。
+③ <strong>cinterop 不要跳过</strong>：直接调 C/ObjC API 编不过，<code>.def</code> 文件与链接参数要配齐。
+④ <strong>不要只跑 JVM 测试</strong>：<code>commonTest</code> 的测试要在各平台上都跑，平台相关行为只在 JVM 上测等于没测。</p>
+<h3 id="_299">面试官常追问</h3>
+<ul>
+<li>共享模块用什么插件？——kotlin("multiplatform")，在 kotlin 块里声明 targets。</li>
+<li>依赖怎么分层？——<code>commonMain</code> 的依赖全平台可见，平台专属依赖放平台 source set，版本用版本目录统一管。</li>
+<li>Kotlin 怎么调 C/ObjC 库？——cinterop：写 <code>.def</code> 文件描述头文件与链接参数，生成 Kotlin 绑定；CocoaPods 的第三方库由插件代劳。</li>
+<li>升级 Kotlin 要注意什么？——KMP 插件与各库版本要一起对齐，逐个核兼容表，不要只升 Kotlin。</li>
+</ul>
+<h2 id="620-cmp-ui">6.20 CMP 共享 UI 的边界与实战差异？</h2>
+<h3 id="_300">简要回答</h3>
+<ol>
+<li><strong>CMP 共享的是 UI 代码</strong>：<code>@Composable</code> 界面、状态、导航逻辑可以写在共享模块，Android 与 iOS 跑同一套 UI 代码。</li>
+<li><strong>iOS 上是 Skia 渲染</strong>：CMP 在 iOS 上不走 UIKit 组件，用 Skia 画每一像素；Android 上仍是 Compose 原生渲染。</li>
+<li><strong>边界在平台差异</strong>：导航手势、输入法与键盘、滚动物理、无障碍（VoiceOver/TalkBack）、系统组件（分享、权限弹窗）各平台仍有差异，要平台分支或 expect/actual 处理。</li>
+<li><strong>资源共享有专门机制</strong>：图片、字体、字符串用 composeResources 统一管理，代替各平台自己的资源系统。</li>
+</ol>
+<h3 id="_301">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>CMP 的共享范围</strong>：共享模块里直接写 <code>@Composable</code> 函数，状态管理、列表、导航逻辑都能跨端；Android 侧由 Compose 运行时渲染，iOS 与桌面端由 CMP 的运行时 + Skia 渲染。共享的是“UI 代码”，不是“UI 效果”——同一套代码在各端画出来接近，但不是像素级相同。</p>
+<p>② <strong>Skia 渲染的含义</strong>：iOS 上 CMP 不生成 UIButton、UILabel 这类原生控件，而是 Skia 逐像素绘制。这意味着界面表现高度一致，但也意味着系统级能力（VoiceOver 读屏、系统级文本选择、原生输入法行为）要靠 CMP 的桥接实现，覆盖度与原生组件有差距，面试里要主动讲这个 trade-off。</p>
+<p>③ <strong>必须平台分支的地方</strong>：返回手势与导航栏（iOS 左滑返回、Android 系统返回）、键盘弹出与输入法、滚动与弹性效果、字体渲染与行高、分享/文件选择/权限弹窗这类系统能力。处理方式是平台分支（expect/actual 或按平台判断）加少量平台原生代码，不要硬把一套 UI 行为套到所有平台。</p>
+<p>④ <strong>资源与主题</strong>：图片、字体、字符串走 composeResources（<code>org.jetbrains.compose.resources</code>），一份资源多端用；主题与设计 token 尽量放共享层，平台只覆盖必须不同的部分（如 iOS 的导航栏样式、Android 的状态栏处理）。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要说“CMP 让 UI 零成本跨端”</strong>：平台差异点（导航、手势、输入法、无障碍）仍需单独处理，省的是大部分界面代码，不是全部。
+② <strong>不要把 CMP 的 iOS 渲染说成 UIKit</strong>：iOS 上是 Skia 自绘，不走原生控件，系统能力的覆盖度与原生有差距。
+③ <strong>系统能力不要硬共享</strong>：分享、权限弹窗、文件选择这类系统调用要走平台分支，硬塞进共享层会写出各端都别扭的代码。
+④ <strong>资源不要各平台各放一份</strong>：图片字体字符串走 composeResources 统一管理，否则多端资源会漂移。</p>
+<h3 id="_302">面试官常追问</h3>
+<ul>
+<li>CMP 在 iOS 上怎么渲染？——Skia 自绘，不走 UIKit 原生控件；界面一致性好，系统能力覆盖度有差距。</li>
+<li>哪些 UI 差异必须平台分支？——导航手势、键盘与输入法、滚动物理、无障碍、系统组件调用。</li>
+<li>共享 UI 的资源怎么管？——composeResources 统一管理图片、字体、字符串。</li>
+<li>什么情况下 UI 不共享？——系统组件重度依赖、平台手势差异大的页面，留给各端原生写。</li>
+</ul>
+<h2 id="621-kmp">6.21 KMP 落地策略与常见踩坑？</h2>
+<h3 id="_303">简要回答</h3>
+<ol>
+<li><strong>渐进式落地</strong>：先抽一个纯逻辑模块（网络层、数据模型、业务规则）进共享模块，UI 仍各端原生，跑通后再扩大共享范围。</li>
+<li><strong>先定分层与边界</strong>：共享层只放 Repository、UseCase、序列化与缓存策略；平台能力与 UI 留在各端，边界写进文档而不是口头约定。</li>
+<li><strong>踩坑集中在三处</strong>：Swift 调不到 suspend（要包回调）、Kotlin/Native 在 Xcode 里调试体验弱、iOS 构建时间（每次编 Framework）。</li>
+<li><strong>验收标准</strong>：共享模块在各平台测试都过、iOS 构建时间可接受、崩溃能符号化定位到 Kotlin 代码，才算落地成功。</li>
+</ol>
+<h3 id="_304">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>渐进式三步</strong>：第一步，抽纯逻辑模块——网络请求、DTO、序列化、业务规则，先让 Android 侧用起来（Android 侧接入成本最低）；第二步，接 iOS——共享模块编 Framework，iOS 壳工程引用，先只共享数据层；第三步，再决定 UI 要不要共享（CMP）与共享多少。每步都有可验收的产物，不要一步到位重写。</p>
+<p>② <strong>边界文档</strong>：共享与不共享的分界要写下来——哪些层共享、平台能力怎么注入、错误怎么跨边界传递、新人加平台能力时走什么流程。KMP 项目最常见的混乱不是技术问题，是边界没人维护、平台 API 慢慢漏进共享层。</p>
+<p>③ <strong>三个高频坑</strong>：其一，suspend 对 Swift 不可见——共享层对外 API 一开始就要按回调式设计，或引入桥接方案，不要等到 iOS 联调才发现；其二，调试——Kotlin/Native 代码在 Xcode 里调试体验弱于 Android Studio，断点与变量查看有限，定位问题多靠日志与符号化后的崩溃堆栈；其三，构建时间——iOS 每次构建都要编 Framework，Debug 配置 + 增量编译能缓解，CI 上要缓存。</p>
+<p>④ <strong>测试与崩溃</strong>：<code>commonTest</code> 的测试要在 Android、iOS、JVM 上都跑；崩溃符号化要配好（Kotlin/Native 的崩溃堆栈需要符号表还原），否则线上崩溃定位不到 Kotlin 代码行。</p>
+<p>⑤ <strong>团队要求</strong>：团队里至少要有人同时懂 Kotlin 与 iOS 工程（Xcode、CocoaPods/SPM），否则共享模块出问题时两边都修不了；KMP 省的是重复代码，不是 iOS 人力。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要一上来就全量重写</strong>：先抽纯逻辑模块、跑通再扩大，渐进式是 KMP 落地唯一现实的路线。
+② <strong>不要等到联调才发现 suspend 调不到</strong>：共享层对外 API 设计时就要考虑 Swift 可见性。
+③ <strong>不要只在 JVM 上跑测试</strong>：平台相关行为必须在真机或模拟器上跑，JVM 测试通过不代表 iOS 上没问题。
+④ <strong>崩溃符号化不要漏配</strong>：没配好，线上崩溃堆栈定位不到 Kotlin 代码，等于白共享。</p>
+<h3 id="_305">面试官常追问</h3>
+<ul>
+<li>已有项目怎么渐进接入 KMP？——先抽纯逻辑模块进共享层，UI 各端原生，跑通后再扩大。</li>
+<li>落地最常踩的三个坑？——suspend 对 Swift 不可见、Xcode 里调试体验弱、iOS 构建要编 Framework。</li>
+<li>怎么验收 KMP 落地成功？——各平台测试都过、iOS 构建时间可接受、崩溃能符号化定位到 Kotlin 代码。</li>
+<li>KMP 能省掉 iOS 开发吗？——不能，省的是重复业务逻辑；iOS 壳工程、平台能力与 UI 调优仍要 iOS 开发。</li>
+</ul>
+<h2 id="622-kmp">6.22 KMP 选型决策：什么时候该用、什么时候不该用？</h2>
+<h3 id="_306">简要回答</h3>
+<ol>
+<li><strong>该用 KMP 的信号</strong>：已有成熟的 Kotlin Android 代码库、想渐进式跨端；团队 Kotlin 能力强、iOS 人手紧；原生 UI 质量是硬要求。</li>
+<li><strong>不该用 KMP 的信号</strong>：团队没人会 Kotlin、也没时间学；要一个小团队同时快速交付多端且 UI 必须像素级一致；Web 是第一优先级。</li>
+<li><strong>与 Flutter 的取舍</strong>：Flutter 适合 UI 一致性优先、单团队多端；KMP 适合逻辑共享优先、已有 Android 资产、原生体验优先。</li>
+<li><strong>与 RN 的取舍</strong>：RN 适合团队 JS/TS 能力强、要复用 Web 生态；KMP 适合团队 Kotlin 能力强、要复用 Android 生态。</li>
+</ol>
+<h3 id="_307">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>选 KMP 的四个信号</strong>：其一，已有 Android 代码库是 Kotlin 写的——共享模块可以直接从现有代码里抽，迁移成本最低；其二，跨端需求是“逻辑共享”而不是“UI 全共享”——网络、数据、业务规则占大头；其三，原生 UI 质量是硬要求——各端仍用原生渲染，系统组件与无障碍不打折；其四，团队 Kotlin 能力强、iOS 人手相对紧——共享逻辑能直接缓解 iOS 侧的重复开发。</p>
+<p>② <strong>不该用 KMP 的四种情况</strong>：其一，团队没人会 Kotlin 且短期内学不起来——共享模块没人维护比不共享更糟；其二，UI 一致性是最高优先级、且团队小——Flutter 的自绘引擎一份 UI 到处一样，更适合；其三，Web 是第一优先级——CMP 的 Web 支持相对更新，生态与工具链不如 Flutter/RN 成熟，选型要谨慎评估；其四，应用几乎没有可共享的逻辑——重度依赖各平台专属能力时，共享模块只剩空壳，接入成本大于收益。</p>
+<p>③ <strong>与 Flutter 的对比维度</strong>：语言与生态（Kotlin + Jetpack vs Dart + Flutter 生态）、UI 路线（原生渲染 vs 自绘引擎）、接入方式（渐进式抽模块 vs 整应用重写）、团队要求（Kotlin + iOS 工程能力 vs Dart 能力）。没有银弹，面试里要按这四个维度讲，而不是只说“KMP 好”或“Flutter 好”。</p>
+<p>④ <strong>与 RN 的对比维度</strong>：RN 共享的是 JS/TS 逻辑与 UI，生态大、Web 复用强，但原生能力要写原生模块；KMP 共享的是 Kotlin 逻辑，原生体验好、但 iOS 侧仍需 Swift 壳工程。团队技术栈决定选型方向，而不是反过来。</p>
+<p>⑤ <strong>决策的讲法</strong>：面试里不要说“我们就该用 KMP”，要说“我们的情况是 X（已有 Kotlin 代码库、逻辑共享为主、原生体验优先），所以 KMP 的收益大于成本；如果情况是 Y（UI 一致性优先、团队小），我会选 Flutter”。讲清判断标准，比站队更有说服力。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>不要把 KMP 讲成“写一次到处运行”</strong>：KMP 共享的是想共享的部分，UI 与平台能力仍各端写。
+② <strong>不要只讲优点不讲成本</strong>：KMP 的成本是团队要同时懂 Kotlin 与 iOS 工程、构建与调试链路变复杂，选型时要一起算。
+③ <strong>不要按“流行度”选型</strong>：按团队技术栈、现有资产、UI 要求这三条判断，而不是哪个火选哪个。
+④ <strong>不要忽略 Web</strong>：Web 是第一优先级时，CMP 的成熟度要单独评估，不能默认 KMP 全平台都一样好。</p>
+<h3 id="_308">面试官常追问</h3>
+<ul>
+<li>什么项目适合 KMP？——已有 Kotlin Android 代码库、逻辑共享为主、原生体验优先、团队 Kotlin 强。</li>
+<li>什么项目不该用 KMP？——团队没人会 Kotlin、UI 一致性最高优先且团队小、Web 是第一优先级、几乎没有可共享逻辑。</li>
+<li>KMP 和 Flutter 怎么选？——按语言生态、UI 路线、接入方式、团队要求四条比；逻辑共享优先选 KMP，UI 一致性优先选 Flutter。</li>
+<li>选型时最该讲清的是什么？——判断标准，而不是结论；讲清“我们的情况 → 收益大于成本”的推理链。</li>
+</ul>
+<h3 id="_309">知识拓展</h3>
 <blockquote>
 <p>“Compose 重组次数很高，怎么定位？”→“Layout Inspector 的重组计数能看到什么？”→“定位到某个 composable 后，怎么判断是不稳定参数还是状态读得太早？”</p>
 <p>“端侧 Agent 要调系统能力，怎么保证安全？”→“敏感操作为什么必须用户确认？”→“MCP Server 不可信时，风险点在哪里、怎么隔离？”</p>
+<p>“KMP 共享层怎么给 iOS 用？”→“suspend 函数 Swift 调不到怎么办？”→“共享 UI 与原生 UI 的边界划在哪？”</p>
 </blockquote>
 <h1 id="7">第 7 章 常用开源库代码解读</h1>
-<h2 id="_280">全景</h2>
+<h2 id="_310">全景</h2>
 <p>本章讲的是“读源码”——不是背八股，而是面试里用来区分“用过”和“真懂”的那部分。第 6 章讲平台本身的变化，本章讲你每天都在用的开源库内部是怎么转的：网络（7.1–7.2）、图片（7.3–7.4）、内存泄漏检测（7.5）、事件总线（7.6）、数据库（7.7）、键值存储（7.8）、依赖注入（7.9）、响应式（7.10）、动画（7.11），最后收在“怎么读源码”这个方法论问题上（7.12）。</p>
 <p>本章每题的结构和第 6 章不同：先给 3 条可背诵的结论，再分“核心机制”“关键源码路径”“面试常问点”三小节展开。源码路径里写的类名与包名都经过公开搜索核对；拿不准的地方正文里留了 <code>&lt;!-- 待核实 --&gt;</code> 注释，不要把它当成结论背。刷的时候按“入口类 → 核心链路 → 关键设计取舍”的顺序讲：先说从哪个类进、链路经过哪几步，再说这个设计为什么这样做、换一种做法会出什么问题。</p>
 <div class="table-wrap"><table>
@@ -5078,13 +5412,13 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 </tbody>
 </table></div>
 <h2 id="71-okhttp-dispatcher">7.1 OkHttp 代码解读：拦截器链、连接池、Dispatcher？</h2>
-<h3 id="_281">简要回答</h3>
+<h3 id="_311">简要回答</h3>
 <ol>
 <li><strong>一次请求就是一条拦截器链</strong>：从用户拦截器到重试、桥接、缓存、连接、网络拦截器再到真正发请求的拦截器，每个拦截器只干一件事，<code>chain.proceed()</code> 把控制权交给下一个。</li>
 <li><strong>连接池复用的是 TCP 连接</strong>：同一地址的连接用完不立即关闭，放进连接池待复用，省掉下次建连的 DNS、TCP 与 TLS 开销。</li>
 <li><strong>Dispatcher 管的是并发与调度</strong>：同步请求直接在调用线程执行并登记在册，异步请求进队列、按上限放行，超限的请求先排队。</li>
 </ol>
-<h3 id="_282">详细回答</h3>
+<h3 id="_312">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>责任链</strong>：<code>OkHttpClient.newCall(request)</code> 返回一个 <code>Call</code>，同步调 <code>execute()</code>、异步调 <code>enqueue(callback)</code>。两种方式最终都进 <code>getResponseWithInterceptorChain()</code>：先把用户自定义的拦截器放进列表，再依次追加内置拦截器——<code>RetryAndFollowUpInterceptor</code>（失败重试与重定向跟进）、<code>BridgeInterceptor</code>（补请求头、处理 Cookie 与 gzip）、<code>CacheInterceptor</code>（按 HTTP 缓存规则读写缓存）、<code>ConnectInterceptor</code>（建立连接）、用户自定义的网络拦截器、<code>CallServerInterceptor</code>（真正把请求写到 socket、读回响应）。<code>RealInterceptorChain</code> 靠下标 <code>index</code> 逐个取拦截器、调用其 <code>intercept(next)</code>，<code>next</code> 是下标加一的新链；请求去程按顺序处理，响应回程按逆序处理。</p>
 <p>② <strong>连接池</strong>：<code>ConnectInterceptor</code> 需要连接时，先向连接池要：池里有到同一地址的空闲连接就直接复用，没有才新建（DNS → TCP → TLS）。用完的连接放回池里，空闲一段时间后由清理线程回收。连接池的意义是摊薄建连成本——对同一域名连续发多个请求时，后面的请求不用重复握手。</p>
@@ -5118,7 +5452,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>拦截器链是怎么推进的：<code>RealInterceptorChain</code> 用下标取拦截器，<code>intercept()</code> 里调 <code>chain.proceed()</code> 时构造下标加一的新链；每个拦截器都能在 <code>proceed()</code> 前后各做一次事，所以请求去程与响应回程各被处理一次。</li>
 <li>连接池复用什么：复用 TCP 连接（以及之上的 TLS 会话与 HTTP/2 多路复用），不是复用 <code>Call</code> 或 <code>Response</code> 对象。</li>
 </ul>
-<h3 id="_283">面试官常追问</h3>
+<h3 id="_313">面试官常追问</h3>
 <ul>
 <li>一次请求经过哪些拦截器、顺序是什么？——用户拦截器 → RetryAndFollowUp → Bridge → Cache → Connect → 用户网络拦截器 → CallServer；去程顺序处理、回程逆序处理。</li>
 <li>连接池满了或连接失效了怎么办？——池有容量与空闲回收策略；拿到疑似失效的连接时，重试拦截器会用新连接重发一次（以官方实现为准）。</li>
@@ -5126,14 +5460,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>拦截器里能重试吗？——能，但要小心：重试要判断异常类型与请求是否可重发（例如非幂等请求的 body 能否重读），不要无脑循环重试。</li>
 </ul>
 <h2 id="72-retrofit-calladapter-converter">7.2 Retrofit 代码解读：动态代理、注解解析、CallAdapter 与 Converter？</h2>
-<h3 id="_284">简要回答</h3>
+<h3 id="_314">简要回答</h3>
 <ol>
 <li><strong>Retrofit 不发请求，它生成“会发请求的接口实现”</strong>：你定义的 API 接口没有实现类，<code>create()</code> 用 JDK 动态代理在运行时生成一个实现。</li>
 <li><strong>注解就是请求说明书</strong>：方法上的 <code>@GET</code>、<code>@Path</code>、<code>@Query</code>、<code>@Body</code> 等注解在首次调用时被解析成请求模板，之后每次调用只填参数。</li>
 <li><strong>CallAdapter 决定返回值类型</strong>：默认返回 <code>Call&lt;T&gt;</code>，加了适配器才能返回 <code>Observable</code>、<code>Flow</code> 或直接写 <code>suspend</code> 函数。</li>
 <li><strong>Converter 决定 body 怎么编解码</strong>：请求体对象转字节、响应字节转对象，都由 Converter 负责，与网络层解耦。</li>
 </ol>
-<h3 id="_285">详细回答</h3>
+<h3 id="_315">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>动态代理</strong>：<code>retrofit.create(Api::class.java)</code> 里调 <code>Proxy.newProxyInstance()</code>，为接口生成一个代理对象。调用接口方法时，实际走到代理的 <code>InvocationHandler.invoke()</code>：先按方法解析（或取缓存）得到一个 <code>HttpServiceMethod</code>（较新版本）/<code>ServiceMethod</code>（旧版本），再由它执行请求。接口必须是接口类型、不能是 final 类，这正是动态代理的约束。</p>
 <p>② <strong>注解解析与缓存</strong>：<code>HttpServiceMethod.parseAnnotations()</code> / <code>RequestFactory.parseAnnotations()</code> 在首次调用某方法时解析它全部注解：HTTP 方法与相对路径（<code>@GET("users/{id}")</code>）、路径参数（<code>@Path</code>）、查询参数（<code>@Query</code>）、请求头（<code>@Header</code>）、请求体（<code>@Body</code>）等，生成一个 <code>RequestFactory</code>（请求模板）与响应 Converter。解析结果按方法缓存进 <code>serviceMethodCache</code>，同一个方法第二次调用不再重复解析。调用时 <code>RequestFactory</code> 把实参与模板拼成 <code>okhttp3.Request</code>，交给 <code>callFactory</code>（默认是 <code>OkHttpClient</code>）执行。</p>
@@ -5164,7 +5498,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><code>suspend fun</code> 是怎么支持的：协程适配器把 <code>Call&lt;T&gt;</code> 适配成挂起函数，调用时在协程里执行请求、挂起等待结果；接口方法本身不需要返回 <code>Call</code>。</li>
 <li>Converter 和 CallAdapter 的区别：Converter 管 body 的序列化与反序列化，CallAdapter 管返回值的类型形态；一个是“数据怎么变”，一个是“结果以什么形式给你”。</li>
 </ul>
-<h3 id="_286">面试官常追问</h3>
+<h3 id="_316">面试官常追问</h3>
 <ul>
 <li><code>create()</code> 返回的是什么？——JDK 动态代理生成的接口实现，调用方法时走到 <code>InvocationHandler.invoke()</code>。</li>
 <li>注解解析的结果存在哪？——按方法缓存在 <code>Retrofit</code> 的 <code>serviceMethodCache</code> 里，首次调用解析、之后复用。</li>
@@ -5172,14 +5506,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>Retrofit 和 OkHttp 是什么关系？——Retrofit 是接口层与注解层，真正发请求的是 OkHttp（默认的 <code>callFactory</code> 就是 <code>OkHttpClient</code>）。</li>
 </ul>
 <h2 id="73-glide-engine">7.3 Glide 代码解读：生命周期绑定、Engine、解码与缓存？</h2>
-<h3 id="_287">简要回答</h3>
+<h3 id="_317">简要回答</h3>
 <ol>
 <li><strong>生命周期绑定靠一个“透明 Fragment”</strong>：<code>Glide.with(activity)</code> 会往 Activity 里加一个无界面的 Fragment，用它的生命周期回调来暂停、恢复与清理请求。</li>
 <li><strong>Engine 是加载的总调度</strong>：先查活动资源（正在用的资源）与内存缓存，再查进行中的任务，最后才启动新的解码任务；同一张图多个请求会合并成一个任务。</li>
 <li><strong>解码是分阶段的</strong>：<code>DecodeJob</code> 按“内存缓存 → 磁盘缓存 → 原始数据”逐级尝试，每级失败才往下一级走，解码成功后按策略写回缓存。</li>
 <li><strong>缓存是三级</strong>：活动资源（正在显示的弱引用集合）、内存缓存（LRU）、磁盘缓存（DiskLruCache），命中越靠前越快。</li>
 </ol>
-<h3 id="_288">详细回答</h3>
+<h3 id="_318">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>生命周期绑定</strong>：<code>Glide.with()</code> 的参数决定生命周期归属：传 Activity/Fragment 时，<code>RequestManagerRetriever</code> 会向对应的 FragmentManager 添加一个 <code>SupportRequestManagerFragment</code>（或 <code>RequestManagerFragment</code>），它把自身的 <code>onStart/onStop/onDestroy</code> 转发给 <code>RequestManager</code>：<code>onStart</code> 恢复请求、<code>onStop</code> 暂停请求、<code>onDestroy</code> 清理请求。传 Application Context 时拿不到页面生命周期，只能拿到一个应用级、不感知页面生命周期的 <code>RequestManager</code>。这就是“<code>Glide.with()</code> 不要传 Application Context”的源码依据。</p>
 <p>② <strong>Engine 的调度</strong>：<code>RequestManager</code> 把加载请求交给 <code>Engine.load()</code>。<code>Engine</code> 内部按顺序查：活动资源（<code>ActiveResources</code>，正在被某个 View 使用的资源，用弱引用持有）→ 内存缓存（<code>MemoryCache</code>）→ 进行中的任务表（<code>jobs</code>，同一 key 已有任务在跑就直接挂回调、不重复加载）→ 都没有才新建 <code>EngineJob</code> 与 <code>DecodeJob</code>，把任务提交到线程池。<code>EngineJob</code> 负责把结果分发给所有等待的回调，<code>DecodeJob</code> 负责真正取数据与解码。</p>
@@ -5206,21 +5540,21 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>同一张图同时被两个 ImageView 加载会发两次请求吗：不会。<code>Engine</code> 的进行中任务表按 key 去重，第二个请求直接挂到同一个 <code>EngineJob</code> 上等结果。</li>
 <li>磁盘缓存里存的是什么：按 <code>DiskCacheStrategy</code>，可能是原始数据、解码后的资源或两者都有；<code>DecodeJob</code> 的 <code>RESOURCE_CACHE</code> 与 <code>DATA_CACHE</code> 两个阶段分别对应这两类。</li>
 </ul>
-<h3 id="_289">面试官常追问</h3>
+<h3 id="_319">面试官常追问</h3>
 <ul>
 <li>Glide 是怎么感知生命周期的？——<code>RequestManagerRetriever</code> 往页面里加一个无界面 Fragment，它的 <code>onStart/onStop/onDestroy</code> 转发给 <code>RequestManager</code>。</li>
 <li>内存缓存、活动资源、磁盘缓存的查找顺序？——<code>Engine.load()</code> 先活动资源，再内存缓存，再进行中任务，最后才新建解码任务；解码内部再按磁盘资源缓存 → 磁盘数据缓存 → 原始数据源逐级尝试。</li>
 <li>大图是怎么避免 OOM 的？——按目标尺寸下采样（<code>Downsampler</code>）、<code>BitmapPool</code> 复用、内存缓存 LRU 有上限；不要绕过采样直接加载原图。</li>
 </ul>
 <h2 id="74-coil">7.4 Coil 代码解读：拦截器链、协程、内存与磁盘缓存？</h2>
-<h3 id="_290">简要回答</h3>
+<h3 id="_320">简要回答</h3>
 <ol>
 <li><strong>Coil 是协程原生的图片库</strong>：请求执行全程是挂起函数，没有回调地狱，取消就是取消协程。</li>
 <li><strong>请求走一条拦截器链</strong>：用户自定义拦截器在前，<code>EngineInterceptor</code> 在最后，负责内存缓存、取数、解码与写缓存。</li>
 <li><strong>缓存是两级</strong>：内存缓存存解码后的图片，磁盘缓存存原始数据；两级都有独立的开关与策略。</li>
 <li><strong>Coil 2 与 Coil 3 的包名不同</strong>：Coil 2 是 <code>coil.*</code>，Coil 3 是 <code>coil3.*</code>，讲源码时先说明自己看的是哪个版本。</li>
 </ol>
-<h3 id="_291">详细回答</h3>
+<h3 id="_321">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>拦截器链</strong>：<code>ImageLoader.execute(request)</code>（或 <code>enqueue</code>）内部走 <code>RealInterceptorChain</code>：先依次执行 <code>ComponentRegistry</code> 里的用户拦截器（可以观察、改写请求、短路返回结果、重试），最后到 <code>EngineInterceptor</code>。<code>EngineInterceptor</code> 是链的末端，做真正的加载：查内存缓存 → 按数据类型找 <code>Fetcher</code> 取原始数据 → 找 <code>Decoder</code> 解码 → 做 <code>Transformation</code> → 把结果写回内存缓存与磁盘缓存。链式结构与 OkHttp 同构，这是面试里最常被拿来对比的点。</p>
 <p>② <strong>协程贯穿始终</strong>：<code>Interceptor.intercept()</code> 是 <code>suspend</code> 函数，取数与解码都在协程里执行；<code>ImageRequest</code> 与生命周期绑定（<code>Lifecycle</code> 或 Compose 的作用域），页面销毁或请求被替代时协程取消，在途的取数与解码随之取消，不会把结果回调给已销毁的页面。<code>AsyncImage</code> 内部用 <code>rememberAsyncImagePainter</code> 把请求与组合的生命周期绑在一起。</p>
@@ -5259,7 +5593,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>内存缓存和磁盘缓存存的东西一样吗：不一样。内存缓存存解码后的图片，命中直接显示；磁盘缓存存原始数据，命中后仍要解码。</li>
 <li>请求取消是怎么实现的：协程取消。页面销毁或新请求替代旧请求时，旧请求的协程被取消，在途的取数与解码随之停止。</li>
 </ul>
-<h3 id="_292">面试官常追问</h3>
+<h3 id="_322">面试官常追问</h3>
 <ul>
 <li>Coil 的拦截器链和 OkHttp 的有什么异同？——结构同构（用户拦截器在前、末端做实事），区别在返回值（<code>ImageResult</code> vs <code>Response</code>）与执行方式（挂起函数 vs 同步/回调）。</li>
 <li><code>EngineInterceptor</code> 里按什么顺序做事？——查内存缓存 → 找 Fetcher 取数 → 找 Decoder 解码 → 做 Transformation → 写回两级缓存。</li>
@@ -5267,14 +5601,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>为什么 Coil 不需要像 Glide 那样挂透明 Fragment？——它的请求与协程作用域绑定，生命周期结束即取消协程，不依赖 Fragment 回调。</li>
 </ul>
 <h2 id="75-leakcanary-shark">7.5 LeakCanary 代码解读：对象监听、堆转储、Shark 分析？</h2>
-<h3 id="_293">简要回答</h3>
+<h3 id="_323">简要回答</h3>
 <ol>
 <li><strong>LeakCanary 只做一件事：发现“该回收却没回收”的对象</strong>：它监听有生命周期的对象，销毁后一段时间内仍未被回收就判定为 retained。</li>
 <li><strong>判定靠弱引用加延迟检查</strong>：被监听对象用弱引用持有，销毁后等一会儿、主动触发 GC，再看弱引用是否已被清空。</li>
 <li><strong>确认泄漏靠堆转储加 Shark 分析</strong>：retained 对象数达到阈值就 dump 堆（<code>.hprof</code>），Shark 在堆里找从 GC Roots 到泄漏对象的最短强引用链。</li>
 <li><strong>它只应出现在 debug 包</strong>：堆转储与分析成本很高，release 包只适合用其对象监听模块做 retained 计数，不要全量接入。</li>
 </ol>
-<h3 id="_294">详细回答</h3>
+<h3 id="_324">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>对象监听</strong>：入口是 <code>leakcanary.AppWatcher</code>，它在应用启动时自动安装默认监听器：Activity（<code>ActivityLifecycleCallbacks</code> 的 <code>onActivityDestroyed</code>）、Fragment（<code>FragmentManager.FragmentLifecycleCallbacks</code> 的 <code>onFragmentDestroyed</code>）、Fragment View（<code>onFragmentViewDestroyed</code>）、ViewModel（<code>onCleared</code>）。每个销毁的对象都会调 <code>AppWatcher.objectWatcher.watch(obj, description)</code> 登记。自定义对象（如 Service、Dagger 组件）也可以手动 <code>watch()</code>。</p>
 <p>② <strong>弱引用与延迟判定</strong>：<code>ObjectWatcher.watch()</code> 把对象包进 <code>KeyedWeakReference</code>（带唯一 key 的弱引用）放进监听集合，同时记下销毁时间。销毁后等一段时间（默认约 5 秒）再触发一次 GC，然后检查弱引用：如果 <code>referent</code> 已为空，说明对象已被回收，从集合里移除；如果仍非空，说明对象被某个强引用链拽住，判定为 retained。<code>KeyedWeakReference</code> 的 key 是关键：Shark 分析时就靠这个 key 在堆里定位被监听的对象。</p>
@@ -5306,7 +5640,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>为什么只在 debug 用：堆转储会冻结应用、分析耗 CPU 与内存，release 包全量接入会伤害用户体验；release 如需监控，用 <code>leakcanary-object-watcher-android</code> 只做 retained 计数。</li>
 <li>常见的误报怎么处理：<code>AndroidReferenceMatchers</code> 已内置系统已知误报的过滤规则；仍有误报时可自定义 <code>ReferenceMatcher</code> 忽略特定引用。</li>
 </ul>
-<h3 id="_295">面试官常追问</h3>
+<h3 id="_325">面试官常追问</h3>
 <ul>
 <li>retained 和 leak 是同一个概念吗？——不是。retained 是“销毁后仍未回收”，是泄漏的嫌疑；经 Shark 分析确认有强引用链拽住、且不是系统误报，才定性为泄漏。</li>
 <li>堆转储的触发条件是什么？——retained 可见对象数达到阈值（默认 5 个）时由 <code>HeapDumpTrigger</code> 触发；可配 <code>retainedVisibleThreshold</code> 与 <code>dumpHeap</code>。</li>
@@ -5314,14 +5648,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>发现泄漏后怎么修？——先看引用链找“谁拽住了它”，常见是静态集合、未解注册的监听器、长生命周期的对象持有短生命周期的引用；修掉持有关系、或在销毁时解注册。</li>
 </ul>
 <h2 id="76-eventbus">7.6 EventBus 代码解读：订阅方法查找、线程模式、粘性事件？</h2>
-<h3 id="_296">简要回答</h3>
+<h3 id="_326">简要回答</h3>
 <ol>
 <li><strong>EventBus 是进程内发布-订阅总线</strong>：发送方 <code>post()</code> 一个事件对象，订阅方按事件类型收到，不用互相持有引用。</li>
 <li><strong>订阅方法在注册时找出来</strong>：<code>register()</code> 时扫描订阅类里所有 <code>@Subscribe</code> 方法，解析成 <code>SubscriberMethod</code>（方法、线程模式、事件类型、优先级、是否粘性）并缓存。</li>
 <li><strong>线程模式决定回调跑在哪个线程</strong>：<code>POSTING</code>（发送线程）、<code>MAIN</code>（主线程）、<code>MAIN_ORDERED</code>（主线程有序）、<code>BACKGROUND</code>（后台线程）、<code>ASYNC</code>（异步线程）五种。</li>
 <li><strong>粘性事件是“先发后订也能收到”</strong>：<code>postSticky()</code> 把事件存在 map 里，后注册的订阅者注册时立即收到最近一次的粘性事件。</li>
 </ol>
-<h3 id="_297">详细回答</h3>
+<h3 id="_327">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>订阅方法查找</strong>：<code>EventBus.register(subscriber)</code> 先调 <code>subscriberMethodFinder.findSubscriberMethods(subscriberClass)</code>：扫描订阅类的全部方法，找带 <code>@Subscribe</code> 注解、恰好一个参数的方法，生成 <code>SubscriberMethod</code>（含 <code>Method</code>、<code>ThreadMode</code>、<code>eventType</code>、<code>priority</code>、<code>sticky</code>）。查找结果按类缓存，同一个类第二次注册不再重复反射扫描。编译期可用注解处理器（<code>EventBusAnnotationProcessor</code>）生成订阅索引（<code>SubscriberInfoIndex</code>），注册时直接查索引、跳过反射；不用索引时走反射查找。</p>
 <p>② <strong>订阅关系存储</strong>：查到的每个 <code>SubscriberMethod</code> 与订阅者一起包成 <code>Subscription</code>，按事件类型存进 <code>subscriptionsByEventType</code>（<code>Map&lt;Class&lt;?&gt;, CopyOnWriteArrayList&lt;Subscription&gt;&gt;</code>），同时按订阅者存进 <code>typesBySubscriber</code>（用于 <code>unregister()</code> 时反查）。<code>post(event)</code> 时按事件类型（含父类与接口类型）取出订阅列表，依次分发。</p>
@@ -5363,7 +5697,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>粘性事件的坑：不会自动清除，过期事件会一直留在 map 里；只在“后注册者必须拿到最近一次状态”的场景用，用完要手动清除。</li>
 <li><code>unregister()</code> 忘了会怎样：订阅者（常是 Activity/Fragment）被 <code>subscriptionsByEventType</code> 强引用，无法回收，造成内存泄漏；必须与 <code>register()</code> 成对出现。</li>
 </ul>
-<h3 id="_298">面试官常追问</h3>
+<h3 id="_328">面试官常追问</h3>
 <ul>
 <li>EventBus 是怎么找到订阅方法的？——<code>SubscriberMethodFinder</code> 扫描 <code>@Subscribe</code> 方法生成 <code>SubscriberMethod</code> 并缓存；编译期索引可替代反射。</li>
 <li><code>MAIN</code> 和 <code>MAIN_ORDERED</code> 有什么区别？——<code>MAIN</code> 已在主线程时直接调用，<code>MAIN_ORDERED</code> 总是先排队，保证 <code>post()</code> 不阻塞且分发顺序与发送顺序一致。</li>
@@ -5371,14 +5705,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>EventBus 有什么缺点？——事件类型是隐式契约，订阅关系分散在各处，难以追踪；滥用会让数据流向失控；新项目更推荐用 <code>StateFlow</code>/<code>SharedFlow</code> 做显式的状态与事件传递。</li>
 </ul>
 <h2 id="77-room-dao">7.7 Room 代码解读：注解处理、生成的 DAO 实现、数据库升级？</h2>
-<h3 id="_299">简要回答</h3>
+<h3 id="_329">简要回答</h3>
 <ol>
 <li><strong>Room 是 SQLite 之上的编译期抽象层</strong>：你写带注解的接口与实体，编译期生成真正的实现类，运行时没有反射。</li>
 <li><strong>注解处理是核心</strong>：<code>@Entity</code>、<code>@Dao</code>、<code>@Database</code> 在编译期被注解处理器（KSP/KAPT）读取，生成建表语句、DAO 实现与数据库实现。</li>
 <li><strong>生成的 DAO 实现是手写 SQL 的平替</strong>：<code>XxxDao_Impl</code> 里是拼好的 SQL 与 <code>EntityInsertionAdapter</code> 等适配器，<code>@Query</code> 的 SQL 在编译期做语法校验。</li>
 <li><strong>升级靠 Migration</strong>：版本号加一就要提供从旧版本到新版本的 <code>Migration</code>，否则 Room 会拒绝打开数据库或按策略重建。</li>
 </ol>
-<h3 id="_300">详细回答</h3>
+<h3 id="_330">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>三件套</strong>：<code>@Entity</code> 标数据类（一个类一张表，<code>@PrimaryKey</code> 标主键）；<code>@Dao</code> 标接口（<code>@Query</code> 写 SQL、<code>@Insert</code>/<code>@Update</code>/<code>@Delete</code> 写增删改）；<code>@Database</code> 标抽象类（继承 <code>RoomDatabase</code>，列出 entities 与 version，声明抽象的 DAO 获取方法）。运行时 <code>Room.databaseBuilder()</code> 建库，返回的其实是生成的 <code>XxxDatabase_Impl</code> 实例。</p>
 <p>② <strong>注解处理与生成代码</strong>：编译期注解处理器读取三件套：按 <code>@Entity</code> 生成 <code>CREATE TABLE</code> 语句；按 <code>@Dao</code> 的每个方法生成实现——<code>@Query</code> 的方法生成拼 SQL、绑参数、读游标、映射成对象的代码，<code>@Insert</code> 生成 <code>EntityInsertionAdapter</code> 的调用；按 <code>@Database</code> 生成 <code>XxxDatabase_Impl</code>，内含 <code>createOpenHelper()</code>（建 <code>SupportSQLiteOpenHelper</code>，在 <code>onCreate</code> 里执行建表语句）、<code>createInvalidationTracker()</code>（表变化追踪）、以及每个 DAO 的懒加载单例获取方法。生成代码在 <code>build/generated/</code> 下可直接阅读，是面试里“证明你真看过”的最佳证据。</p>
@@ -5429,7 +5763,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><code>Flow</code> 查询是怎么做到表一变就重查的：<code>InvalidationTracker</code> 监听相关表，表被写后通知观察者重新执行查询并发射新结果。</li>
 <li>没写 Migration 升版本会怎样：默认抛异常拒绝打开；配了 <code>fallbackToDestructiveMigration()</code> 会删库重建、数据丢失。</li>
 </ul>
-<h3 id="_301">面试官常追问</h3>
+<h3 id="_331">面试官常追问</h3>
 <ul>
 <li>生成的 DAO 实现长什么样？——<code>XxxDao_Impl</code> 实现接口方法，<code>@Query</code> 的方法是拼 SQL、绑参、读游标、映射对象，<code>@Insert</code> 走 <code>EntityInsertionAdapter</code>。</li>
 <li>Room 和 SQLite 是什么关系？——Room 是 SQLite 之上的抽象层，真正存数据、执行 SQL 的还是 SQLite；Room 负责编译期校验、生成代码与响应式查询。</li>
@@ -5437,14 +5771,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>大批量写入怎么做？——包在 <code>@Transaction</code> 里批量 <code>@Insert</code>，一次事务比逐条提交快得多；超大批量要分批，避免单次事务过大。</li>
 </ul>
 <h2 id="78-mmkv-mmapprotobufcrc">7.8 MMKV 代码解读：mmap、protobuf、CRC 校验？</h2>
-<h3 id="_302">简要回答</h3>
+<h3 id="_332">简要回答</h3>
 <ol>
 <li><strong>MMKV 是基于 mmap 的键值存储</strong>：文件直接映射进内存，读写就是读写内存，操作系统负责把脏页刷回磁盘。</li>
 <li><strong>序列化用 protobuf</strong>：键与值先按 protobuf 编码成紧凑的二进制，再追加写进映射内存。</li>
 <li><strong>完整性靠 CRC 校验</strong>：另有一个元数据文件存 CRC 校验值，加载时校验，损坏的数据能被发现而不是静默读出错误值。</li>
 <li><strong>写入是追加式的</strong>：新值追加到内存块末尾，加载时只保留每个 key 最后一次出现的值；空间不足时整理（重写）文件。</li>
 </ol>
-<h3 id="_303">详细回答</h3>
+<h3 id="_333">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>mmap 的本质</strong>：<code>mmap</code> 是操作系统把文件映射到进程地址空间的调用：映射后，读写文件内容等价于读写一段内存，不需要每次 <code>read</code>/<code>write</code> 系统调用；操作系统按页把修改刷回磁盘。MMKV 的核心类 <code>MemoryFile</code> 负责映射（POSIX 上调 <code>mmap()</code>，Windows 上用 <code>CreateFileMapping</code>/<code>MapViewOfFile</code>），<code>MMKV</code> 类在映射内存之上组织键值数据。Android 入口是 <code>com.tencent.mmkv.MMKV</code>（<code>MMKV.initialize(context)</code> 初始化，<code>MMKV.defaultMMKV()</code> 取默认实例）。</p>
 <p>② <strong>双文件结构</strong>：每个 MMKV 实例对应两个文件：数据文件（<code>.mmkv</code>，存 protobuf 编码后的键值对）与元数据文件（<code>.crc</code>，存 <code>MMKVMetaInfo</code>，含 CRC32 校验值与多进程同步用的序列号）。加载时先读元数据文件校验 CRC：校验通过才解析数据文件，校验失败说明文件损坏，按策略处理（例如丢弃损坏部分）而不是把错误数据当正常值返回。</p>
@@ -5471,7 +5805,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>更新 key 时旧值去哪了：旧值还留在文件里，只是加载时被新值覆盖；无效记录积累到一定程度会触发整理重写。</li>
 <li>MMKV 适合存什么：轻量键值数据（配置、计数、token 等）；不适合存大对象、列表或需要复杂查询的数据，那是 Room/SQLite 的活。</li>
 </ul>
-<h3 id="_304">面试官常追问</h3>
+<h3 id="_334">面试官常追问</h3>
 <ul>
 <li>mmap 和普通文件 IO 的区别？——mmap 把文件映射进内存，读写即内存读写，省掉 <code>read</code>/<code>write</code> 系统调用与用户态/内核态拷贝；刷盘由操作系统按页完成。</li>
 <li>CRC 校验在什么时候做？——加载时校验元数据文件里的 CRC，校验失败说明数据损坏，按策略处理而不是静默返回错误值。</li>
@@ -5479,14 +5813,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>MMKV 和 SharedPreferences 怎么选？——高频读写、轻量键值选 MMKV；需要跨进程监听变化、或已有 SharedPreferences 且量不大时，不必为了换而换。</li>
 </ul>
 <h2 id="79-daggerhilt-component">7.9 Dagger/Hilt 代码解读：依赖图、生成的 Component、注入时机？</h2>
-<h3 id="_305">简要回答</h3>
+<h3 id="_335">简要回答</h3>
 <ol>
 <li><strong>Dagger 是编译期依赖注入</strong>：注解处理器在编译期读注解、建依赖图、生成创建对象的普通代码，运行时零反射。</li>
 <li><strong>Hilt 是 Dagger 的 Android 定制层</strong>：它预定义了与 Android 组件对应的 Component 与 Scope，自动生成 Dagger 的 Component，开发者不用手写。</li>
 <li><strong>依赖图的三个要素</strong>：<code>@Inject</code>（告诉 Dagger 怎么创建一个类）、<code>@Module</code> + <code>@Provides</code>/<code>@Binds</code>（告诉 Dagger 怎么提供没有 <code>@Inject</code> 构造函数的对象）、<code>@Component</code>（图的入口，暴露能取出的对象）。</li>
 <li><strong>注入时机由组件生命周期决定</strong>：<code>@AndroidEntryPoint</code> 的 Activity/Fragment 在 <code>super.onCreate()</code> 之前完成注入，ViewModel 经工厂注入，注入失败在编译期就报错。</li>
 </ol>
-<h3 id="_306">详细回答</h3>
+<h3 id="_336">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>依赖图的构建</strong>：编译期注解处理器扫描 <code>@Inject</code> 构造函数：<code>UserRepository @Inject constructor(api: ApiService)</code> 告诉 Dagger“创建一个 <code>UserRepository</code> 需要一个 <code>ApiService</code>”；再递归找 <code>ApiService</code> 的创建方式，直到所有依赖都能被提供。提供不了的用 <code>@Module</code> 补：<code>@Provides fun provideApi(): ApiService</code> 是“用这个函数造”，<code>@Binds fun bindApi(impl: ApiServiceImpl): ApiService</code> 是“接口用这个实现”。<code>@Component(modules = [...])</code> 声明图的入口，处理器按接口名生成 <code>DaggerAppComponent</code> 实现类，里面是按依赖顺序 <code>new</code> 对象、传构造参数的普通代码。依赖缺失、循环依赖、作用域冲突都在编译期报错，运行时不会因为“找不到依赖”而崩。</p>
 <p>② <strong>作用域</strong>：默认每次请求都新建实例；标了作用域注解（<code>@Singleton</code>、Hilt 的 <code>@ActivityScoped</code> 等）后，同一 Component 实例内只创建一次、之后复用。作用域的本质是“实例缓存挂在哪个 Component 上”：<code>@Singleton</code> 挂在应用级 Component 上，<code>@ActivityScoped</code> 挂在 Activity 级 Component 上，Activity 销毁时其 Component 与缓存一起释放。</p>
@@ -5526,7 +5860,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><code>@Binds</code> 和 <code>@Provides</code> 的区别：<code>@Binds</code> 是接口到实现的绑定（抽象方法、无方法体），<code>@Provides</code> 是用函数体造对象（可做配置、调 Builder）；能用 <code>@Binds</code> 的不要写 <code>@Provides</code>，前者生成代码更少。</li>
 <li>作用域错配会怎样：把 <code>@ActivityScoped</code> 的对象注进 <code>@Singleton</code> 的对象里，编译期报作用域冲突；本质是短生命周期对象不能被长生命周期对象持有。</li>
 </ul>
-<h3 id="_307">面试官常追问</h3>
+<h3 id="_337">面试官常追问</h3>
 <ul>
 <li>生成的 <code>DaggerAppComponent</code> 里有什么？——按依赖顺序 <code>new</code> 对象、传构造参数的普通代码，作用域对象有实例缓存；没有反射、没有运行时查表。</li>
 <li>Hilt 的组件层级是怎么组织的？——<code>SingletonComponent</code> → <code>ActivityComponent</code> → <code>FragmentComponent</code> → <code>ViewComponent</code>，子组件可访问父组件的绑定，反向不行。</li>
@@ -5534,14 +5868,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>不用 Hilt、手写 Dagger 要多写什么？——手写 <code>@Component</code> 接口、手动 <code>DaggerAppComponent.create()</code> 取实例、手动管理子组件层级；Hilt 把这些全生成了。</li>
 </ul>
 <h2 id="710-rxjava">7.10 RxJava 代码解读：观察者链、操作符、线程切换？</h2>
-<h3 id="_308">简要回答</h3>
+<h3 id="_338">简要回答</h3>
 <ol>
 <li><strong>RxJava 的核心是观察者模式加链式操作符</strong>：上游 <code>Observable</code> 发数据，下游 <code>Observer</code> 收数据，中间每个操作符都包一层、返回一个新的 <code>Observable</code>。</li>
 <li><strong>操作符的本质是“装饰”</strong>：<code>map</code>、<code>filter</code>、<code>flatMap</code> 各自生成一个包装了上游的新 <code>Observable</code>，订阅时从下游向上游逐层建立订阅关系，数据从上游向下游逐层流动。</li>
 <li><strong>线程切换靠 <code>subscribeOn</code> 与 <code>observeOn</code></strong>：<code>subscribeOn</code> 决定上游在哪个线程订阅与发射（只取第一次），<code>observeOn</code> 决定其下游在哪个线程接收（可多次切换）。</li>
 <li><strong>订阅关系要管理</strong>：<code>Disposable</code> 是取消订阅的凭证，不取消会导致上游继续发射、订阅者无法回收。</li>
 </ol>
-<h3 id="_309">详细回答</h3>
+<h3 id="_339">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>观察者链的建立</strong>：<code>Observable.just(1, 2, 3).map { it * 2 }.subscribe(observer)</code> 里，<code>map</code> 返回一个包装了源 <code>Observable</code> 的新 <code>Observable</code>（<code>ObservableMap</code>）；<code>subscribe()</code> 时从最下游的 <code>observer</code> 开始，逐层向上调用 <code>subscribeActual()</code>：<code>map</code> 的观察者先订阅源，源发射数据后经 <code>map</code> 的变换函数再交给下游。链是“订阅时自下而上建立、数据流动时自上而下传递”，与 OkHttp 拦截器链的方向正好相反，面试里常被拿来对比。</p>
 <p>② <strong>操作符的分类</strong>：创建型（<code>just</code>、<code>fromIterable</code>、<code>create</code>）产生数据源；变换型（<code>map</code>、<code>flatMap</code>、<code>switchMap</code>）改数据形态，<code>flatMap</code> 把每个上游数据展开成一个新的 <code>Observable</code> 再合并，<code>switchMap</code> 在新数据到来时取消旧的内层订阅；过滤型（<code>filter</code>、<code>take</code>、<code>debounce</code>、<code>distinctUntilChanged</code>）筛数据；组合型（<code>zip</code>、<code>combineLatest</code>、<code>merge</code>）合多路流；错误处理型（<code>onErrorReturn</code>、<code>retry</code>）兜底。每个操作符都返回新 <code>Observable</code>，链可以无限接下去。</p>
@@ -5572,7 +5906,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><code>map</code> 和 <code>flatMap</code> 的区别：<code>map</code> 是一对一变换，<code>flatMap</code> 是一对多展开再合并；<code>switchMap</code> 在新数据到来时取消旧的内层订阅，适合搜索框联想这类“只关心最新一次”的场景。</li>
 <li>不取消订阅会怎样：上游继续发射、订阅者（常是 Activity）被链路持有无法回收，造成泄漏；要用 <code>CompositeDisposable</code> 在销毁时统一 <code>clear()</code>。</li>
 </ul>
-<h3 id="_310">面试官常追问</h3>
+<h3 id="_340">面试官常追问</h3>
 <ul>
 <li>订阅时发生了什么？——从最下游向上游逐层 <code>subscribeActual()</code>，每层包一个观察者；数据发射时自上而下逐层经过操作符到达最终订阅者。</li>
 <li>为什么 <code>subscribeOn</code> 写多次只有第一次生效？——订阅动作只发生一次，第一次 <code>subscribeOn</code> 已把订阅调度到指定线程，后面的再调度已无订阅动作可调度。</li>
@@ -5580,14 +5914,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>RxJava 现在还值得学吗？——新项目多用协程与 Flow，但存量代码与 RxJava 思想（操作符组合、线程切换模型）仍在面试范围；会讲“协程怎么替代 RxJava 的常用操作符”更有说服力。</li>
 </ul>
 <h2 id="711-lottie-json">7.11 Lottie 代码解读：JSON 解析、动画模型、渲染流程？</h2>
-<h3 id="_311">简要回答</h3>
+<h3 id="_341">简要回答</h3>
 <ol>
 <li><strong>Lottie 把 After Effects 动画导出成 JSON，运行时解析成本地动画模型</strong>：设计师在 AE 里做动画、Bodymovin 插件导出 JSON，App 加载 JSON 就能播，不用逐帧切图。</li>
 <li><strong>解析是后台异步的</strong>：JSON 解析在后台线程做，解析完的 <code>LottieComposition</code> 可缓存复用，列表里多个相同动画共用一份解析结果。</li>
 <li><strong>动画模型是分层的</strong>：<code>LottieComposition</code> 含图层（Layer）列表，每个图层含形状（Shape）与变换（Transform），每个属性都是带关键帧的动画值。</li>
 <li><strong>渲染走 <code>LottieDrawable</code></strong>：<code>LottieAnimationView</code> 本质上是一个装了 <code>LottieDrawable</code> 的 <code>ImageView</code>，动画进度由 <code>ValueAnimator</code> 驱动，每帧按进度算出各属性值再画出来。</li>
 </ol>
-<h3 id="_312">详细回答</h3>
+<h3 id="_342">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>JSON 解析</strong>：<code>LottieCompositionFactory.fromJsonString()</code> / <code>fromAsset()</code> 等入口把 JSON 读进来，在后台线程解析。解析器按 JSON 结构逐段读取：顶层字段（宽高、帧率、起止帧、图层数组）→ 每个图层（类型、形状组、变换、遮罩）→ 每个形状（矩形、椭圆、路径、填充、描边）→ 每个动画属性（关键帧数组：时间、值、缓动）。解析结果是 <code>LottieComposition</code> 对象：它持有图层列表与帧率、总帧数等元信息，是“动画的静态描述”，不含播放状态。</p>
 <!-- 待核实：Lottie 新版本解析器的具体类名（如 LottieCompositionMoshiParser）与包名不确定，以源码为准 -->
@@ -5622,7 +5956,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>动画里的颜色能动态改吗：能。<code>addValueCallback()</code> 按 <code>KeyPath</code> 注入运行时值，不用重新出 JSON。</li>
 <li>Lottie 有什么局限：只支持 AE 导出 JSON 里的一部分特性（复杂表达式、部分效果不支持），超出支持范围的动画在导出时就会提示或播出来不对；超大、超复杂动画的解析与绘制成本也不低。</li>
 </ul>
-<h3 id="_313">面试官常追问</h3>
+<h3 id="_343">面试官常追问</h3>
 <ul>
 <li>JSON 解析在哪个线程做？——后台线程异步解析，解析完回调主线程设置 <code>Composition</code>；不要在主线程同步解析大 JSON。</li>
 <li>一帧是怎么画出来的？——<code>ValueAnimator</code> 推进进度，<code>LottieDrawable.draw()</code> 按进度遍历图层、插值算出各属性当帧值，再用 Canvas 绘制。</li>
@@ -5630,14 +5964,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>Lottie 和帧动画、属性动画怎么选？——小而精的矢量动效选 Lottie（设计师直接出 JSON、体积小）；简单位移、透明度变化用属性动画；逐帧图片只适合帧数少的场景。</li>
 </ul>
 <h2 id="712-xx">7.12 面试官问“读过 XX 源码吗”怎么答：从入口类到核心链路的阅读方法？</h2>
-<h3 id="_314">简要回答</h3>
+<h3 id="_344">简要回答</h3>
 <ol>
 <li><strong>先讲结论，再讲链路</strong>：第一句就说这个库是干什么的、核心设计是一句话什么，然后再展开入口类与核心链路。</li>
 <li><strong>入口类是阅读的起点</strong>：每个库都有一个最常用的入口（<code>OkHttpClient</code>、<code>Retrofit</code>、<code>Glide</code>、<code>ImageLoader</code>、<code>Room</code>），从它的方法跟下去就是主链路。</li>
 <li><strong>核心链路只讲三到五步</strong>：不要试图背全库，讲清主链路的关键节点与每个节点的职责就够了，细节留给追问。</li>
 <li><strong>不会的要诚实</strong>：没读过的部分直接说“这部分我没细读过”，再讲自己是怎么读的、读到了哪一步，比硬编一个类名可信得多。</li>
 </ol>
-<h3 id="_315">详细回答</h3>
+<h3 id="_345">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>阅读的通用套路（入口 → 链路 → 设计）</strong>：第一步找入口类：看 README 的 Quick Start，第一个 <code>new</code> 出来的类就是入口；第二步跟主链路：从入口方法出发，跟一次完整调用经过哪些类、每个类干什么，画出三到五步的链路；第三步找设计取舍：这个库为什么这样设计——是责任链、代理、生成代码还是状态机？换一种做法会出什么问题？第四步找边界：它不解决什么问题、有什么已知局限、和同类库的区别。按这个套路读，任何一个库都能在半天内讲出可面试的版本。</p>
 <p>② <strong>各库的入口与链路速查</strong>：OkHttp：<code>OkHttpClient.newCall()</code> → <code>RealCall</code> → <code>getResponseWithInterceptorChain()</code> → 拦截器链（见 7.1）。Retrofit：<code>Retrofit.create()</code> → 动态代理 → <code>HttpServiceMethod</code> → <code>OkHttpCall</code> → OkHttp（见 7.2）。Glide：<code>Glide.with()</code> → <code>RequestManagerRetriever</code> → <code>RequestManager</code> → <code>Engine.load()</code> → <code>DecodeJob</code>（见 7.3）。Coil：<code>ImageLoader.execute()</code> → <code>RealInterceptorChain</code> → <code>EngineInterceptor</code> → Fetcher/Decoder（见 7.4）。LeakCanary：<code>AppWatcher</code> → <code>ObjectWatcher.watch()</code> → <code>HeapDumpTrigger</code> → Shark 分析（见 7.5）。EventBus：<code>register()</code> → <code>SubscriberMethodFinder</code> → <code>post()</code> → 按 <code>ThreadMode</code> 分发（见 7.6）。Room：<code>Room.databaseBuilder()</code> → 注解处理生成 <code>Xxx_Impl</code> → DAO 方法执行 SQL（见 7.7）。MMKV：<code>MMKV.defaultMMKV()</code> → <code>MemoryFile</code> mmap → protobuf 编解码 → CRC 校验（见 7.8）。Dagger/Hilt：<code>@Component</code>/<code>@Module</code> → 编译期建图 → 生成 <code>DaggerXxxComponent</code>（见 7.9）。RxJava：<code>Observable</code> → 操作符包一层 → <code>subscribe()</code> 自下而上建链（见 7.10）。Lottie：<code>LottieCompositionFactory</code> → 解析成 <code>LottieComposition</code> → <code>LottieDrawable</code> 逐帧绘制（见 7.11）。</p>
@@ -5650,14 +5984,14 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>怎么证明你真读过：报生成代码的位置（如 Room 的 <code>build/generated/</code>）、报关键类的包名、讲一个调试时靠源码定位的真实问题；三者有其一即可信。</li>
 <li>没读过但被问到怎么办：诚实说没细读过，再用套路现场推导入口与链路，并说明自己会怎么读；硬编类名一旦被追问细节就会露馅。</li>
 </ul>
-<h3 id="_316">面试官常追问</h3>
+<h3 id="_346">面试官常追问</h3>
 <ul>
 <li>读源码从哪开始？——从 README 的 Quick Start 找入口类，跟一次完整调用画出三到五步的链路，再看设计取舍与边界。</li>
 <li>讲一个你读源码后解决的实际问题？——准备一个真实案例：例如用拦截器链定位到请求头丢失、靠生成代码发现 Room 的 SQL 写错、靠引用链找到泄漏的持有关系；没有真实案例就不要编。</li>
 <li>源码和用法，面试更看重哪个？——用法是基础，源码是加分；讲清“为什么这样设计、换种做法会怎样”比背类名重要。</li>
 <li>读源码有什么方法论？——入口 → 链路 → 设计 → 边界四步；一次只跟一条主链路，细节留给追问，不要试图全库背完。</li>
 </ul>
-<h3 id="_317">知识拓展</h3>
+<h3 id="_347">知识拓展</h3>
 <blockquote>
 <p>“OkHttp 拦截器链和 Coil 拦截器链有什么异同？”→“为什么两个库都选责任链？”→“责任链模式有什么固有缺点，调试时怎么定位是哪个拦截器出的问题？”</p>
 <p>“Room 是编译期生成代码，Retrofit 是运行时动态代理，两种方式各有什么优劣？”→“为什么 Room 不用动态代理、Retrofit 不用代码生成？”→“Dagger 选了编译期生成，它的报错为什么比运行时框架更早、更准？”</p>
@@ -5700,7 +6034,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><strong>Room 升级怎么做？</strong> —— Migration 定义版本迁移 SQL；破坏性重建只用于开发期。（7.7）</li>
 </ol>
 <hr />
-<h1 id="_318">资料来源</h1>
+<h1 id="_348">资料来源</h1>
 <p>以下为编写本宝典时实际查阅的页面与仓库。题目按“多方印证或有明确出处”筛选；凡标注了公司名的题目均来自对应来源的原文表述，个别来源的“某大厂”说法已按原文口径保留、未擅自指定公司。具体 URL 只列本次实际打开或核实过的页面，其余面经来源按平台口径说明。</p>
 <p><strong>官方文档（版本与行为核对，本次实际查阅）</strong></p>
 <ol>
@@ -5819,6 +6153,16 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <a class="out-q" href="#610-android-16" data-target="610-android-16">6.10 折叠屏与桌面模式（Android 16 桌面窗口）？</a>
 <a class="out-q" href="#611-onbackinvokedcallback" data-target="611-onbackinvokedcallback">6.11 预测式返回手势与 OnBackInvokedCallback？</a>
 <a class="out-q" href="#612-material-3-expressive" data-target="612-material-3-expressive">6.12 Material 3 Expressive 与新版设计语言？</a>
+<a class="out-q" href="#613-expectactual-source-set" data-target="613-expectactual-source-set">6.13 expect/actual 机制与 source set 结构？</a>
+<a class="out-q" href="#614-kotlinnative-ios" data-target="614-kotlinnative-ios">6.14 Kotlin/Native 内存模型与 iOS 互操作？</a>
+<a class="out-q" href="#615-kmp-flow-suspendflow-swift" data-target="615-kmp-flow-suspendflow-swift">6.15 KMP + 协程/Flow 跨端：suspend、Flow 在 Swift 侧怎么消费？</a>
+<a class="out-q" href="#616-kmp-ktorkotlinxserializationsqldelight" data-target="616-kmp-ktorkotlinxserializationsqldelight">6.16 KMP 网络与数据层：Ktor、kotlinx.serialization、SQLDelight？</a>
+<a class="out-q" href="#617-kmp-koinviewmodel" data-target="617-kmp-koinviewmodel">6.17 KMP 依赖注入与共享架构：Koin、ViewModel 归属？</a>
+<a class="out-q" href="#618-ios-frameworkxcframeworkcocoapodsspm" data-target="618-ios-frameworkxcframeworkcocoapodsspm">6.18 iOS 端集成与发布：Framework/XCFramework、CocoaPods/SPM、包体积？</a>
+<a class="out-q" href="#619-kmp-gradle-multiplatform-plugintargetscinterop" data-target="619-kmp-gradle-multiplatform-plugintargetscinterop">6.19 KMP 构建与 Gradle 配置：multiplatform plugin、targets、cinterop？</a>
+<a class="out-q" href="#620-cmp-ui" data-target="620-cmp-ui">6.20 CMP 共享 UI 的边界与实战差异？</a>
+<a class="out-q" href="#621-kmp" data-target="621-kmp">6.21 KMP 落地策略与常见踩坑？</a>
+<a class="out-q" href="#622-kmp" data-target="622-kmp">6.22 KMP 选型决策：什么时候该用、什么时候不该用？</a>
 <a class="out-chapter" href="#7">第 7 章 常用开源库代码解读</a>
 <a class="out-q" href="#71-okhttp-dispatcher" data-target="71-okhttp-dispatcher">7.1 OkHttp 代码解读：拦截器链、连接池、Dispatcher？</a>
 <a class="out-q" href="#72-retrofit-calladapter-converter" data-target="72-retrofit-calladapter-converter">7.2 Retrofit 代码解读：动态代理、注解解析、CallAdapter 与 Converter？</a>
@@ -5833,7 +6177,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <a class="out-q" href="#711-lottie-json" data-target="711-lottie-json">7.11 Lottie 代码解读：JSON 解析、动画模型、渲染流程？</a>
 <a class="out-q" href="#712-xx" data-target="712-xx">7.12 面试官问“读过 XX 源码吗”怎么答：从入口类到核心链路的阅读方法？</a>
 <a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_318">资料来源</a>
+<a class="out-chapter" href="#_348">资料来源</a>
 </nav>
 </div>
 <script>
