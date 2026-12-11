@@ -5441,9 +5441,9 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p><strong>关键源码路径</strong></p>
 <ul>
 <li>入口：<code>okhttp3.OkHttpClient</code>（<code>newCall(Request)</code> 创建调用）；<code>okhttp3.Call</code>（<code>execute()</code> 同步、<code>enqueue(Callback)</code> 异步）。</li>
-<li>执行体：<code>okhttp3.RealCall</code>（<code>getResponseWithInterceptorChain()</code> 组装拦截器链；较新版本里 <code>RealCall</code> 的创建走 <code>RealCall.newRealCall(...)</code> 工厂方法）。</li>
+<li>执行体：<code>okhttp3.internal.connection.RealCall</code>（<code>getResponseWithInterceptorChain()</code> 组装拦截器链；<code>OkHttpClient.newCall()</code> 直接创建 <code>RealCall(this, request, forWebSocket = false)</code>）。</li>
 <li>链：<code>okhttp3.Interceptor</code>（<code>intercept(Chain)</code> 接口）；<code>okhttp3.internal.http.RealInterceptorChain</code>（按下标推进链）。</li>
-<li>内置拦截器（包名以版本为准，<code>okhttp3.internal.http</code>）：<code>RetryAndFollowUpInterceptor</code>、<code>BridgeInterceptor</code>、<code>CacheInterceptor</code>、<code>ConnectInterceptor</code>、<code>CallServerInterceptor</code>。</li>
+<li>内置拦截器：<code>RetryAndFollowUpInterceptor</code>、<code>BridgeInterceptor</code>、<code>CallServerInterceptor</code> 在 <code>okhttp3.internal.http</code>；<code>CacheInterceptor</code> 在 <code>okhttp3.internal.cache</code>；<code>ConnectInterceptor</code> 在 <code>okhttp3.internal.connection</code>。</li>
 <li>调度与复用：<code>okhttp3.Dispatcher</code>（三个队列与放行策略）；<code>okhttp3.ConnectionPool</code>（对外接口，内部实现为 <code>okhttp3.internal.connection.RealConnectionPool</code>）。</li>
 </ul>
 <p><strong>关键源码片段</strong></p>
@@ -5667,7 +5667,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p><strong>关键源码路径</strong></p>
 <ul>
 <li>入口：<code>com.bumptech.glide.Glide</code>（<code>with()</code> 各重载）；<code>com.bumptech.glide.RequestManager</code>（请求的创建与生命周期回调 <code>onStart/onStop/onDestroy</code>）。</li>
-<li>生命周期：<code>com.bumptech.glide.manager.RequestManagerRetriever</code>（按参数类型取或建 <code>RequestManager</code>）；<code>com.bumptech.glide.manager.SupportRequestManagerFragment</code> / <code>com.bumptech.glide.manager.RequestManagerFragment</code>（无界面 Fragment，转发生命周期）；<code>com.bumptech.glide.manager.ActivityFragmentLifecycle</code>（生命周期回调分发）。</li>
+<li>生命周期：<code>com.bumptech.glide.manager.RequestManagerRetriever</code>（按参数类型取或建 <code>RequestManager</code>）；<code>com.bumptech.glide.manager.SupportRequestManagerFragment</code> / <code>com.bumptech.glide.manager.RequestManagerFragment</code>（无界面 Fragment，转发生命周期）；5.x 起生命周期改走 AndroidX Lifecycle：<code>com.bumptech.glide.manager.Lifecycle</code>（Glide 自己的生命周期接口）、<code>com.bumptech.glide.manager.LifecycleLifecycle</code>（把 AndroidX Lifecycle 事件转成 Glide 回调）、<code>com.bumptech.glide.manager.LifecycleRequestManagerRetriever</code>（按 Lifecycle 取 RequestManager）；旧的 <code>ActivityFragmentLifecycle</code> 在 5.x 已无此类。</li>
 <li>调度与解码：<code>com.bumptech.glide.load.engine.Engine</code>（<code>load()</code>：活动资源 → 内存缓存 → 进行中任务 → 新建任务）；<code>com.bumptech.glide.load.engine.EngineJob</code>（结果分发）；<code>com.bumptech.glide.load.engine.DecodeJob</code>（分阶段解码，<code>Stage</code> 枚举）；<code>com.bumptech.glide.load.engine.DecodePath</code>（解码 + 变换 + 转码）。</li>
 <li>缓存：<code>com.bumptech.glide.load.engine.cache.MemoryCache</code>（接口，内存缓存）；<code>com.bumptech.glide.load.engine.cache.DiskCache</code>（接口，磁盘缓存）；<code>com.bumptech.glide.load.engine.executor.GlideExecutor</code>（解码与磁盘 IO 线程池）。</li>
 </ul>
@@ -6165,13 +6165,13 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <ol>
 <li><strong>Room 是 SQLite 之上的编译期抽象层</strong>：你写带注解的接口与实体，编译期生成真正的实现类，运行时没有反射。</li>
 <li><strong>注解处理是核心</strong>：<code>@Entity</code>、<code>@Dao</code>、<code>@Database</code> 在编译期被注解处理器（KSP/KAPT）读取，生成建表语句、DAO 实现与数据库实现。</li>
-<li><strong>生成的 DAO 实现是手写 SQL 的平替</strong>：<code>XxxDao_Impl</code> 里是拼好的 SQL 与 <code>EntityInsertionAdapter</code> 等适配器，<code>@Query</code> 的 SQL 在编译期做语法校验。</li>
+<li><strong>生成的 DAO 实现是手写 SQL 的平替</strong>：<code>XxxDao_Impl</code> 里是拼好的 SQL 与 <code>EntityInsertAdapter</code> 等适配器，<code>@Query</code> 的 SQL 在编译期做语法校验。</li>
 <li><strong>升级靠 Migration</strong>：版本号加一就要提供从旧版本到新版本的 <code>Migration</code>，否则 Room 会拒绝打开数据库或按策略重建。</li>
 </ol>
 <h3 id="_330">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>三件套</strong>：<code>@Entity</code> 标数据类（一个类一张表，<code>@PrimaryKey</code> 标主键）；<code>@Dao</code> 标接口（<code>@Query</code> 写 SQL、<code>@Insert</code>/<code>@Update</code>/<code>@Delete</code> 写增删改）；<code>@Database</code> 标抽象类（继承 <code>RoomDatabase</code>，列出 entities 与 version，声明抽象的 DAO 获取方法）。运行时 <code>Room.databaseBuilder()</code> 建库，返回的其实是生成的 <code>XxxDatabase_Impl</code> 实例。</p>
-<p>② <strong>注解处理与生成代码</strong>：编译期注解处理器读取三件套：按 <code>@Entity</code> 生成 <code>CREATE TABLE</code> 语句；按 <code>@Dao</code> 的每个方法生成实现——<code>@Query</code> 的方法生成拼 SQL、绑参数、读游标、映射成对象的代码，<code>@Insert</code> 生成 <code>EntityInsertionAdapter</code> 的调用；按 <code>@Database</code> 生成 <code>XxxDatabase_Impl</code>，内含 <code>createOpenHelper()</code>（建 <code>SupportSQLiteOpenHelper</code>，在 <code>onCreate</code> 里执行建表语句）、<code>createInvalidationTracker()</code>（表变化追踪）、以及每个 DAO 的懒加载单例获取方法。生成代码在 <code>build/generated/</code> 下可直接阅读，是面试里“证明你真看过”的最佳证据。</p>
+<p>② <strong>注解处理与生成代码</strong>：编译期注解处理器读取三件套：按 <code>@Entity</code> 生成 <code>CREATE TABLE</code> 语句；按 <code>@Dao</code> 的每个方法生成实现——<code>@Query</code> 的方法生成拼 SQL、绑参数、读游标、映射成对象的代码，<code>@Insert</code> 生成 <code>EntityInsertAdapter</code> 的调用；按 <code>@Database</code> 生成 <code>XxxDatabase_Impl</code>，内含 <code>createOpenDelegate()</code>（建库走 SQLiteDriver，在 <code>onCreate</code> 里执行建表语句）、<code>createInvalidationTracker()</code>（表变化追踪）、以及每个 DAO 的懒加载单例获取方法。生成代码在 <code>build/generated/</code> 下可直接阅读，是面试里“证明你真看过”的最佳证据。</p>
 <p>③ <strong>查询的响应式能力</strong>：<code>@Query</code> 返回 <code>Flow&lt;List&lt;T&gt;&gt;</code> 时，Room 靠 <code>InvalidationTracker</code> 实现：它监听相关表是否被写过，表一变就重新执行查询、重新发射结果。<code>@Query</code> 返回 <code>LiveData</code> 是同一机制的旧形态。<code>@Transaction</code> 标的方法会在一个事务里执行，方法内多次读写要么全成功、要么全回滚。</p>
 <p>④ <strong>数据库升级</strong>：<code>@Database</code> 的 <code>version</code> 加一后，打开旧数据库时 Room 按版本找 <code>Migration</code>：<code>Migration(startVersion, endVersion)</code> 里写 <code>ALTER TABLE</code> 等语句把旧表结构迁到新结构。没提供对应 <code>Migration</code> 时，默认行为是抛异常拒绝打开；配了 <code>fallbackToDestructiveMigration()</code> 则直接删库重建（数据丢失，只适合开发期或可丢数据的场景）。较新版本支持 <code>AutoMigration</code>，简单变更（加列、加表等）可由 Room 自动生成迁移逻辑，复杂变更仍需手写。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@Entity</span><span class="p">(</span><span class="n">tableName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"users"</span><span class="p">)</span>
@@ -6196,8 +6196,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 
 <span class="c1">// 升级：version 1 → 2 的迁移</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">MIGRATION_1_2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">object</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">Migration</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">db</span><span class="p">:</span><span class="w"> </span><span class="n">SupportSQLiteDatabase</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">db</span><span class="p">.</span><span class="na">execSQL</span><span class="p">(</span><span class="s">"ALTER TABLE users ADD COLUMN age INTEGER NOT NULL DEFAULT 0"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span><span class="w"> </span><span class="n">SQLiteConnection</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">connection</span><span class="p">.</span><span class="na">execSQL</span><span class="p">(</span><span class="s">"ALTER TABLE users ADD COLUMN age INTEGER NOT NULL DEFAULT 0"</span><span class="p">)</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -6208,9 +6208,9 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 
 <p><strong>关键源码路径</strong></p>
 <ul>
-<li>对外 API：<code>androidx.room.Room</code>（<code>databaseBuilder()</code>）；<code>androidx.room.RoomDatabase</code>（抽象基类，<code>createOpenHelper()</code>、<code>createInvalidationTracker()</code>）；<code>androidx.room.Database</code>、<code>androidx.room.Entity</code>、<code>androidx.room.Dao</code>、<code>androidx.room.Query</code>、<code>androidx.room.Insert</code>、<code>androidx.room.Update</code>、<code>androidx.room.Delete</code>、<code>androidx.room.Transaction</code>（注解）。</li>
-<li>生成代码：<code>XxxDatabase_Impl</code>（继承你的 <code>@Database</code> 类，含 <code>createOpenHelper()</code> 与 DAO 懒加载）；<code>XxxDao_Impl</code>（实现你的 <code>@Dao</code> 接口，含 <code>EntityInsertionAdapter</code> 与 <code>EntityDeletionOrUpdateAdapter</code> 字段、<code>SharedSQLiteStatement</code> 预编译语句）；生成位置在 <code>build/generated/</code>（KSP）或 <code>build/generated/source/kapt/</code>（KAPT）下。</li>
-<li>升级与追踪：<code>androidx.room.migration.Migration</code>（手写迁移）；<code>androidx.room.AutoMigration</code>（自动迁移）；<code>androidx.room.InvalidationTracker</code>（表变化追踪，驱动 <code>Flow</code>/<code>LiveData</code> 重查）；<code>androidx.sqlite.db.SupportSQLiteOpenHelper</code>（底层建库与版本管理抽象）。</li>
+<li>对外 API：<code>androidx.room.Room</code>（<code>databaseBuilder()</code>）；<code>androidx.room.RoomDatabase</code>（抽象基类，<code>createOpenDelegate()</code>、<code>createInvalidationTracker()</code>）；<code>androidx.room.Database</code>、<code>androidx.room.Entity</code>、<code>androidx.room.Dao</code>、<code>androidx.room.Query</code>、<code>androidx.room.Insert</code>、<code>androidx.room.Update</code>、<code>androidx.room.Delete</code>、<code>androidx.room.Transaction</code>（注解）。</li>
+<li>生成代码：<code>XxxDatabase_Impl</code>（继承你的 <code>@Database</code> 类，含 <code>createOpenDelegate()</code> 与 DAO 懒加载）；<code>XxxDao_Impl</code>（实现你的 <code>@Dao</code> 接口，含 <code>EntityInsertAdapter</code> 与 <code>EntityDeleteOrUpdateAdapter</code> 字段、<code>SharedSQLiteStatement</code> 预编译语句）；生成位置在 <code>build/generated/</code>（KSP）或 <code>build/generated/source/kapt/</code>（KAPT）下。</li>
+<li>升级与追踪：<code>androidx.room.migration.Migration</code>（手写迁移）；<code>androidx.room.AutoMigration</code>（自动迁移）；<code>androidx.room.InvalidationTracker</code>（表变化追踪，驱动 <code>Flow</code>/<code>LiveData</code> 重查）；<code>androidx.sqlite.SQLiteConnection</code> / <code>androidx.sqlite.SQLiteDriver</code>（2.7+ 底层建库与版本管理走 SQLiteDriver）。</li>
 </ul>
 <p><strong>关键源码片段</strong></p>
 <p><code>room/room-runtime/src/commonMain/kotlin/androidx/room/RoomDatabase.kt</code>（Room 2.8.0，commit 63d01935）：看生成类要实现什么——<code>createOpenDelegate()</code> 与 <code>createInvalidationTracker()</code> 都在注释里写明“由 Room processor 生成实现”，<code>_Impl</code> 的骨架就钉死在这两个方法上。</p>
@@ -6291,7 +6291,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 </ul>
 <h3 id="_331">面试官常追问</h3>
 <ul>
-<li>生成的 DAO 实现长什么样？——<code>XxxDao_Impl</code> 实现接口方法，<code>@Query</code> 的方法是拼 SQL、绑参、读游标、映射对象，<code>@Insert</code> 走 <code>EntityInsertionAdapter</code>。</li>
+<li>生成的 DAO 实现长什么样？——<code>XxxDao_Impl</code> 实现接口方法，<code>@Query</code> 的方法是拼 SQL、绑参、读游标、映射对象，<code>@Insert</code> 走 <code>EntityInsertAdapter</code>。</li>
 <li>Room 和 SQLite 是什么关系？——Room 是 SQLite 之上的抽象层，真正存数据、执行 SQL 的还是 SQLite；Room 负责编译期校验、生成代码与响应式查询。</li>
 <li><code>allowMainThreadQueries()</code> 能用吗？——只能用于开发调试；主线程查库会阻塞 UI，线上要走协程（<code>suspend</code> DAO 方法）或 <code>Flow</code>。</li>
 <li>大批量写入怎么做？——包在 <code>@Transaction</code> 里批量 <code>@Insert</code>，一次事务比逐条提交快得多；超大批量要分批，避免单次事务过大。</li>
@@ -6435,7 +6435,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 
 <p><strong>关键源码路径</strong></p>
 <ul>
-<li>Dagger 注解：<code>dagger.Component</code>（图的入口）、<code>dagger.Module</code>、<code>dagger.Provides</code>、<code>dagger.Binds</code>、<code>dagger.Inject</code>、<code>javax.inject.Singleton</code> / <code>dagger.Scope</code>（作用域）；生成类命名规则为 <code>Dagger</code> + 接口名，如 <code>DaggerAppComponent</code>（<code>DaggerAppComponent.create()</code> / <code>factory().create(...)</code> 取实例）。</li>
+<li>Dagger 注解：<code>dagger.Component</code>（图的入口）、<code>dagger.Module</code>、<code>dagger.Provides</code>、<code>dagger.Binds</code>、<code>javax.inject.Inject</code>、<code>javax.inject.Singleton</code> / <code>javax.inject.Scope</code>（作用域；<code>@Inject</code> 与 <code>@Scope</code> 来自 JSR-330 的 <code>javax.inject</code>，不是 Dagger 自带的类）；生成类命名规则为 <code>Dagger</code> + 接口名，如 <code>DaggerAppComponent</code>（<code>DaggerAppComponent.create()</code> / <code>factory().create(...)</code> 取实例）。</li>
 <li>Hilt 注解：<code>dagger.hilt.android.HiltAndroidApp</code>（应用入口）；<code>dagger.hilt.android.AndroidEntryPoint</code>（Activity/Fragment 等注入点）；<code>dagger.hilt.InstallIn</code>（Module 装到哪个组件）；<code>dagger.hilt.components.SingletonComponent</code>、<code>dagger.hilt.android.components.ActivityComponent</code> 等（预定义组件）；<code>dagger.hilt.android.lifecycle.HiltViewModel</code>（ViewModel 注入）。</li>
 <li>生成代码：<code>build/generated/</code> 下的 <code>Xxx_HiltComponents</code>（如 <code>MyApp_HiltComponents</code>，含各预定义组件的 <code>@Subcomponent</code> 实现）、<code>Hilt_MainActivity</code>（注入桥接类）、<code>DaggerAppComponent</code>（Dagger 生成的图实现）。</li>
 </ul>
