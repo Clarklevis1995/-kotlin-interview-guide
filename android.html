@@ -5441,9 +5441,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p>① <strong>Plugin 接口与 apply</strong>：自定义插件要实现 <code>Plugin&lt;Project&gt;</code> 接口，只有一个方法 <code>apply(project: Project)</code>。Gradle 应用插件时调用 <code>apply</code>，插件在这里向 project 注册 Extension、注册 Task、加依赖或配置。插件本身通过插件 id 与实现类关联，id 由插件的发布方式决定。</p>
 <p>② <strong>Extension 与懒配置</strong>：<code>project.extensions.create("myPlugin", MyExtension::class.java)</code> 会在 build 脚本里生成一个同名配置块，用户可以在 <code>myPlugin { ... }</code> 里写配置。Extension 里的配置值要用 Gradle 的 <code>Property&lt;T&gt;</code> 类型声明，任务里通过 <code>Property</code> 懒取——不要在 <code>apply</code> 里立即读值，那时用户还没写配置，读到的只是默认值；正确做法是把 <code>Property</code> 接到任务的输入上，让 Gradle 在执行时再取值。</p>
 <p>③ <strong>Task 注册与配置规避</strong>：<code>tasks.register("myTask", MyTask::class.java)</code> 是懒注册：配置阶段只登记任务，任务实例等到真正被需要时才创建，这是 Gradle 的配置规避（configuration avoidance）机制。<code>tasks.create</code> 会立即创建任务实例，拖慢配置阶段，应避免。自定义 Task 建议写成抽象类，用 <code>@Input</code>、<code>@OutputFile</code> 等注解声明输入输出，这样才能享受增量构建（见 6.26）。</p>
-<p>④ <strong>三种形态</strong>：buildSrc 是根目录下的特殊目录，先于主构建编译，里面的插件对所有 build 脚本直接可见，优点是零配置、缺点是改动会触发整个构建重新配置、且不能跨工程共享；included build 是在 settings 里用 <code>includeBuild</code> 引入的独立构建，可复用、可调试、能在同一仓库的多个构建间共享，插件通过 <code>pluginManagement</code> 声明；二进制插件是发布到仓库（Gradle Plugin Portal 或内部 Maven）的带版本号的产物，应用时写 id 加 version，适合跨团队共享。</p>
-<!-- 待核实：官方文档是否明确推荐 included build 替代 buildSrc、buildSrc 是否已被标记 deprecated，待核对官方文档后再写进正文；上面只写了三种形态各自的适用面，未下“官方推荐”的结论。 -->
-
+<p>④ <strong>三种形态</strong>：buildSrc 是根目录下的特殊目录，先于主构建编译，里面的插件对所有 build 脚本直接可见，优点是零配置、缺点是改动会触发整个构建重新配置、且不能跨工程共享；included build 是在 settings 里用 <code>includeBuild</code> 引入的独立构建，可复用、可调试、能在同一仓库的多个构建间共享，插件通过 <code>pluginManagement</code> 声明；二进制插件是发布到仓库（Gradle Plugin Portal 或内部 Maven）的带版本号的产物，应用时写 id 加 version，适合跨团队共享。官方口径（Gradle 9.x 文档核对）：buildSrc 未被标记为 deprecated，官方也未明确推荐用 included build 取代 buildSrc；两者都是官方介绍的合法形态，官方明确指出的区别是代价——改动 buildSrc 会使配置阶段失效、全部任务重跑，而独立的 included build（常命名为 <code>build-logic</code>）只影响用到它的部分。</p>
 <p>⑤ <strong>取舍与测试</strong>：单工程内的小插件用 buildSrc 最省事；多模块或多工程共用、需要独立演进的逻辑用 included build；公司级基础插件、要版本化发布给多个团队用时做成二进制插件。插件行为要用 Gradle TestKit 验证——TestKit 会跑一次真实构建，比只测单个类的单元测试更接近实际。</p>
 <p><strong>易错点</strong></p>
 <p>① <strong>不要在 apply 里立即读 Extension 的值</strong>：apply 执行时用户还没写配置，读到的只是默认值；配置值要用 <code>Property&lt;T&gt;</code>，在任务执行时再取。
@@ -5470,9 +5468,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p>① <strong>up-to-date 检查：本机去重</strong>：任务用 <code>@Input</code>、<code>@InputFile</code>、<code>@OutputFile</code> 等注解声明输入与输出；执行后 Gradle 把输入指纹与输出快照记下来。下次构建时，输入指纹不变、输出文件还在，任务就被标为 UP-TO-DATE、跳过执行。解决的是“同一台机器上重复构建时重复执行”的问题，前提是任务正确声明了输入输出。</p>
 <p>② <strong>build cache：跨机器复用产物</strong>：build cache 按输入指纹存任务产物，可以是本地目录，也可以是远程服务。别的机器或 CI 上跑同一个任务、输入指纹相同，就直接下载产物、标为 FROM-CACHE，不用重新执行。开启方式是 <code>org.gradle.caching=true</code>。解决的是“跨机器、跨 CI 重复编译”的问题，要求任务产物可重定位（不写死本机绝对路径）、输出确定（同样输入产出同样字节）。</p>
 <p>③ <strong>configuration cache：跳过配置阶段</strong>：configuration cache 缓存的是配置阶段的结果——任务图与各任务的配置。第二次构建直接加载缓存的任务图，跳过整个配置阶段。开启方式是 <code>org.gradle.configuration-cache=true</code>。解决的是“大型多模块工程配置阶段太慢”的问题。</p>
-<p>④ <strong>configuration cache 的兼容要求</strong>：任务与插件必须兼容才能用：执行期不能读 Project 对象、不能依赖构建外的可变状态、配置值要用 Provider API 传递。不兼容的插件可能导致缓存失效或构建报错，接入前要逐个核对插件的兼容情况。</p>
-<!-- 待核实：configuration cache 遇到不兼容插件时的默认行为（直接报错还是静默回退到重新配置），不同 Gradle 版本可能不同，正文只写了“可能导致缓存失效或构建报错”这一保守表述。 -->
-
+<p>④ <strong>configuration cache 的兼容要求</strong>：任务与插件必须兼容才能用：执行期不能读 Project 对象、不能依赖构建外的可变状态、配置值要用 Provider API 传递。遇到不兼容要分两种：插件/任务触发 configuration cache 问题（如执行期访问 <code>Project</code>、状态不可序列化）时，默认直接失败报错（<code>problems=fail</code>，可临时用 <code>--configuration-cache-problems=warn</code> 改为警告，但不保证成功，且问题数超过 512 个仍失败）；而 Gradle 已知不支持的特性（如 Maven Publish / Ivy Publish、部分 IDE 插件、Source Dependencies）或已明确标记为不兼容的任务，Gradle 9.0 起会自动回退到非 configuration cache 模式继续构建，并在报告中给出回退原因。接入前要逐个核对插件的兼容情况。</p>
 <p>⑤ <strong>三者的关系</strong>：三者正交、可以叠加。up-to-date 是“同一台机器、输入没变就不重跑”；build cache 是“产物跨机器共享”；configuration cache 是“配置阶段本身跳过”。一个任务可以先被 configuration cache 跳过配置、再被 up-to-date 或 build cache 跳过执行。</p>
 <p><strong>易错点</strong></p>
 <p>① <strong>没声明输入输出的任务，up-to-date 检查不生效</strong>：Gradle 不知道什么算“没变”，每次都重跑；自定义 Task 一定要声明输入输出。
@@ -5526,7 +5522,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h3 id="_325">详细回答</h3>
 <p><strong>底层原理</strong></p>
 <p>① <strong>Transform API 是什么</strong>：它是 AGP 早期提供的插桩入口，一个 Transform 声明自己消费哪些输入（class 文件、jar）、产出什么，Gradle 在打包前把全部 class 交给它处理。字节码插桩、方法耗时统计、无痕埋点早期都是这么做的。它的模型是“批处理”：输入是全量 class 集合，输出是改写后的 class 集合。</p>
-<p>② <strong>为什么被废弃</strong>：其一，全量性——Transform 的输入是全部 class，任何一个类改动都可能触发它全量重跑，增量编译的收益被吃掉；其二，串行与耦合——多个 Transform 按注册顺序串行跑，一个慢就拖慢整条链，且彼此通过中间产物耦合，调试困难；其三，与 AGP 内部实现强耦合——Transform 依赖 AGP 的任务编排细节，AGP 每次重构构建流水线都要顾及它，维护成本高。<!-- 待核实：Transform API 在哪个 AGP 版本正式移除、以及废弃公告里的具体时间线，本文未写版本号，待核对官方文档后再补。 --></p>
+<p>② <strong>为什么被废弃</strong>：其一，全量性——Transform 的输入是全部 class，任何一个类改动都可能触发它全量重跑，增量编译的收益被吃掉；其二，串行与耦合——多个 Transform 按注册顺序串行跑，一个慢就拖慢整条链，且彼此通过中间产物耦合，调试困难；其三，与 AGP 内部实现强耦合——Transform 依赖 AGP 的任务编排细节，AGP 每次重构构建流水线都要顾及它，维护成本高。时间线：AGP 7.2（2022 年 5 月）废弃 Transform API，同时提供全部替代 API（Instrumentation API、Artifacts API 均在 <code>androidComponents {}</code> 块内，7.2 时已可用）；2022 年 10 月官方博客预告将在 AGP 8.0 移除；AGP 8.0 起正式移除，<code>com.android.build.api.transform</code> 包下所有类都不复存在。移除原因是构建性能：用 Transform API 会迫使 AGP 走未优化的构建流程，导致构建时间大幅回退。</p>
 <p>③ <strong>Instrumentation API / ASM API 怎么接</strong>：入口是 AGP 的 <code>androidComponents</code> 扩展，在 <code>onVariants</code> 回调里拿到 variant 后注册一个 <code>AsmClassVisitorFactory</code>。Factory 里做两件事：一是用 <code>instrumentationParameters</code> 传参（如要插桩的包名前缀），二是在 <code>createClassVisitor</code> 里返回一个 ASM <code>ClassVisitor</code>，在 <code>visitMethod</code> 里对目标方法做改写（如在方法入口插入计时代码）。注册代码写在 app 模块或插件的 <code>build.gradle.kts</code> / 自定义 Gradle 插件里，AGP 在编译每个 class 时调用你的 visitor，改完直接写回。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 在自定义插件或 build.gradle.kts 里注册</span>
 <span class="n">androidComponents</span><span class="w"> </span><span class="p">{</span>
@@ -5546,7 +5542,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p><strong>易错点</strong></p>
 <p>① <strong>不要把 Instrumentation API 当成 Transform 的“改名”</strong>：两者模型不同——Transform 是批处理任务，Instrumentation API 是编译期逐类回调，迁移时要重写插桩逻辑，不是换个 API 名。
 ② <strong>不要在 visitor 里做重 IO 或跨类依赖</strong>：visitor 一次只看到一个类，改写逻辑应只依赖当前类的信息；跨类分析要另外做，否则增量与并行都会被拖垮。
-③ <strong>不要忽略作用域</strong>：<code>InstrumentationScope.PROJECT</code> 只处理本模块的类，第三方库的类是否在处理范围内要按实际需求确认。<!-- 待核实：Instrumentation API 对依赖库 class 的处理范围与限制，待核对官方文档后再写死。 -->
+③ <strong>不要忽略作用域</strong>：<code>InstrumentationScope</code> 只有两个取值——<code>PROJECT</code> 只处理本模块的类，<code>ALL</code> 还包括依赖库的类；但 <code>ALL</code> 不能用于 library 模块（对依赖库插桩不会对 library 的消费者产生效果），仅限 app / test 模块。插桩是逐类独立进行的，对 classpath 中其他类的访问受限，不能做全程序分析；可用 <code>instrumentation.excludes</code> 以 glob 模式排除指定类。
 ④ <strong>不要在 visitor 里假设类的加载顺序</strong>：AGP 可能并行处理多个类，visitor 里不要用共享可变状态。</p>
 <h3 id="_326">面试官常追问</h3>
 <ul>
@@ -5561,15 +5557,15 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><strong>一句话结论</strong>：KSP（Kotlin Symbol Processing）是 Kotlin 官方的编译期代码生成框架，让处理器直接读 Kotlin 编译器的符号信息生成代码；KAPT 是把 Kotlin 代码先转成 Java 存根再交给 Java 注解处理器跑的老方案。</li>
 <li><strong>Symbol Processing 怎么工作</strong>：KSP 在 Kotlin 编译过程中拿到解析后的符号（类、函数、注解等），处理器按符号做判断、生成新的 Kotlin 或 Java 源码，生成代码再参与后续编译。</li>
 <li><strong>为什么比 KAPT 快</strong>：KAPT 要先为 Kotlin 代码生成 Java stub（存根），再跑一遍完整的 Java 注解处理与 Java 编译；KSP 跳过了 stub 生成与那一轮全量 Java 编译，少做一轮大活。</li>
-<li><strong>KSP 的局限</strong>：它理解的是 Kotlin 符号模型，对纯 Java 代码的处理能力有限，且不是所有老的注解处理器都能直接迁移——依赖 Java 注解处理 API 细节的处理器要重写。</li>
+<li><strong>KSP 的局限</strong>：它只建模声明、看不到函数体与表达式，且 Java 符号上没有 Kotlin 特有的语义信息（如可空性），且不是所有老的注解处理器都能直接迁移——依赖 Java 注解处理 API 细节的处理器要重写。</li>
 </ol>
 <h3 id="_328">详细回答</h3>
 <p><strong>底层原理</strong></p>
 <p>① <strong>KSP 的工作位置</strong>：KSP 挂在 Kotlin 编译器内部，编译器把源码解析成符号表后，KSP 把符号交给处理器（Processor）。处理器通过 <code>Resolver</code> 查符号——比如“所有带 <code>@Entity</code> 注解的类”——再用代码生成器写出新源码。生成代码回到编译流程继续编译，最终一起产出 class。整个过程不离开 Kotlin 编译器。</p>
 <p>② <strong>Symbol Processing 的核心概念</strong>：符号（Symbol）是编译器对代码元素的抽象——<code>KSClassDeclaration</code>、<code>KSFunctionDeclaration</code>、<code>KSAnnotation</code> 等；处理分多轮（rounds），每轮处理器看当前符号、生成新代码，新代码产生的符号进下一轮，直到没有新符号为止。处理器通过 <code>SymbolProcessorEnvironment</code> 拿配置（如生成代码的包名、输出目录）。</p>
-<p>③ <strong>为什么比 KAPT 快</strong>：KAPT 的流程是：Kotlin 源码 → 生成 Java stub（为每个 Kotlin 声明生成对应的 Java 声明）→ Java 注解处理器在 stub 上跑 → 生成 Java 代码 → javac 编译。stub 生成本身就是一次全量工作，而且 stub 一变就触发下游全量重跑；KSP 直接读 Kotlin 编译器的符号，省掉了 stub 生成与 javac 这一轮，增量编译时只重处理改动相关的符号。<!-- 待核实：KSP 相对 KAPT 的具体提速幅度，官方与社区说法不一，本文不写倍数，待核对后再补。 --></p>
+<p>③ <strong>为什么比 KAPT 快</strong>：KAPT 的流程是：Kotlin 源码 → 生成 Java stub（为每个 Kotlin 声明生成对应的 Java 声明）→ Java 注解处理器在 stub 上跑 → 生成 Java 代码 → javac 编译。stub 生成本身就是一次全量工作，而且 stub 一变就触发下游全量重跑；KSP 直接读 Kotlin 编译器的符号，省掉了 stub 生成与 javac 这一轮，增量编译时只重处理改动相关的符号。官方数字（KSP 1.0 时期实测，须带限定）：相对 KAPT 最高快约 2 倍（以 Room 的 Kotlin 测试应用为准），Glide 这类处理器最多省 25% 总编译时间；数字因处理器而异，不是所有项目都能达到，KSP2 官方未再给出新的倍数。</p>
 <p>④ <strong>KSP 的增量能力</strong>：KSP 支持增量处理——处理器声明自己是增量友好的（只依赖明确的符号输入），改动一个文件时 KSP 只重新处理受影响的符号；KAPT 的 stub 机制下，一个文件改动常导致整批 stub 重新生成，下游处理跟着全量跑。这是两者在大型项目上体感差距的主要来源。</p>
-<p>⑤ <strong>KSP 的局限</strong>：其一，符号模型以 Kotlin 为主，纯 Java 源码的符号信息不如 Kotlin 完整，处理 Java 代码的能力有限；<!-- 待核实：KSP 对纯 Java 源码的处理范围（能否直接处理 Java 文件、还是只能读已编译的 Java 符号），待核对官方文档后再写死。 -->其二，KSP 的 API 与 Java 注解处理 API（<code>javax.annotation.processing</code>）不是同一套，依赖后者细节（如 <code>TypeMirror</code> 操作、特定轮次语义）的老处理器不能直接搬，要按 KSP API 重写；其三，KSP 相对年轻，个别库的 KSP 支持仍在完善，老项目迁移要先确认所用库是否提供 KSP 处理器。</p>
+<p>⑤ <strong>KSP 的局限</strong>：其一，KSP 只建模声明（类、函数、属性、类型），看不到函数体与表达式；Java 源码既能直接处理（<code>Origin.JAVA</code>），已编译的 Java 类也能读符号（<code>Origin.JAVA_LIB</code>），但 Java 声明上没有 Kotlin 特有的语义信息（如可空性、扩展函数），从 Java 符号上读不到这些；其二，KSP 的 API 与 Java 注解处理 API（<code>javax.annotation.processing</code>）不是同一套，依赖后者细节（如 <code>TypeMirror</code> 操作、特定轮次语义）的老处理器不能直接搬，要按 KSP API 重写；其三，KSP 相对年轻，个别库的 KSP 支持仍在完善，老项目迁移要先确认所用库是否提供 KSP 处理器。</p>
 <p><strong>易错点</strong></p>
 <p>① <strong>不要说“KSP 就是 KAPT 的加速版”</strong>：两者机制不同——KAPT 是“转 stub 再跑 Java 注解处理”，KSP 是“直接读 Kotlin 编译器符号”，不是同一流程的优化。
 ② <strong>不要以为换成 KSP 就自动快</strong>：处理器本身的增量声明与实现质量决定收益；写得不增量友好的处理器，换 KSP 也快不了多少。
@@ -5579,7 +5575,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <ul>
 <li>KSP 的 Symbol Processing 是怎么工作的？——挂在 Kotlin 编译器里，处理器通过 Resolver 查符号、分多轮处理，生成的新源码再参与编译。</li>
 <li>KSP 为什么比 KAPT 快？——跳过了 Java stub 生成与 javac 那一轮全量编译，增量时只重处理受影响的符号。</li>
-<li>KSP 有什么局限？——以 Kotlin 符号为主、处理 Java 代码能力有限；API 与 Java 注解处理不同，老处理器要重写。</li>
+<li>KSP 有什么局限？——只建模声明、看不到函数体，Java 符号上没有可空性等 Kotlin 语义；API 与 Java 注解处理不同，老处理器要重写。</li>
 <li>什么时候不适合从 KAPT 迁到 KSP？——所用库没有 KSP 支持、或处理器深度依赖 Java 注解处理 API 细节时，先别硬迁。</li>
 </ul>
 <h2 id="630-kcpkotlin-compiler-pluginir-compose-ksp">6.30 KCP（Kotlin 编译器插件）原理与应用：compiler plugin、IR 阶段、Compose 编译器插件是最典型例子、与 KSP 的分工</h2>
@@ -5594,9 +5590,9 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p><strong>底层原理</strong></p>
 <p>① <strong>编译器插件的接入点</strong>：Kotlin 编译器提供一组扩展点（extensions），插件通过 <code>CompilerPluginRegistrar</code> 注册自己要挂的扩展——最常用的是 IR 转换扩展（<code>IrGenerationExtension</code>），编译器生成 IR 后、后端编码前，调用插件的转换逻辑。插件与编译器跑在同一进程、同一编译会话里。</p>
 <p>② <strong>IR 阶段改什么</strong>：IR 是源码经过解析与类型检查后的树形中间表示，函数、类、表达式都变成 IR 节点。插件可以遍历 IR 树，增删改节点——比如给函数加参数、给类加方法、把某个调用替换成另一段逻辑。改完的 IR 再由后端（JVM / Native / JS）生成目标代码。因为 IR 已过类型检查，插件改的是“带类型信息的代码”，不会像文本改源码那样容易改错。</p>
-<p>③ <strong>Compose 编译器插件是最典型的例子</strong>：它在 IR 阶段做两件核心事：其一，给每个 <code>@Composable</code> 函数改写签名，插入编译器内部参数（如用于重组调度的 <code>$composer</code> 与变更标记），让函数能在重组时被调度与跳过；其二，分析函数体，生成重组时“哪些输入变了、哪些部分可跳过”的判断逻辑。<!-- 待核实：Compose 编译器插件插入的具体参数名与内部实现细节随版本变化，本文只写机制不写具体符号名，细节待核对源码后再补。 -->没有这个插件，<code>@Composable</code> 注解只是一个普通注解，声明式 UI 的重组机制跑不起来。注意：这里只讲插件在 IR 阶段改了什么，重组本身的运行时机制见 6.1–6.3。</p>
+<p>③ <strong>Compose 编译器插件是最典型的例子</strong>：它在 IR 阶段做两件核心事：其一，给每个 <code>@Composable</code> 函数改写签名，插入编译器内部参数（以 Compose Compiler 2.5.0 核对为准，内部细节随版本可能变化）：<code>$composer: Composer?</code>（可空的 Composer，函数体内会被重新赋值为 <code>startRestartGroup(…)</code> 的返回值）、一个或多个 <code>$changed: Int</code>（变更位掩码，超出一个 Int 容量时依次为 <code>$changed1</code>、<code>$changed2</code>……）、仅当函数有默认参数时再追加一个或多个 <code>$default: Int</code>（默认值位掩码），让函数能在重组时被调度与跳过；其二，分析函数体，生成重组时“哪些输入变了、哪些部分可跳过”的判断逻辑。没有这个插件，<code>@Composable</code> 注解只是一个普通注解，声明式 UI 的重组机制跑不起来。注意：这里只讲插件在 IR 阶段改了什么，重组本身的运行时机制见 6.1–6.3。</p>
 <p>④ <strong>KCP 与 KSP 的分工边界</strong>：KSP 的能力边界是“生成新文件”——它能读符号、写出新源码，但改不了已有代码的语义；KCP 的能力边界是“改写编译过程”——它能改 IR、改已有函数的行为，甚至影响类型检查。选型规则：需求是“按注解生成样板代码”（如 Room 的 DAO 实现、序列化代码）用 KSP；需求是“让编译器理解一种新语义”（如 <code>@Composable</code> 让函数可重组、<code>@Serializable</code> 之外的编译期变换）用 KCP。两者可以共存于同一项目。</p>
-<p>⑤ <strong>KCP 的成本与风险</strong>：其一，插件与 Kotlin 编译器版本强绑定，升级 Kotlin 常要同步升级插件，版本对不上就编不过；其二，插件跑在编译器内部，写错了可能让编译器崩溃或产出错误代码，调试比 KSP 难；<!-- 待核实：Kotlin K2 编译器下编译器插件 API 的兼容情况与迁移要求，待核对官方文档后再写死。 -->其三，IR 是编译器内部表示，跨版本可能变，插件作者要跟进编译器演进。面试里讲清“能力强、但绑定深、升级成本高”才是完整答案。</p>
+<p>⑤ <strong>KCP 的成本与风险</strong>：其一，插件与 Kotlin 编译器版本强绑定，升级 Kotlin 常要同步升级插件，版本对不上就编不过；其二，插件跑在编译器内部，写错了可能让编译器崩溃或产出错误代码，调试比 KSP 难；K2 是 Kotlin 2.0.0 起默认且自 2.0.0–2.5.0 均为 Stable 的新前端（前端完全重写，后端 IR 不变），迁移分两条路：只用后端扩展点（<code>IrGenerationExtension</code>）的插件按常规升级处理，用到前端扩展点的插件必须用新的 FIR API 重写；从 Kotlin 2.4.0 起无法再回退到 K1 编译器；其三，IR 是编译器内部表示，跨版本可能变，插件作者要跟进编译器演进。面试里讲清“能力强、但绑定深、升级成本高”才是完整答案。</p>
 <p><strong>易错点</strong></p>
 <p>① <strong>不要把 KCP 与 KSP 混为一谈</strong>：KSP 生成源码、不改编译行为；KCP 改写 IR、改编译行为。问“Room 用哪个”答 KSP，问“Compose 的 @Composable 怎么生效”答 KCP。
 ② <strong>不要说 KCP 是“改源码”的</strong>：KCP 改的是 IR（编译中间表示），不是源文件文本；改源码的是 KSP 生成的代码。
@@ -5630,7 +5626,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 </code></pre></div>
 
 <p>② <strong>依赖冲突是怎么产生的</strong>：A 依赖库 X 1.0，B 依赖库 X 2.0，项目同时依赖 A 与 B，依赖图里就出现 X 的两个版本。Gradle 的默认策略是“最新版本胜出”（选 2.0），但最新版未必与 A 兼容——A 可能调用了 2.0 已删的 API，运行时才崩。这就是“编译过了、运行崩了”的常见来源。</p>
-<p>③ <strong>resolutionStrategy 的常用干预</strong>：<code>force</code> 强制指定版本（“不管谁要什么版本，都用我指定的”）；<code>failOnVersionConflict</code> 让构建在冲突时直接失败，逼开发者显式处理而不是默默选最新版；<code>dependencySubstitution</code> 把某个坐标替换成另一个（如把发布版换成本地模块）；<code>eachDependency</code> 按规则批量改版本（如统一把某个 group 的版本对齐）。<!-- 待核实：force 是否已被官方标记为不推荐、以及推荐替代写法（dependency constraints）是 constraints 还是 platform/BOM，待核对官方文档后再写死。 -->干预要写在对应 configuration 上，通常是对 <code>configurations.all</code> 或具体配置（如 <code>implementation</code>）。</p>
+<p>③ <strong>resolutionStrategy 的常用干预</strong>：<code>force</code> 强制指定版本（“不管谁要什么版本，都用我指定的”）；<code>failOnVersionConflict</code> 让构建在冲突时直接失败，逼开发者显式处理而不是默默选最新版；<code>dependencySubstitution</code> 把某个坐标替换成另一个（如把发布版换成本地模块）；<code>eachDependency</code> 按规则批量改版本（如统一把某个 group 的版本对齐）。要分两种写法说 <code>force</code>：配置级的 <code>resolutionStrategy.force()</code> 在 Gradle 9 仍可用、未被废弃，是 strict 约束太严格时的兜底；但单个依赖上的 <code>force = true</code>（<code>ExternalDependency.setForce</code>）早已被废弃、Gradle 8.0 已移除。官方首选替代是 strict 版本（<code>strictly</code>，建议用范围 + <code>prefer</code> 而不是锁死单点版本）；要控制传递依赖版本而不引入新依赖时，把约束写进 <code>dependencies { constraints { … } }</code>；一组库要协同对齐或跨项目共享时，用 platform/BOM（<code>platform(…)</code> 给推荐版本，<code>enforcedPlatform(…)</code> 锁死整组版本）——platform 本质上就是一组 dependency constraints。干预要写在对应 configuration 上，通常是对 <code>configurations.all</code> 或具体配置（如 <code>implementation</code>）。</p>
 <div class="highlight"><pre><span></span><code><span class="n">configurations</span><span class="p">.</span><span class="na">all</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">resolutionStrategy</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="n">failOnVersionConflict</span><span class="p">()</span>
@@ -5673,7 +5669,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 
 <p>③ <strong>并行与按需配置</strong>：并行（<code>org.gradle.parallel=true</code>）让没有依赖关系的模块同时构建，多模块项目收益最明显；按需配置（<code>org.gradle.configureondemand=true</code>，即 configure on demand）让 Gradle 只配置本次构建涉及的模块，不相干的模块跳过配置。两者都是“少做无用功”，但要注意：并行要求任务之间没有隐式共享状态（如同时写同一个文件），按需配置下跨模块的隐式依赖可能配不到，要核实。</p>
 <p>④ <strong>增量与缓存是执行阶段的另一半</strong>：任务要声明好输入输出，Gradle 才能判断“没变就跳过”；构建缓存（build cache）让没变的任务直接复用上次或别的机器的产物。Kotlin 增量编译、KSP 增量处理（见 6.29）都属于这一条线。任务写得不增量友好，并行与 configuration cache 的收益都会打折。</p>
-<p>⑤ <strong>build scan 定位慢任务</strong>：跑构建时加 <code>--scan</code>，Gradle 会把本次构建的完整报告上传并给一个链接，报告里有总耗时、配置与执行各占多少、每个任务的耗时排行、缓存命中率、以及配置阶段的耗时细节。定位流程是：先看总耗时里配置阶段与执行阶段各占多少，再看执行阶段最慢的三个任务，最后看慢任务是“本身慢”还是“被反复触发”。<!-- 待核实：build scan 插件当前的插件 id 与接法（是否仍为 com.gradle.build-scan、还是已改为 develocity 相关 id），待核对官方文档后再写死。 -->优化完要再跑一次 scan 对比数据，确认真的变快了，而不是感觉变快了。</p>
+<p>⑤ <strong>build scan 定位慢任务</strong>：跑构建时加 <code>--scan</code>，Gradle 会把本次构建的完整报告上传并给一个链接（默认上传到 Gradle 公共 Build Scan 服务 scans.gradle.com，首次使用会提示同意服务条款）。<code>--scan</code> 不要求先应用插件——没应用时 Gradle 会自动应用插件的内置版本；想做配置（服务器地址、按需发布等）才需要显式应用插件。插件早已改名：<code>com.gradle.build-scan</code> 是旧名，现已废弃（末版 3.19，2024-12-12），当前插件 id 是 <code>com.gradle.develocity</code>，最新版 4.6.2（2026-12-08），要在 settings 文件（<code>settings.gradle.kts</code>）里应用：<code>plugins { id("com.gradle.develocity") version("4.6.2") }</code>，再配 <code>develocity { … }</code>。插件默认每次构建都发布，如只想按需发布，配 <code>publishing.onlyIf { false }</code> 后再用 <code>--scan</code> 触发；Gradle 9.5+ 还支持不改项目直接用 <code>--develocity-url &lt;自有服务器地址&gt;</code> 发布。报告里有总耗时、配置与执行各占多少、每个任务的耗时排行、缓存命中率、以及配置阶段的耗时细节。定位流程是：先看总耗时里配置阶段与执行阶段各占多少，再看执行阶段最慢的三个任务，最后看慢任务是“本身慢”还是“被反复触发”。优化完要再跑一次 scan 对比数据，确认真的变快了，而不是感觉变快了。</p>
 <p><strong>易错点</strong></p>
 <p>① <strong>不要没量就优化</strong>：不看 build scan 就改配置，可能优化的根本不是瓶颈；先量后改，改完再量一次。
 ② <strong>不要以为 configuration cache 开了就万事大吉</strong>：配置阶段访问 project、读文件等写法会让缓存失效，插件与构建脚本要先适配，否则开了等于没开。
