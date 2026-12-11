@@ -5369,7 +5369,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h1 id="7">第 7 章 常用开源库代码解读</h1>
 <h2 id="_310">全景</h2>
 <p>本章讲的是“读源码”——不是背八股，而是面试里用来区分“用过”和“真懂”的那部分。第 6 章讲平台本身的变化，本章讲你每天都在用的开源库内部是怎么转的：网络（7.1–7.2）、图片（7.3–7.4）、内存泄漏检测（7.5）、事件总线（7.6）、数据库（7.7）、键值存储（7.8）、依赖注入（7.9）、响应式（7.10）、动画（7.11），最后收在“怎么读源码”这个方法论问题上（7.12）。</p>
-<p>本章每题的结构和第 6 章不同：先给 3 条可背诵的结论，再分“核心机制”“关键源码路径”“面试常问点”三小节展开。源码路径里写的类名与包名都经过公开搜索核对；拿不准的地方正文里留了 <code>&lt;!-- 待核实 --&gt;</code> 注释，不要把它当成结论背。刷的时候按“入口类 → 核心链路 → 关键设计取舍”的顺序讲：先说从哪个类进、链路经过哪几步，再说这个设计为什么这样做、换一种做法会出什么问题。</p>
+<p>本章每题的结构和第 6 章不同：先给 3 条可背诵的结论，再分“核心机制”“关键源码路径”“关键源码片段”“面试常问点”四小节展开。源码路径里写的类名与包名都经过公开搜索核对；拿不准的地方正文里留了 <code>&lt;!-- 待核实 --&gt;</code> 注释，不要把它当成结论背。刷的时候按“入口类 → 核心链路 → 关键设计取舍”的顺序讲：先说从哪个类进、链路经过哪几步，再说这个设计为什么这样做、换一种做法会出什么问题。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -5446,6 +5446,57 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>内置拦截器（包名以版本为准，<code>okhttp3.internal.http</code>）：<code>RetryAndFollowUpInterceptor</code>、<code>BridgeInterceptor</code>、<code>CacheInterceptor</code>、<code>ConnectInterceptor</code>、<code>CallServerInterceptor</code>。</li>
 <li>调度与复用：<code>okhttp3.Dispatcher</code>（三个队列与放行策略）；<code>okhttp3.ConnectionPool</code>（对外接口，内部实现为 <code>okhttp3.internal.connection.RealConnectionPool</code>）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>okhttp3/internal/connection/RealCall.kt</code>（OkHttp 5.5.1）：看拦截器链是怎么组装的——用户拦截器在最前，内置拦截器按固定顺序追加，网络拦截器只在非 WebSocket 时插入，最后是真正发请求的 <code>CallServerInterceptor</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">internal</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getResponseWithInterceptorChain</span><span class="p">():</span><span class="w"> </span><span class="n">Response</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// Build a full stack of interceptors.</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">interceptors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mutableListOf</span><span class="o">&lt;</span><span class="n">Interceptor</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">interceptors</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">RetryAndFollowUpInterceptor</span><span class="p">()</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">BridgeInterceptor</span><span class="p">()</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">CacheInterceptor</span><span class="p">()</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">ConnectInterceptor</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">forWebSocket</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="na">networkInterceptors</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">interceptors</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">CallServerInterceptor</span>
+
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">chain</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">RealInterceptorChain</span><span class="p">(</span>
+<span class="w">      </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">,</span>
+<span class="w">      </span><span class="n">interceptors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">interceptors</span><span class="p">,</span>
+<span class="w">      </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">,</span>
+<span class="w">      </span><span class="n">exchange</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">      </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">originalRequest</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chain</span><span class="p">.</span><span class="na">proceed</span><span class="p">(</span><span class="n">originalRequest</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">response</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>okhttp3/internal/http/RealInterceptorChain.kt</code>（OkHttp 5.5.1）：看链是怎么推进的——<code>proceed()</code> 复制出下标加一的新链，再把当前拦截器取出来调 <code>intercept(next)</code>，请求去程与响应回程各被处理一次。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">proceed</span><span class="p">(</span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">Request</span><span class="p">):</span><span class="w"> </span><span class="n">Response</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">check</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">interceptors</span><span class="p">.</span><span class="na">size</span><span class="p">)</span>
+
+<span class="w">  </span><span class="n">calls</span><span class="o">++</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="c1">// Call the next interceptor in the chain.</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">copy</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">request</span><span class="p">)</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">interceptor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">interceptors</span><span class="o">[</span><span class="n">index</span><span class="o">]</span>
+
+<span class="w">  </span><span class="nd">@Suppress</span><span class="p">(</span><span class="s">"USELESS_ELVIS"</span><span class="p">)</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">response</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">interceptor</span><span class="p">.</span><span class="na">intercept</span><span class="p">(</span><span class="n">next</span><span class="p">)</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">NullPointerException</span><span class="p">(</span>
+<span class="w">      </span><span class="s">"interceptor </span><span class="si">$</span><span class="n">interceptor</span><span class="s"> returned null"</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">response</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>应用拦截器和网络拦截器的区别：应用拦截器在链的最前端，所有请求都经过，能改请求、能短路返回，但看不到压缩与重定向后的真实网络数据；网络拦截器只在真正走网络时经过，能看到线上的原始请求与响应，但命中缓存的请求不会经过它。</li>
@@ -5491,6 +5542,92 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>执行：<code>retrofit2.OkHttpCall</code>（对 OkHttp <code>Call</code> 的封装，<code>enqueue()</code>/<code>execute()</code> 转发给 OkHttp）；<code>retrofit2.Call</code>、<code>retrofit2.Callback</code>（对外接口）。</li>
 <li>适配与转换：<code>retrofit2.CallAdapter</code>、<code>retrofit2.CallAdapter.Factory</code>（返回值类型适配）；<code>retrofit2.Converter</code>、<code>retrofit2.Converter.Factory</code>（body 编解码）；内置默认实现为 <code>retrofit2.DefaultCallAdapterFactory</code>。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>retrofit2/Retrofit.java</code>（Retrofit 3.0.0）：看 <code>create()</code> 是怎么生成代理的——接口方法调用被 <code>InvocationHandler.invoke()</code> 拦下，<code>Object</code> 的方法直接放行，其余走 <code>loadServiceMethod()</code> 取（或解析并缓存）<code>ServiceMethod</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@SuppressWarnings</span><span class="p">(</span><span class="s">"unchecked"</span><span class="p">)</span><span class="w"> </span><span class="c1">// Single-interface proxy creation guarded by parameter safety.</span>
+<span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">Class</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">service</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">validateServiceInterface</span><span class="p">(</span><span class="n">service</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+<span class="w">      </span><span class="n">Proxy</span><span class="p">.</span><span class="na">newProxyInstance</span><span class="p">(</span>
+<span class="w">          </span><span class="n">service</span><span class="p">.</span><span class="na">getClassLoader</span><span class="p">(),</span>
+<span class="w">          </span><span class="k">new</span><span class="w"> </span><span class="n">Class</span><span class="o">&lt;?&gt;[]</span><span class="w"> </span><span class="p">{</span><span class="n">service</span><span class="p">},</span>
+<span class="w">          </span><span class="k">new</span><span class="w"> </span><span class="n">InvocationHandler</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">emptyArgs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Object</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+
+<span class="w">            </span><span class="nd">@Override</span>
+<span class="w">            </span><span class="kd">public</span><span class="w"> </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">proxy</span><span class="p">,</span><span class="w"> </span><span class="n">Method</span><span class="w"> </span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span>
+<span class="w">                </span><span class="kd">throws</span><span class="w"> </span><span class="n">Throwable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="c1">// If the method is a method from Object then defer to normal invocation.</span>
+<span class="w">              </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">method</span><span class="p">.</span><span class="na">getDeclaringClass</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Object</span><span class="p">.</span><span class="na">class</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">invoke</span><span class="p">(</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">              </span><span class="p">}</span>
+<span class="w">              </span><span class="n">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">args</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">emptyArgs</span><span class="p">;</span>
+<span class="w">              </span><span class="n">Reflection</span><span class="w"> </span><span class="n">reflection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Platform</span><span class="p">.</span><span class="na">reflection</span><span class="p">;</span>
+<span class="w">              </span><span class="k">return</span><span class="w"> </span><span class="n">reflection</span><span class="p">.</span><span class="na">isDefaultMethod</span><span class="p">(</span><span class="n">method</span><span class="p">)</span>
+<span class="w">                  </span><span class="o">?</span><span class="w"> </span><span class="n">reflection</span><span class="p">.</span><span class="na">invokeDefaultMethod</span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">service</span><span class="p">,</span><span class="w"> </span><span class="n">proxy</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">)</span>
+<span class="w">                  </span><span class="p">:</span><span class="w"> </span><span class="n">loadServiceMethod</span><span class="p">(</span><span class="n">service</span><span class="p">,</span><span class="w"> </span><span class="n">method</span><span class="p">).</span><span class="na">invoke</span><span class="p">(</span><span class="n">proxy</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">          </span><span class="p">});</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>retrofit2/HttpServiceMethod.java</code>（Retrofit 3.0.0）：看方法调用是怎么变成一次 HTTP 调用的——<code>invoke()</code> 先把请求模板、callFactory 与响应 Converter 包进一个 <code>OkHttpCall</code>，再交给 <code>adapt()</code>，默认分支里就是 <code>callAdapter.adapt(call)</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Override</span>
+<span class="kd">final</span><span class="w"> </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">ReturnT</span><span class="w"> </span><span class="nf">invoke</span><span class="p">(</span><span class="n">Object</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Call</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span>
+<span class="w">      </span><span class="k">new</span><span class="w"> </span><span class="n">OkHttpCall</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">requestFactory</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">,</span><span class="w"> </span><span class="n">callFactory</span><span class="p">,</span><span class="w"> </span><span class="n">responseConverter</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">adapt</span><span class="p">(</span><span class="n">call</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kd">protected</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">ReturnT</span><span class="w"> </span><span class="nf">adapt</span><span class="p">(</span><span class="n">Call</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">call</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+
+<span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">CallAdapted</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="p">,</span><span class="w"> </span><span class="n">ReturnT</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">HttpServiceMethod</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="p">,</span><span class="w"> </span><span class="n">ReturnT</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">CallAdapter</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="p">,</span><span class="w"> </span><span class="n">ReturnT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callAdapter</span><span class="p">;</span>
+
+<span class="w">  </span><span class="n">CallAdapted</span><span class="p">(</span>
+<span class="w">      </span><span class="n">RequestFactory</span><span class="w"> </span><span class="n">requestFactory</span><span class="p">,</span>
+<span class="w">      </span><span class="n">okhttp3</span><span class="p">.</span><span class="na">Call</span><span class="p">.</span><span class="na">Factory</span><span class="w"> </span><span class="n">callFactory</span><span class="p">,</span>
+<span class="w">      </span><span class="n">Converter</span><span class="o">&lt;</span><span class="n">ResponseBody</span><span class="p">,</span><span class="w"> </span><span class="n">ResponseT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">responseConverter</span><span class="p">,</span>
+<span class="w">      </span><span class="n">CallAdapter</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="p">,</span><span class="w"> </span><span class="n">ReturnT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">callAdapter</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">super</span><span class="p">(</span><span class="n">requestFactory</span><span class="p">,</span><span class="w"> </span><span class="n">callFactory</span><span class="p">,</span><span class="w"> </span><span class="n">responseConverter</span><span class="p">);</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">callAdapter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">callAdapter</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">protected</span><span class="w"> </span><span class="n">ReturnT</span><span class="w"> </span><span class="nf">adapt</span><span class="p">(</span><span class="n">Call</span><span class="o">&lt;</span><span class="n">ResponseT</span><span class="o">&gt;</span><span class="w"> </span><span class="n">call</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">callAdapter</span><span class="p">.</span><span class="na">adapt</span><span class="p">(</span><span class="n">call</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>retrofit2/OkHttpCall.java</code>（Retrofit 3.0.0）：看请求最终是怎么交给 OkHttp 的——<code>createRawCall()</code> 用 <code>RequestFactory</code> 把实参拼成 <code>okhttp3.Request</code> 再调 <code>callFactory.newCall()</code>，<code>execute()</code> 只是同步执行并把原始响应 <code>parseResponse()</code> 成 <code>Response&lt;T&gt;</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Override</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">Response</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">execute</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">IOException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">okhttp3</span><span class="p">.</span><span class="na">Call</span><span class="w"> </span><span class="n">call</span><span class="p">;</span>
+
+<span class="w">  </span><span class="kd">synchronized</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">executed</span><span class="p">)</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"Already executed."</span><span class="p">);</span>
+<span class="w">    </span><span class="n">executed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getRawCall</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">canceled</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">call</span><span class="p">.</span><span class="na">cancel</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">parseResponse</span><span class="p">(</span><span class="n">call</span><span class="p">.</span><span class="na">execute</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="kd">private</span><span class="w"> </span><span class="n">okhttp3</span><span class="p">.</span><span class="na">Call</span><span class="w"> </span><span class="nf">createRawCall</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">IOException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">okhttp3</span><span class="p">.</span><span class="na">Call</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">callFactory</span><span class="p">.</span><span class="na">newCall</span><span class="p">(</span><span class="n">requestFactory</span><span class="p">.</span><span class="na">create</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">));</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">call</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NullPointerException</span><span class="p">(</span><span class="s">"Call.Factory returned null."</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">call</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>为什么接口不用写实现类：动态代理在运行时生成实现，方法调用被拦截后走注解解析与请求执行；接口之外的 <code>Object</code> 方法（如 <code>toString</code>）有单独处理，不走请求链路。</li>
@@ -5534,6 +5671,82 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>调度与解码：<code>com.bumptech.glide.load.engine.Engine</code>（<code>load()</code>：活动资源 → 内存缓存 → 进行中任务 → 新建任务）；<code>com.bumptech.glide.load.engine.EngineJob</code>（结果分发）；<code>com.bumptech.glide.load.engine.DecodeJob</code>（分阶段解码，<code>Stage</code> 枚举）；<code>com.bumptech.glide.load.engine.DecodePath</code>（解码 + 变换 + 转码）。</li>
 <li>缓存：<code>com.bumptech.glide.load.engine.cache.MemoryCache</code>（接口，内存缓存）；<code>com.bumptech.glide.load.engine.cache.DiskCache</code>（接口，磁盘缓存）；<code>com.bumptech.glide.load.engine.executor.GlideExecutor</code>（解码与磁盘 IO 线程池）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>com/bumptech/glide/load/engine/Engine.java</code>（Glide 5.0.10）：看 <code>load()</code> 的调度顺序——先拼 <code>EngineKey</code>、再查内存（活动资源 → 内存缓存），命中直接回调，未命中才进 <code>waitForExistingOrStartNewJob</code>（按 key 查进行中任务表去重，没有才新建任务）。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="o">&lt;</span><span class="n">R</span><span class="o">&gt;</span><span class="w"> </span><span class="n">LoadStatus</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span>
+<span class="w">    </span><span class="n">GlideContext</span><span class="w"> </span><span class="n">glideContext</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Object</span><span class="w"> </span><span class="n">model</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Key</span><span class="w"> </span><span class="n">signature</span><span class="p">,</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="n">ResourceCallback</span><span class="w"> </span><span class="n">cb</span><span class="p">,</span>
+<span class="w">    </span><span class="n">Executor</span><span class="w"> </span><span class="n">callbackExecutor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="n">EngineResource</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">memoryResource</span><span class="p">;</span>
+<span class="w">  </span><span class="kd">synchronized</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">memoryResource</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="n">loadFromMemory</span><span class="p">(</span><span class="n">engineKey</span><span class="p">,</span><span class="w"> </span><span class="n">isMemoryCacheable</span><span class="p">,</span><span class="w"> </span><span class="n">isReleaseRaceFixEnabled</span><span class="p">,</span><span class="w"> </span><span class="n">startTime</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">memoryResource</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">waitForExistingOrStartNewJob</span><span class="p">(</span>
+<span class="w">          </span><span class="c1">// ……</span>
+<span class="w">          </span><span class="n">cb</span><span class="p">,</span>
+<span class="w">          </span><span class="n">callbackExecutor</span><span class="p">,</span>
+<span class="w">          </span><span class="n">startTime</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">cb</span><span class="p">.</span><span class="na">onResourceReady</span><span class="p">(</span>
+<span class="w">      </span><span class="n">memoryResource</span><span class="p">,</span><span class="w"> </span><span class="n">DataSource</span><span class="p">.</span><span class="na">MEMORY_CACHE</span><span class="p">,</span><span class="w"> </span><span class="cm">/* isLoadedFromAlternateCacheKey= */</span><span class="w"> </span><span class="kc">false</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>com/bumptech/glide/load/engine/Engine.java</code>（Glide 5.0.10）：看 <code>loadFromMemory()</code> 里活动资源与内存缓存的先后——先 <code>loadFromActiveResources</code>，没有再 <code>loadFromCache</code>，两处命中都直接返回，不再往下走。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="n">EngineResource</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="nf">loadFromMemory</span><span class="p">(</span>
+<span class="w">    </span><span class="n">EngineKey</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isMemoryCacheable</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isReleaseRaceFixEnabled</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">startTime</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isMemoryCacheable</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">EngineResource</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loadFromActiveResources</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">isReleaseRaceFixEnabled</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">active</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">active</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="n">EngineResource</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">cached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loadFromCache</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cached</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cached</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>com/bumptech/glide/load/engine/DecodeJob.java</code>（Glide 5.0.10）：看分阶段解码是怎么推进的——<code>getNextStage()</code> 按磁盘缓存策略决定下一级：先看有没有解码好的资源缓存，再看原始数据缓存，都没有才走数据源，<code>onlyRetrieveFromCache</code> 时直接结束。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="n">Stage</span><span class="w"> </span><span class="nf">getNextStage</span><span class="p">(</span><span class="n">Stage</span><span class="w"> </span><span class="n">current</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">current</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">INITIALIZE</span><span class="p">:</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">diskCacheStrategy</span><span class="p">.</span><span class="na">decodeCachedResource</span><span class="p">()</span>
+<span class="w">          </span><span class="o">?</span><span class="w"> </span><span class="n">Stage</span><span class="p">.</span><span class="na">RESOURCE_CACHE</span>
+<span class="w">          </span><span class="p">:</span><span class="w"> </span><span class="n">getNextStage</span><span class="p">(</span><span class="n">Stage</span><span class="p">.</span><span class="na">RESOURCE_CACHE</span><span class="p">);</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">RESOURCE_CACHE</span><span class="p">:</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">diskCacheStrategy</span><span class="p">.</span><span class="na">decodeCachedData</span><span class="p">()</span>
+<span class="w">          </span><span class="o">?</span><span class="w"> </span><span class="n">Stage</span><span class="p">.</span><span class="na">DATA_CACHE</span>
+<span class="w">          </span><span class="p">:</span><span class="w"> </span><span class="n">getNextStage</span><span class="p">(</span><span class="n">Stage</span><span class="p">.</span><span class="na">DATA_CACHE</span><span class="p">);</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">DATA_CACHE</span><span class="p">:</span>
+<span class="w">      </span><span class="c1">// Skip loading from source if the user opted to only retrieve the resource from cache.</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">onlyRetrieveFromCache</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">Stage</span><span class="p">.</span><span class="na">FINISHED</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Stage</span><span class="p">.</span><span class="na">SOURCE</span><span class="p">;</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">SOURCE</span><span class="p">:</span>
+<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="n">FINISHED</span><span class="p">:</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="n">Stage</span><span class="p">.</span><span class="na">FINISHED</span><span class="p">;</span>
+<span class="w">    </span><span class="k">default</span><span class="p">:</span>
+<span class="w">      </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Unrecognized stage: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">current</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>为什么 <code>with()</code> 传 Activity 和传 Application 不一样：传 Activity/Fragment 会挂一个透明 Fragment 做生命周期绑定，页面销毁时请求自动清理；传 Application 拿不到页面生命周期，请求不会随页面销毁而取消。</li>
@@ -5586,6 +5799,87 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>组件：<code>coil.fetch.Fetcher</code> / <code>coil3.fetch.Fetcher</code>（取数）；<code>coil.decode.Decoder</code> / <code>coil3.decode.Decoder</code>（解码，如 <code>BitmapFactoryDecoder</code>）；<code>coil.request.ImageRequest</code> / <code>coil3.request.ImageRequest</code>（请求）；<code>coil.request.ImageResult</code>（<code>SuccessResult</code>/<code>ErrorResult</code>）。</li>
 <li>缓存：<code>coil.memory.MemoryCache</code> / <code>coil3.memory.MemoryCache</code>（内存缓存）；<code>coil.disk.DiskCache</code> / <code>coil3.disk.DiskCache</code>（磁盘缓存）；Coil 3 另有 <code>coil3.memory.MemoryCacheService</code> 负责内存缓存的读写编排。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>coil3/intercept/RealInterceptorChain.kt</code>（coil 3.7.0）：看链是怎么一环一环往下走的——每调一次 <code>proceed()</code> 就取当前拦截器、把下标加一再递进去，<code>checkRequest</code> 还卡住拦截器不许改 context、target、sizeResolver 这些请求命脉。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">withRequest</span><span class="p">(</span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">ImageRequest</span><span class="p">):</span><span class="w"> </span><span class="n">Interceptor</span><span class="p">.</span><span class="na">Chain</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w"> </span><span class="n">checkRequest</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">interceptors</span><span class="o">[</span><span class="n">index</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">1</span><span class="o">]</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">copy</span><span class="p">(</span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">request</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="kd">override</span><span class="w"> </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">proceed</span><span class="p">():</span><span class="w"> </span><span class="n">ImageResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">interceptor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">interceptors</span><span class="o">[</span><span class="n">index</span><span class="o">]</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">copy</span><span class="p">(</span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">interceptor</span><span class="p">.</span><span class="na">intercept</span><span class="p">(</span><span class="n">next</span><span class="p">)</span>
+<span class="w">    </span><span class="n">checkRequest</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="na">request</span><span class="p">,</span><span class="w"> </span><span class="n">interceptor</span><span class="p">)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>coil3/intercept/EngineInterceptor.kt</code>（coil 3.7.0）：看链的末端怎么查缓存、取数、解码。先算 key 查内存缓存，命中直接走快路径返回；没命中才进 <code>withContext</code> 慢路径取数解码、写回内存缓存；<code>catch</code> 里取消异常原样抛出，只有其他异常才包成 <code>ErrorResult</code>——取消能一路传出去，正文“协程取消”那节的落点就在这里。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">override</span><span class="w"> </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">intercept</span><span class="p">(</span><span class="n">chain</span><span class="p">:</span><span class="w"> </span><span class="n">Interceptor</span><span class="p">.</span><span class="na">Chain</span><span class="p">):</span><span class="w"> </span><span class="n">ImageResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="c1">// Check the memory cache.</span>
+<span class="w">        </span><span class="kd">val</span><span class="w"> </span><span class="nv">cacheKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memoryCacheService</span><span class="p">.</span><span class="na">newCacheKey</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">mappedData</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">eventListener</span><span class="p">)</span>
+<span class="w">        </span><span class="kd">val</span><span class="w"> </span><span class="nv">cacheValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cacheKey</span><span class="o">?.</span><span class="na">let</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">memoryCacheService</span><span class="p">.</span><span class="na">getCacheValue</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="nb">it</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">scale</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Fast path: return the value from the memory cache.</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cacheValue</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">memoryCacheService</span><span class="p">.</span><span class="na">newResult</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">,</span><span class="w"> </span><span class="n">cacheValue</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Slow path: fetch, decode, transform, and cache the image.</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">withContext</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">fetcherCoroutineContext</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// Fetch and decode the image.</span>
+<span class="w">            </span><span class="kd">val</span><span class="w"> </span><span class="nv">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">execute</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">mappedData</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">eventListener</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// ……</span>
+<span class="w">            </span><span class="c1">// Write the result to the memory cache.</span>
+<span class="w">            </span><span class="kd">val</span><span class="w"> </span><span class="nv">isCached</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memoryCacheService</span><span class="p">.</span><span class="na">setCacheValue</span><span class="p">(</span><span class="n">cacheKey</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">throwable</span><span class="p">:</span><span class="w"> </span><span class="n">Throwable</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">throwable</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">CancellationException</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="n">throwable</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">ErrorResult</span><span class="p">(</span><span class="n">chain</span><span class="p">.</span><span class="na">request</span><span class="p">,</span><span class="w"> </span><span class="n">throwable</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>coil3/intercept/EngineInterceptor.kt</code>（coil 3.7.0）：看慢路径内部取数和解码怎么分工——<code>fetch()</code> 按注册顺序找第一个能处理数据的 <code>Fetcher</code>，<code>decode()</code> 再按顺序找 <code>Decoder</code>，取数和解码还跑在不同的协程上下文里（<code>fetcherCoroutineContext</code> 与 <code>decoderCoroutineContext</code>）；<code>finally</code> 保证取回的 source 一定被关掉。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span>
+<span class="w">    </span><span class="n">request</span><span class="p">:</span><span class="w"> </span><span class="n">ImageRequest</span><span class="p">,</span>
+<span class="w">    </span><span class="n">mappedData</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">,</span>
+<span class="w">    </span><span class="n">options</span><span class="p">:</span><span class="w"> </span><span class="n">Options</span><span class="p">,</span>
+<span class="w">    </span><span class="n">eventListener</span><span class="p">:</span><span class="w"> </span><span class="n">EventListener</span><span class="p">,</span>
+<span class="p">):</span><span class="w"> </span><span class="n">ExecuteResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">executeResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="c1">// Fetch the data.</span>
+<span class="w">        </span><span class="n">fetchResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetch</span><span class="p">(</span><span class="n">components</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">mappedData</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">eventListener</span><span class="p">)</span>
+<span class="w">        </span><span class="c1">// Decode the data.</span>
+<span class="w">        </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">fetchResult</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">is</span><span class="w"> </span><span class="n">SourceFetchResult</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">withContext</span><span class="p">(</span><span class="n">request</span><span class="p">.</span><span class="na">decoderCoroutineContext</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">decode</span><span class="p">(</span><span class="n">fetchResult</span><span class="p">,</span><span class="w"> </span><span class="n">components</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">mappedData</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">eventListener</span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">is</span><span class="w"> </span><span class="n">ImageFetchResult</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">ExecuteResult</span><span class="p">(</span>
+<span class="w">                    </span><span class="n">image</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetchResult</span><span class="p">.</span><span class="na">image</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">isSampled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetchResult</span><span class="p">.</span><span class="na">isSampled</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">dataSource</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetchResult</span><span class="p">.</span><span class="na">dataSource</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">diskCacheKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="c1">// This result has no file source.</span>
+<span class="w">                </span><span class="p">)</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>Coil 和 Glide 最大的架构区别：Coil 全程协程、拦截器链末端是 <code>EngineInterceptor</code>；Glide 是 <code>Engine</code> + <code>DecodeJob</code> 的分阶段模型，生命周期靠透明 Fragment。两者都有两级缓存，但 Coil 的组件注册（Fetcher/Decoder/Mapper）更强调可插拔。</li>
@@ -5633,6 +5927,88 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>监听：<code>leakcanary.ObjectWatcher</code>（<code>watch()</code> 登记、<code>retainedObjectCount</code> 计数）；<code>leakcanary.KeyedWeakReference</code>（带 key 的弱引用，Shark 定位泄漏对象的锚点）；<code>leakcanary.internal.HeapDumpTrigger</code>（达到阈值后触发转储）；<code>leakcanary.GcTrigger</code>（主动触发 GC 的封装）。</li>
 <li>分析：<code>shark.KeyedWeakReferenceFinder</code>（在堆图里找被监听对象）；<code>shark.HeapAnalyzer</code>（堆分析入口，输出 <code>HeapAnalysis</code>）；<code>shark.AndroidReferenceMatchers</code>（过滤已知误报）、<code>shark.AndroidObjectInspectors</code>（给引用链加标注）；<code>leakcanary.internal.InternalLeakCanary</code>（把监听、转储、分析串起来的内部编排）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>leakcanary/ObjectWatcher.kt</code>（leakcanary v2.14）：看销毁的对象是怎么登记的——每个对象包进 <code>KeyedWeakReference</code>（带一个随机 UUID key）、放进 <code>watchedObjects</code>，再把 key 丢给 <code>checkRetainedExecutor</code> 延迟判定。注意方法名：正文写的 <code>watch()</code> 在这个版本已改名 <code>expectWeaklyReachable()</code>，<code>watch()</code> 只是留着的 deprecated 转调。</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Synchronized</span><span class="w"> </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">expectWeaklyReachable</span><span class="p">(</span>
+<span class="w">  </span><span class="n">watchedObject</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">,</span>
+<span class="w">  </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">isEnabled</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">removeWeaklyReachableObjects</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UUID</span><span class="p">.</span><span class="na">randomUUID</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">toString</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">watchUptimeMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clock</span><span class="p">.</span><span class="na">uptimeMillis</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">reference</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="n">KeyedWeakReference</span><span class="p">(</span><span class="n">watchedObject</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">description</span><span class="p">,</span><span class="w"> </span><span class="n">watchUptimeMillis</span><span class="p">,</span><span class="w"> </span><span class="n">queue</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="n">watchedObjects</span><span class="o">[</span><span class="n">key</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reference</span>
+<span class="w">  </span><span class="n">checkRetainedExecutor</span><span class="p">.</span><span class="na">execute</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">moveToRetained</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>leakcanary/KeyedWeakReference.kt</code>（leakcanary v2.14）：看弱引用本身——就是一个带 <code>key</code>、<code>description</code>、<code>watchUptimeMillis</code> 的 <code>WeakReference</code>，<code>retainedUptimeMillis</code> 为 -1 表示还没被判 retained；<code>clear()</code> 时把它复位。key 是 Shark 事后在堆里定位泄漏对象的锚点，<code>heapDumpUptimeMillis</code> 则记下转储那一刻、用来算对象被拽住了多久。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">KeyedWeakReference</span><span class="p">(</span>
+<span class="w">  </span><span class="n">referent</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">,</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">key</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">description</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="nv">watchUptimeMillis</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span>
+<span class="w">  </span><span class="n">referenceQueue</span><span class="p">:</span><span class="w"> </span><span class="n">ReferenceQueue</span><span class="o">&lt;</span><span class="kt">Any</span><span class="o">&gt;</span>
+<span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">WeakReference</span><span class="o">&lt;</span><span class="kt">Any</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">  </span><span class="n">referent</span><span class="p">,</span><span class="w"> </span><span class="n">referenceQueue</span>
+<span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * Time at which the associated object ([referent]) was considered retained, or -1 if it hasn't</span>
+<span class="cm">   * been yet.</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="nd">@Volatile</span>
+<span class="w">  </span><span class="kd">var</span><span class="w"> </span><span class="nv">retainedUptimeMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="m">1L</span>
+
+<span class="w">  </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">clear</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">super</span><span class="p">.</span><span class="na">clear</span><span class="p">()</span>
+<span class="w">    </span><span class="n">retainedUptimeMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="m">1L</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">companion</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Volatile</span>
+<span class="w">    </span><span class="nd">@JvmStatic</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">heapDumpUptimeMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0L</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>leakcanary/internal/HeapDumpTrigger.kt</code>（leakcanary v2.14）：看 retained 数够了之后怎么决定转不转储——先数一遍，数大于 0 就跑一次 GC 再重数（给刚回收的对象一次机会），然后过阈值那关（<code>checkRetainedCount</code>，默认 5 个），离上次转储不到 60 秒就先等等，最后才 <code>dumpHeap()</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">var</span><span class="w"> </span><span class="nv">retainedReferenceCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectWatcher</span><span class="p">.</span><span class="na">retainedObjectCount</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">retainedReferenceCount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">gcTrigger</span><span class="p">.</span><span class="na">runGc</span><span class="p">()</span>
+<span class="w">  </span><span class="n">retainedReferenceCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">objectWatcher</span><span class="p">.</span><span class="na">retainedObjectCount</span>
+<span class="p">}</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">checkRetainedCount</span><span class="p">(</span><span class="n">retainedReferenceCount</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="na">retainedVisibleThreshold</span><span class="p">))</span><span class="w"> </span><span class="k">return</span>
+
+<span class="kd">val</span><span class="w"> </span><span class="nv">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SystemClock</span><span class="p">.</span><span class="na">uptimeMillis</span><span class="p">()</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">elapsedSinceLastDumpMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lastHeapDumpUptimeMillis</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">elapsedSinceLastDumpMillis</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">WAIT_BETWEEN_HEAP_DUMPS_MILLIS</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">onRetainInstanceListener</span><span class="p">.</span><span class="na">onEvent</span><span class="p">(</span><span class="n">DumpHappenedRecently</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="n">scheduleRetainedObjectCheck</span><span class="p">(</span>
+<span class="w">    </span><span class="n">delayMillis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WAIT_BETWEEN_HEAP_DUMPS_MILLIS</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">elapsedSinceLastDumpMillis</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">  </span><span class="k">return</span>
+<span class="p">}</span>
+
+<span class="n">dismissRetainedCountNotification</span><span class="p">()</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">visibility</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">applicationVisible</span><span class="p">)</span><span class="w"> </span><span class="s">"visible"</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s">"not visible"</span>
+<span class="n">dumpHeap</span><span class="p">(</span>
+<span class="w">  </span><span class="n">retainedReferenceCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">retainedReferenceCount</span><span class="p">,</span>
+<span class="w">  </span><span class="n">retry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="n">reason</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"</span><span class="si">$</span><span class="n">retainedReferenceCount</span><span class="s"> retained objects, app is </span><span class="si">$</span><span class="n">visibility</span><span class="s">"</span>
+<span class="p">)</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>LeakCanary 怎么知道一个对象泄漏了：销毁时登记弱引用，等一会儿并触发 GC 后弱引用仍非空，即判定 retained；不是销毁瞬间就判泄漏。</li>
@@ -5690,6 +6066,86 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>分发与线程：<code>org.greenrobot.eventbus.ThreadMode</code>（<code>POSTING</code>、<code>MAIN</code>、<code>MAIN_ORDERED</code>、<code>BACKGROUND</code>、<code>ASYNC</code>）；<code>org.greenrobot.eventbus.HandlerPoster</code>（主线程分发）、<code>org.greenrobot.eventbus.BackgroundPoster</code>（后台分发）、<code>org.greenrobot.eventbus.AsyncPoster</code>（异步分发）；<code>org.greenrobot.eventbus.EventBus.PostingThreadState</code>（发送线程的 ThreadLocal 状态，处理嵌套 post 与取消）。</li>
 <li>编译期索引：<code>org.greenrobot.eventbus.EventBusAnnotationProcessor</code>（注解处理器）与生成的 <code>SubscriberInfoIndex</code> 实现类。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>org/greenrobot/eventbus/SubscriberMethodFinder.java</code>（EventBus V3.3.1）：看注册时怎么找订阅方法——先查 <code>METHOD_CACHE</code>，命中直接返回；没命中再按有没有编译期索引走两条路（<code>findUsingInfo</code> 查索引、<code>findUsingReflection</code> 走反射），找完没一个 <code>@Subscribe</code> 方法就抛异常，找到的按类缓存起来。</p>
+<div class="highlight"><pre><span></span><code><span class="n">List</span><span class="o">&lt;</span><span class="n">SubscriberMethod</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">findSubscriberMethods</span><span class="p">(</span><span class="n">Class</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">subscriberClass</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">SubscriberMethod</span><span class="o">&gt;</span><span class="w"> </span><span class="n">subscriberMethods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">METHOD_CACHE</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">subscriberClass</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">subscriberMethods</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">subscriberMethods</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ignoreGeneratedIndex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">subscriberMethods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findUsingReflection</span><span class="p">(</span><span class="n">subscriberClass</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">subscriberMethods</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findUsingInfo</span><span class="p">(</span><span class="n">subscriberClass</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">subscriberMethods</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">EventBusException</span><span class="p">(</span><span class="s">"Subscriber "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">subscriberClass</span>
+<span class="w">                </span><span class="o">+</span><span class="w"> </span><span class="s">" and its super classes have no public methods with the @Subscribe annotation"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">METHOD_CACHE</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="n">subscriberClass</span><span class="p">,</span><span class="w"> </span><span class="n">subscriberMethods</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">subscriberMethods</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>org/greenrobot/eventbus/SubscriberMethodFinder.java</code>（EventBus V3.3.1）：看反射扫描那道关是怎么过的——<code>getDeclaredMethods()</code> 拿全量方法，只认 public、非 static、非 abstract、非桥接/合成方法，且参数恰好一个；<code>@Subscribe</code> 的 <code>threadMode</code>、<code>priority</code>、<code>sticky</code> 三个属性当场读出来、包进 <code>SubscriberMethod</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Method</span><span class="w"> </span><span class="n">method</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">methods</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">modifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">getModifiers</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">modifiers</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">Modifier</span><span class="p">.</span><span class="na">PUBLIC</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">modifiers</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MODIFIERS_IGNORE</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Class</span><span class="o">&lt;?&gt;[]</span><span class="w"> </span><span class="n">parameterTypes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">getParameterTypes</span><span class="p">();</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">parameterTypes</span><span class="p">.</span><span class="na">length</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Subscribe</span><span class="w"> </span><span class="n">subscribeAnnotation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">getAnnotation</span><span class="p">(</span><span class="n">Subscribe</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">subscribeAnnotation</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">Class</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">eventType</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parameterTypes</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span><span class="p">;</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">findState</span><span class="p">.</span><span class="na">checkAdd</span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">eventType</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">ThreadMode</span><span class="w"> </span><span class="n">threadMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">subscribeAnnotation</span><span class="p">.</span><span class="na">threadMode</span><span class="p">();</span>
+<span class="w">                    </span><span class="n">findState</span><span class="p">.</span><span class="na">subscriberMethods</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SubscriberMethod</span><span class="p">(</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="n">eventType</span><span class="p">,</span><span class="w"> </span><span class="n">threadMode</span><span class="p">,</span>
+<span class="w">                            </span><span class="n">subscribeAnnotation</span><span class="p">.</span><span class="na">priority</span><span class="p">(),</span><span class="w"> </span><span class="n">subscribeAnnotation</span><span class="p">.</span><span class="na">sticky</span><span class="p">()));</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strictMethodVerification</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">isAnnotationPresent</span><span class="p">(</span><span class="n">Subscribe</span><span class="p">.</span><span class="na">class</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strictMethodVerification</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">method</span><span class="p">.</span><span class="na">isAnnotationPresent</span><span class="p">(</span><span class="n">Subscribe</span><span class="p">.</span><span class="na">class</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>org/greenrobot/eventbus/EventBus.java</code>（EventBus V3.3.1）：看 <code>post()</code> 之后五种线程模式怎么分流——<code>POSTING</code> 直接调；<code>MAIN</code> 已在主线程直接调、否则丢给 <code>mainThreadPoster</code>（<code>HandlerPoster</code>，主线程 Handler + 队列）；<code>MAIN_ORDERED</code> 永远先排队；<code>BACKGROUND</code> 主线程发来的才丢后台、非主线程直接调；<code>ASYNC</code> 每次都丢线程池。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">postToSubscription</span><span class="p">(</span><span class="n">Subscription</span><span class="w"> </span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="w"> </span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">isMainThread</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">subscription</span><span class="p">.</span><span class="na">subscriberMethod</span><span class="p">.</span><span class="na">threadMode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">POSTING</span><span class="p">:</span>
+<span class="w">            </span><span class="n">invokeSubscriber</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">MAIN</span><span class="p">:</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isMainThread</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">invokeSubscriber</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">mainThreadPoster</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">MAIN_ORDERED</span><span class="p">:</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mainThreadPoster</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">mainThreadPoster</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">BACKGROUND</span><span class="p">:</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isMainThread</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">backgroundPoster</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">invokeSubscriber</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">ASYNC</span><span class="p">:</span>
+<span class="w">            </span><span class="n">asyncPoster</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">subscription</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>注册时做了什么：扫描 <code>@Subscribe</code> 方法生成 <code>SubscriberMethod</code> 列表并缓存，按事件类型建立订阅关系；用编译期索引可跳过反射。</li>
@@ -5756,6 +6212,76 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>生成代码：<code>XxxDatabase_Impl</code>（继承你的 <code>@Database</code> 类，含 <code>createOpenHelper()</code> 与 DAO 懒加载）；<code>XxxDao_Impl</code>（实现你的 <code>@Dao</code> 接口，含 <code>EntityInsertionAdapter</code> 与 <code>EntityDeletionOrUpdateAdapter</code> 字段、<code>SharedSQLiteStatement</code> 预编译语句）；生成位置在 <code>build/generated/</code>（KSP）或 <code>build/generated/source/kapt/</code>（KAPT）下。</li>
 <li>升级与追踪：<code>androidx.room.migration.Migration</code>（手写迁移）；<code>androidx.room.AutoMigration</code>（自动迁移）；<code>androidx.room.InvalidationTracker</code>（表变化追踪，驱动 <code>Flow</code>/<code>LiveData</code> 重查）；<code>androidx.sqlite.db.SupportSQLiteOpenHelper</code>（底层建库与版本管理抽象）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>room/room-runtime/src/commonMain/kotlin/androidx/room/RoomDatabase.kt</code>（Room 2.8.0，commit 63d01935）：看生成类要实现什么——<code>createOpenDelegate()</code> 与 <code>createInvalidationTracker()</code> 都在注释里写明“由 Room processor 生成实现”，<code>_Impl</code> 的骨架就钉死在这两个方法上。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">expect</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">RoomDatabase</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">invalidationTracker</span><span class="p">:</span><span class="w"> </span><span class="n">InvalidationTracker</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * Creates a delegate to configure and initialize the database when it is being opened.</span>
+<span class="cm">     *</span>
+<span class="cm">     * An implementation of this function is generated by the Room processor. Note that this</span>
+<span class="cm">     * function is called when the [RoomDatabase] is initialized.</span>
+<span class="cm">     *</span>
+<span class="cm">     * @return A new delegate to be used while opening the database</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="nd">@RestrictTo</span><span class="p">(</span><span class="n">RestrictTo</span><span class="p">.</span><span class="na">Scope</span><span class="p">.</span><span class="na">LIBRARY_GROUP_PREFIX</span><span class="p">)</span><span class="w"> </span><span class="c1">// used in generated code</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kd">open</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">createOpenDelegate</span><span class="p">():</span><span class="w"> </span><span class="n">RoomOpenDelegateMarker</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * Creates the invalidation tracker</span>
+<span class="cm">     *</span>
+<span class="cm">     * An implementation of this function is generated by the Room processor. Note that this</span>
+<span class="cm">     * function is called when the [RoomDatabase] is initialized.</span>
+<span class="cm">     *</span>
+<span class="cm">     * @return A new invalidation tracker.</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">createInvalidationTracker</span><span class="p">():</span><span class="w"> </span><span class="n">InvalidationTracker</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>room/room-runtime/src/commonMain/kotlin/androidx/room/migration/Migration.kt</code>（Room 2.8.0，commit 63d01935）：看升级的落点——<code>Migration</code> 只有起止版本号加一个 <code>migrate()</code>，注释写明它“已经在一个事务里被调用”，所以 <code>ALTER TABLE</code> 不用自己包事务。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">expect</span><span class="w"> </span><span class="kd">abstract</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Migration</span><span class="p">(</span><span class="n">startVersion</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">endVersion</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">startVersion</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">endVersion</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * Should run the necessary migrations.</span>
+<span class="cm">     *</span>
+<span class="cm">     * This function is already called inside a transaction and that transaction might actually be a</span>
+<span class="cm">     * composite transaction of all necessary `Migration`s.</span>
+<span class="cm">     *</span>
+<span class="cm">     * @param connection The database connection</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="c1">// TODO(b/316943027): Try and make abstract without breaking API</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">open</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">migrate</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span><span class="w"> </span><span class="n">SQLiteConnection</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>下面一段是生成的代码示例（以实际生成输出为准），不是仓库原文：看 <code>XxxDao_Impl</code> 长什么样——<code>@Insert</code> 直接调 <code>EntityInsertAdapter.insert()</code>，<code>@Query</code> 是拼好的 SQL 加绑参、读游标。</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 生成的代码示例（以实际生成输出为准）</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">UserDao_Impl</span><span class="p">(</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">__db</span><span class="p">:</span><span class="w"> </span><span class="n">RoomDatabase</span>
+<span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">UserDao</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">__insertionAdapterOfUserEntity</span><span class="p">:</span><span class="w"> </span><span class="n">EntityInsertAdapter</span><span class="o">&lt;</span><span class="n">UserEntity</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="c1">// ……</span>
+
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">insertAll</span><span class="p">(</span><span class="n">users</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">UserEntity</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="n">__insertionAdapterOfUserEntity</span><span class="p">.</span><span class="na">insert</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span><span class="w"> </span><span class="n">users</span><span class="p">)</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getAllAsFlow</span><span class="p">():</span><span class="w"> </span><span class="n">Flow</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">UserEntity</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">val</span><span class="w"> </span><span class="nv">_sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"SELECT * FROM users ORDER BY name"</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>Room 的实现类是谁生成的：编译期注解处理器（KSP/KAPT）生成的 <code>XxxDatabase_Impl</code> 与 <code>XxxDao_Impl</code>，运行时没有反射、没有动态代理。</li>
@@ -5798,6 +6324,66 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>C++ 核心（<code>Core/</code> 目录）：<code>MMKV.h</code> / <code>MMKV.cpp</code>（<code>MMKV</code> 类，读写编排与 CRC 更新）；<code>MMKV_IO.h</code> / <code>MMKV_IO.cpp</code>（加载、追加写、扩容与整理）；<code>MemoryFile.h</code> / <code>MemoryFile.cpp</code>（<code>MemoryFile</code> 类，<code>mmap()</code> 映射与 <code>msync()</code> 刷盘）；<code>MMKVMetaInfo.hpp</code>（<code>MMKVMetaInfo</code> 结构，CRC 与序列号）。</li>
 <li>设计文档：仓库 Wiki 的 <code>design</code> 页（mmap 内存准备、protobuf 数据组织、追加写优化、空间管理、CRC 数据校验）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>Core/MemoryFile.cpp</code>（MMKV v2.4.3）：看 mmap 那一行——<code>MAP_SHARED</code> + 可读可写，映射失败就清缓存返回 false；成功后读写 <code>m_ptr</code> 就是读写文件，刷盘交给操作系统。</p>
+<div class="highlight"><pre><span></span><code><span class="kt">bool</span><span class="w"> </span><span class="nf">MemoryFile::mmapOrCleanup</span><span class="p">(</span><span class="n">FileLock</span><span class="w"> </span><span class="o">*</span><span class="n">fileLock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">oldPtr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_ptr</span><span class="p">;</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_readOnly</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">PROT_READ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">PROT_READ</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PROT_WRITE</span><span class="p">);</span>
+<span class="w">    </span><span class="n">m_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">::</span><span class="n">mmap</span><span class="p">(</span><span class="n">m_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">m_size</span><span class="p">,</span><span class="w"> </span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="n">MAP_SHARED</span><span class="p">,</span><span class="w"> </span><span class="n">m_diskFile</span><span class="p">.</span><span class="n">m_fd</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_ptr</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MAP_FAILED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">MMKVError</span><span class="p">(</span><span class="s">"fail to mmap [%s], mode 0x%x, %s"</span><span class="p">,</span><span class="w"> </span><span class="n">m_diskFile</span><span class="p">.</span><span class="n">m_path</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="n">strerror</span><span class="p">(</span><span class="n">errno</span><span class="p">));</span>
+<span class="w">        </span><span class="n">m_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">doCleanMemoryCache</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">MMKVInfo</span><span class="p">(</span><span class="s">"mmap to address [%p], oldPtr [%p], [%s]"</span><span class="p">,</span><span class="w"> </span><span class="n">m_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">oldPtr</span><span class="p">,</span><span class="w"> </span><span class="n">m_diskFile</span><span class="p">.</span><span class="n">m_path</span><span class="p">.</span><span class="n">c_str</span><span class="p">());</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_isMayflyFD</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">fileLock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fileLock</span><span class="o">-&gt;</span><span class="n">destroyAndUnLock</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">cleanMayflyFD</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>Core/MMKV_Android.cpp</code>（MMKV v2.4.3）：看双文件结构从哪来——构造里一次建两个 <code>MemoryFile</code>：<code>m_file</code> 是数据文件，<code>m_metaFile</code> 是 <code>.crc</code> 元数据文件；<code>m_metaInfo</code> 就是那份元数据在内存里的样子。</p>
+<div class="highlight"><pre><span></span><code><span class="n">MMKV</span><span class="o">::</span><span class="n">MMKV</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mmapID</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MMKVConfig</span><span class="w"> </span><span class="o">&amp;</span><span class="n">config</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_mmapID</span><span class="p">(</span><span class="n">mmapID</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_mode</span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">mode</span><span class="p">)</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_path</span><span class="p">(</span><span class="n">mappedKVPathWithID</span><span class="p">(</span><span class="n">m_mmapID</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">rootPath</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">))</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_crcPath</span><span class="p">(</span><span class="n">crcPathWithPath</span><span class="p">(</span><span class="n">m_path</span><span class="p">))</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_file</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">MemoryFile</span><span class="p">(</span><span class="n">m_path</span><span class="p">,</span><span class="w"> </span><span class="n">isAshmem</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">MMFILE_TYPE_ASHMEM</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">MMFILE_TYPE_FILE</span><span class="p">,</span><span class="w"> </span><span class="n">m_expectedCapacity</span><span class="p">,</span><span class="w"> </span><span class="n">isReadOnly</span><span class="p">(),</span><span class="w"> </span><span class="o">!</span><span class="n">isAshmem</span><span class="p">()))</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_metaFile</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">MemoryFile</span><span class="p">(</span><span class="n">m_crcPath</span><span class="p">,</span><span class="w"> </span><span class="n">m_file</span><span class="o">-&gt;</span><span class="n">m_fileType</span><span class="p">,</span><span class="w"> </span><span class="n">DEFAULT_MMAP_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">isReadOnly</span><span class="p">()))</span>
+<span class="w">    </span><span class="p">,</span><span class="w"> </span><span class="n">m_metaInfo</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">MMKVMetaInfo</span><span class="p">())</span>
+<span class="w">    </span><span class="c1">// ……</span>
+</code></pre></div>
+
+<p><code>Core/MMKV_IO.cpp</code>（MMKV v2.4.3）：看 CRC 校验的落点——加载时先读 <code>m_actualSize</code> 再算 CRC，对不上就试“最后确认位置”恢复，还不行才按策略处理（丢弃或全量重写），而不是把坏数据当正常值返回。</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="n">m_actualSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readActualSize</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_actualSize</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">fileSize</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">m_actualSize</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Fixed32Size</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">fileSize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">checkFileCRCValid</span><span class="p">(</span><span class="n">m_actualSize</span><span class="p">,</span><span class="w"> </span><span class="n">m_metaInfo</span><span class="o">-&gt;</span><span class="n">m_crcDigest</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">loadFromFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">checkLastConfirmedInfo</span><span class="p">();</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">loadFromFile</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">                </span><span class="k">auto</span><span class="w"> </span><span class="n">strategic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">onMMKVCRCCheckFail</span><span class="p">(</span><span class="n">m_mmapID</span><span class="p">);</span>
+<span class="w">                </span><span class="n">strategic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_recoverStrategic</span><span class="p">.</span><span class="n">has_value</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">m_recoverStrategic</span><span class="p">.</span><span class="n">value</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">strategic</span><span class="p">;</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strategic</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OnErrorRecover</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">loadFromFile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">                    </span><span class="n">needFullWriteback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">                </span><span class="n">MMKVInfo</span><span class="p">(</span><span class="s">"recover strategic for [%s] is %d"</span><span class="p">,</span><span class="w"> </span><span class="n">m_mmapID</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="n">strategic</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>MMKV 为什么比 SharedPreferences 快：SharedPreferences 每次读写都要经过 XML 解析与 <code>read</code>/<code>write</code> 系统调用；MMKV 读写的是映射内存，操作系统负责刷盘，且用 protobuf 二进制替代 XML 文本解析。</li>
@@ -5853,6 +6439,68 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>Hilt 注解：<code>dagger.hilt.android.HiltAndroidApp</code>（应用入口）；<code>dagger.hilt.android.AndroidEntryPoint</code>（Activity/Fragment 等注入点）；<code>dagger.hilt.InstallIn</code>（Module 装到哪个组件）；<code>dagger.hilt.components.SingletonComponent</code>、<code>dagger.hilt.android.components.ActivityComponent</code> 等（预定义组件）；<code>dagger.hilt.android.lifecycle.HiltViewModel</code>（ViewModel 注入）。</li>
 <li>生成代码：<code>build/generated/</code> 下的 <code>Xxx_HiltComponents</code>（如 <code>MyApp_HiltComponents</code>，含各预定义组件的 <code>@Subcomponent</code> 实现）、<code>Hilt_MainActivity</code>（注入桥接类）、<code>DaggerAppComponent</code>（Dagger 生成的图实现）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>dagger-runtime/main/java/dagger/Component.java</code>（dagger-2.61）——<code>@Component</code> 注解的定义：图的入口只声明 <code>modules()</code> 与 <code>dependencies()</code> 两个要素，注解本身不含任何创建逻辑，创建逻辑全由编译期生成。</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Retention</span><span class="p">(</span><span class="n">RUNTIME</span><span class="p">)</span><span class="w"> </span><span class="c1">// Allows runtimes to have specialized behavior interoperating with Dagger.</span>
+<span class="nd">@Target</span><span class="p">(</span><span class="n">TYPE</span><span class="p">)</span>
+<span class="nd">@Documented</span>
+<span class="kd">public</span><span class="w"> </span><span class="nd">@interface</span><span class="w"> </span><span class="n">Component</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * A list of classes annotated with {@link Module} whose bindings are used to generate the</span>
+<span class="cm">   * component implementation. Note that through the use of {@link Module#includes} the full set of</span>
+<span class="cm">   * modules used to implement the component may include more modules that just those listed here.</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="n">Class</span><span class="o">&lt;?&gt;[]</span><span class="w"> </span><span class="nf">modules</span><span class="p">()</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{};</span>
+
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * A list of types that are to be used as &lt;a href="#component-dependencies"&gt;component</span>
+<span class="cm">   * dependencies&lt;/a&gt;.</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="n">Class</span><span class="o">&lt;?&gt;[]</span><span class="w"> </span><span class="nf">dependencies</span><span class="p">()</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>dagger-runtime/main/java/dagger/Module.java</code>（dagger-2.61）——<code>@Module</code> 注解的定义：<code>includes()</code> 把多个 Module 拼成一张图。</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/** Annotates a class that contributes to the object graph. */</span>
+<span class="nd">@Documented</span>
+<span class="nd">@Retention</span><span class="p">(</span><span class="n">RetentionPolicy</span><span class="p">.</span><span class="na">RUNTIME</span><span class="p">)</span>
+<span class="nd">@Target</span><span class="p">(</span><span class="n">ElementType</span><span class="p">.</span><span class="na">TYPE</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="nd">@interface</span><span class="w"> </span><span class="n">Module</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="cm">/**</span>
+<span class="cm">   * Additional {@code @Module}-annotated classes from which this module is composed. The</span>
+<span class="cm">   * de-duplicated contributions of the modules in {@code includes}, and of their inclusions</span>
+<span class="cm">   * recursively, are all contributed to the object graph.</span>
+<span class="cm">   */</span>
+<span class="w">  </span><span class="n">Class</span><span class="o">&lt;?&gt;[]</span><span class="w"> </span><span class="nf">includes</span><span class="p">()</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="p">{};</span>
+<span class="w">  </span><span class="c1">// ……</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>javatests/dagger/internal/codegen/goldens/ComponentProcessorTest/resolutionOrder/test.DaggerTestComponent_DEFAULT_MODE</code>（dagger-2.61）——真实的生成代码（仓库编译器测试的 golden 输出，类名 A/B/C/X 为测试固件）：生成类就是按依赖顺序 <code>new</code> 对象、传构造参数的普通代码，没有反射、没有运行时查表。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ComponentImpl</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">TestComponent</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ComponentImpl</span><span class="w"> </span><span class="n">componentImpl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ComponentImpl</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="nf">b</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">B</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">C</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="nf">a</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">A</span><span class="p">(</span><span class="n">b</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">C</span><span class="w"> </span><span class="nf">c</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">C</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>Dagger 和 Hilt 是什么关系：Hilt 是 Dagger 之上的 Android 定制层，复用 Dagger 的编译期图构建与代码生成，只做“预定义组件 + 自动生成 Component + 注入时机接管”；报错信息里的 <code>[Dagger/MissingBinding]</code> 本质上是 Dagger 的报错。</li>
@@ -5899,6 +6547,91 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>操作符实现：<code>io.reactivex.rxjava3.internal.operators.observable.ObservableMap</code>（<code>map</code>）、<code>ObservableFlatMap</code>（<code>flatMap</code>）、<code>ObservableFilter</code>（<code>filter</code>）等，命名规律为 <code>Observable</code> + 操作符名；线程切换为 <code>io.reactivex.rxjava3.internal.operators.observable.ObservableSubscribeOn</code>（<code>subscribeOn</code>）与 <code>ObservableObserveOn</code>（<code>observeOn</code>）。</li>
 <li>调度器：<code>io.reactivex.rxjava3.schedulers.Schedulers</code>（<code>io()</code>、<code>computation()</code>、<code>newThread()</code>、<code>single()</code>、<code>trampoline()</code>）；<code>io.reactivex.android.schedulers.AndroidSchedulers</code>（RxAndroid，<code>mainThread()</code>）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableMap.java</code>（v3.1.12）——<code>map</code> 的订阅链建立：<code>subscribeActual()</code> 不直接发数据，只把下游包一层 <code>MapObserver</code> 再订阅上游；数据到达时在 <code>onNext()</code> 里调变换函数、结果交给下游。</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">subscribeActual</span><span class="p">(</span><span class="n">Observer</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">super</span><span class="w"> </span><span class="n">U</span><span class="o">&gt;</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">source</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">MapObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">U</span><span class="o">&gt;</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">function</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MapObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">U</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BasicFuseableObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">U</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="nd">@Override</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onNext</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">done</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="c1">// ……</span>
+<span class="w">            </span><span class="n">U</span><span class="w"> </span><span class="n">v</span><span class="p">;</span>
+
+<span class="w">            </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Objects</span><span class="p">.</span><span class="na">requireNonNull</span><span class="p">(</span><span class="n">mapper</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">t</span><span class="p">),</span><span class="w"> </span><span class="s">"The mapper function returned a null value."</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Throwable</span><span class="w"> </span><span class="n">ex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">fail</span><span class="p">(</span><span class="n">ex</span><span class="p">);</span>
+<span class="w">                </span><span class="k">return</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">downstream</span><span class="p">.</span><span class="na">onNext</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableSubscribeOn.java</code>（v3.1.12）——<code>subscribeOn</code> 的实现：订阅动作本身被包成 <code>SubscribeTask</code>，用 <code>scheduler.scheduleDirect()</code> 丢到目标线程执行，这就是“只取第一次”的根源——订阅只发生一次。</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">subscribeActual</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">Observer</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">super</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">observer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">final</span><span class="w"> </span><span class="n">SubscribeOnObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SubscribeOnObserver</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">observer</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">observer</span><span class="p">.</span><span class="na">onSubscribe</span><span class="p">(</span><span class="n">parent</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">parent</span><span class="p">.</span><span class="na">setDisposable</span><span class="p">(</span><span class="n">scheduler</span><span class="p">.</span><span class="na">scheduleDirect</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">SubscribeTask</span><span class="p">(</span><span class="n">parent</span><span class="p">)));</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">SubscribeTask</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">Runnable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">SubscribeOnObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parent</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">SubscribeTask</span><span class="p">(</span><span class="n">SubscribeOnObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">parent</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">this</span><span class="p">.</span><span class="na">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parent</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="nd">@Override</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">source</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="n">parent</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>src/main/java/io/reactivex/rxjava3/internal/operators/observable/ObservableObserveOn.java</code>（v3.1.12）——<code>observeOn</code> 的实现：订阅时先建一个 <code>Scheduler.Worker</code>，上游数据到 <code>onNext()</code> 后先进队列、再由 <code>schedule()</code> 把取数动作排到新线程执行，下游从而在新线程收到数据。</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">protected</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">subscribeActual</span><span class="p">(</span><span class="n">Observer</span><span class="o">&lt;?</span><span class="w"> </span><span class="kd">super</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">observer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">scheduler</span><span class="w"> </span><span class="k">instanceof</span><span class="w"> </span><span class="n">TrampolineScheduler</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">source</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="n">observer</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Scheduler</span><span class="p">.</span><span class="na">Worker</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scheduler</span><span class="p">.</span><span class="na">createWorker</span><span class="p">();</span>
+<span class="w">            </span><span class="n">source</span><span class="p">.</span><span class="na">subscribe</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ObserveOnObserver</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">observer</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">delayError</span><span class="p">,</span><span class="w"> </span><span class="n">bufferSize</span><span class="p">));</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ObserveOnObserver</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">BasicIntQueueDisposable</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="kd">implements</span><span class="w"> </span><span class="n">Observer</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">Runnable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="nd">@Override</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">onNext</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">done</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">return</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">sourceMode</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">QueueDisposable</span><span class="p">.</span><span class="na">ASYNC</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">queue</span><span class="p">.</span><span class="na">offer</span><span class="p">(</span><span class="n">t</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">schedule</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kt">void</span><span class="w"> </span><span class="nf">schedule</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">getAndIncrement</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">worker</span><span class="p">.</span><span class="na">schedule</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li><code>subscribeOn</code> 和 <code>observeOn</code> 的区别：<code>subscribeOn</code> 管上游在哪个线程订阅与发射，只取第一次；<code>observeOn</code> 管其下游在哪个线程接收，可多次切换。口诀是“<code>subscribeOn</code> 影响上游，<code>observeOn</code> 影响下游”。</li>
@@ -5924,8 +6657,6 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h3 id="_342">详细回答</h3>
 <p><strong>核心机制</strong></p>
 <p>① <strong>JSON 解析</strong>：<code>LottieCompositionFactory.fromJsonString()</code> / <code>fromAsset()</code> 等入口把 JSON 读进来，在后台线程解析。解析器按 JSON 结构逐段读取：顶层字段（宽高、帧率、起止帧、图层数组）→ 每个图层（类型、形状组、变换、遮罩）→ 每个形状（矩形、椭圆、路径、填充、描边）→ 每个动画属性（关键帧数组：时间、值、缓动）。解析结果是 <code>LottieComposition</code> 对象：它持有图层列表与帧率、总帧数等元信息，是“动画的静态描述”，不含播放状态。</p>
-<!-- 待核实：Lottie 新版本解析器的具体类名（如 LottieCompositionMoshiParser）与包名不确定，以源码为准 -->
-
 <p>② <strong>动画模型</strong>：<code>LottieComposition</code> → <code>Layer</code>（图层：形状图层、图片图层、文本图层、空对象等）→ 形状组（<code>ShapeGroup</code>，含多个形状项）→ 形状项（<code>ShapeFill</code> 填充、<code>ShapeStroke</code> 描边、<code>RectangleShape</code>、<code>EllipseShape</code> 等）→ 动画属性（<code>AnimatableValue</code>，如位置、缩放、旋转、不透明度、颜色）。每个动画属性内部是一组关键帧（<code>Keyframe</code>：帧号、值、插值器），播放时按当前帧在相邻关键帧之间插值，得到该帧的属性值。</p>
 <p>③ <strong>渲染流程</strong>：<code>LottieAnimationView.setAnimation()</code> / <code>setComposition()</code> 后，内部的 <code>LottieDrawable</code> 持有 <code>LottieComposition</code>；<code>playAnimation()</code> 启动一个 <code>ValueAnimator</code>，从起始帧到结束帧推进进度；每帧 <code>LottieDrawable.draw(canvas)</code> 时，按当前进度遍历图层、算出每个形状项当帧的属性值，用 <code>Canvas</code> 的绘制 API（路径、填充、描边）画出来。动画进度与帧率的换算由 <code>LottieComposition</code> 的帧率与起止帧决定；<code>setSpeed()</code>、<code>setRepeatCount()</code>、<code>setMinAndMaxFrame()</code> 控制播放行为。</p>
 <p>④ <strong>缓存与复用</strong>：<code>LottieComposition</code> 解析成本较高，<code>LottieAnimationView</code> 提供缓存策略（强引用、弱引用、不缓存），列表里多个 item 播同一个动画时应共用一份 <code>LottieComposition</code>，而不是每个 item 各解析一次；<code>LottieCompositionFactory</code> 的异步加载也支持缓存，避免重复解析。动态改属性时用 <code>addValueCallback()</code> 按属性路径（如 <code>**</code> 通配）注入运行时值（例如把动画里的颜色换成品牌色），不用重新出 JSON。</p>
@@ -5949,6 +6680,91 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>渲染：<code>com.airbnb.lottie.LottieDrawable</code>（<code>LottieAnimationView</code> 内部实际使用的 Drawable，<code>draw(Canvas)</code> 逐帧绘制）；<code>com.airbnb.lottie.model.layer.Layer</code>（图层模型）；<code>com.airbnb.lottie.model.content.ShapeGroup</code> / <code>ShapeFill</code> / <code>ShapeStroke</code> 等（形状模型）；<code>com.airbnb.lottie.animation.keyframe.*</code>（关键帧插值）。</li>
 <li>解析：<code>com.airbnb.lottie.parser.*</code>（JSON 解析器，按 JSON 结构分段解析；具体类名随版本变化，以源码为准）。</li>
 </ul>
+<p><strong>关键源码片段</strong></p>
+<p><code>lottie/src/main/java/com/airbnb/lottie/LottieCompositionFactory.java</code>（v6.7.1）——异步加载入口：<code>fromAsset()</code> 只组装缓存 key、把真正的解析交给 <code>fromAssetSync()</code>，<code>cache()</code> 先查 <code>LottieCompositionCache</code>，命中直接返回、不再解析。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">LottieTask</span><span class="o">&lt;</span><span class="n">LottieComposition</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromAsset</span><span class="p">(</span><span class="n">Context</span><span class="w"> </span><span class="n">context</span><span class="p">,</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">fileName</span><span class="p">,</span><span class="w"> </span><span class="nd">@Nullable</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// Prevent accidentally leaking an Activity.</span>
+<span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">Context</span><span class="w"> </span><span class="n">appContext</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">context</span><span class="p">.</span><span class="na">getApplicationContext</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cache</span><span class="p">(</span><span class="n">cacheKey</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">fromAssetSync</span><span class="p">(</span><span class="n">appContext</span><span class="p">,</span><span class="w"> </span><span class="n">fileName</span><span class="p">,</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">),</span><span class="w"> </span><span class="kc">null</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">LottieTask</span><span class="o">&lt;</span><span class="n">LottieComposition</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">cache</span><span class="p">(</span><span class="nd">@Nullable</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">cacheKey</span><span class="p">,</span><span class="w"> </span><span class="n">Callable</span><span class="o">&lt;</span><span class="n">LottieResult</span><span class="o">&lt;</span><span class="n">LottieComposition</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">callable</span><span class="p">,</span>
+<span class="w">      </span><span class="nd">@Nullable</span><span class="w"> </span><span class="n">Runnable</span><span class="w"> </span><span class="n">onCached</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">LottieTask</span><span class="o">&lt;</span><span class="n">LottieComposition</span><span class="o">&gt;</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">LottieComposition</span><span class="w"> </span><span class="n">cachedComposition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cacheKey</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">LottieCompositionCache</span><span class="p">.</span><span class="na">getInstance</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="n">cacheKey</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cachedComposition</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LottieTask</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="n">cachedComposition</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>lottie/src/main/java/com/airbnb/lottie/parser/LottieCompositionMoshiParser.java</code>（v6.7.1）——JSON 解析器入口：顶层字段名先映射成一张索引表（<code>w</code> 宽、<code>h</code> 高、<code>ip</code>/<code>op</code> 起止帧、<code>fr</code> 帧率、<code>layers</code> 图层），<code>parse()</code> 按字段名分发到各段解析函数。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">LottieCompositionMoshiParser</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JsonReader</span><span class="p">.</span><span class="na">Options</span><span class="w"> </span><span class="n">NAMES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">JsonReader</span><span class="p">.</span><span class="na">Options</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">      </span><span class="s">"w"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 0</span>
+<span class="w">      </span><span class="s">"h"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 1</span>
+<span class="w">      </span><span class="s">"ip"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 2</span>
+<span class="w">      </span><span class="s">"op"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 3</span>
+<span class="w">      </span><span class="s">"fr"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 4</span>
+<span class="w">      </span><span class="s">"v"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 5</span>
+<span class="w">      </span><span class="s">"layers"</span><span class="p">,</span><span class="w"> </span><span class="c1">// 6</span>
+<span class="w">      </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">LottieComposition</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="n">JsonReader</span><span class="w"> </span><span class="n">reader</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">IOException</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="n">LottieComposition</span><span class="w"> </span><span class="n">composition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">LottieComposition</span><span class="p">();</span>
+<span class="w">    </span><span class="n">reader</span><span class="p">.</span><span class="na">beginObject</span><span class="p">();</span>
+<span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="na">hasNext</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">reader</span><span class="p">.</span><span class="na">selectName</span><span class="p">(</span><span class="n">NAMES</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="mi">4</span><span class="p">:</span>
+<span class="w">          </span><span class="n">frameRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="w"> </span><span class="n">reader</span><span class="p">.</span><span class="na">nextDouble</span><span class="p">();</span>
+<span class="w">          </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="mi">6</span><span class="p">:</span>
+<span class="w">          </span><span class="n">parseLayers</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span><span class="w"> </span><span class="n">composition</span><span class="p">,</span><span class="w"> </span><span class="n">layers</span><span class="p">,</span><span class="w"> </span><span class="n">layerMap</span><span class="p">);</span>
+<span class="w">          </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="c1">// ……</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>lottie/src/main/java/com/airbnb/lottie/LottieDrawable.java</code>（v6.7.1）——逐帧绘制：每帧 <code>draw()</code> 先按动画进度更新属性值，再把绘制交给 <code>drawDirectlyToCanvas()</code>，后者算好缩放矩阵、调 <code>compositionLayer.draw()</code> 遍历图层画出来。</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nd">@Override</span>
+<span class="w">  </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="nd">@NonNull</span><span class="w"> </span><span class="n">Canvas</span><span class="w"> </span><span class="n">canvas</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">CompositionLayer</span><span class="w"> </span><span class="n">compositionLayer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">compositionLayer</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">compositionLayer</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">asyncUpdatesEnabled</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">shouldSetProgressBeforeDrawing</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">setProgress</span><span class="p">(</span><span class="n">animator</span><span class="p">.</span><span class="na">getAnimatedValueAbsolute</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ……</span>
+<span class="w">    </span><span class="n">drawDirectlyToCanvas</span><span class="p">(</span><span class="n">canvas</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">private</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">drawDirectlyToCanvas</span><span class="p">(</span><span class="n">Canvas</span><span class="w"> </span><span class="n">canvas</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">CompositionLayer</span><span class="w"> </span><span class="n">compositionLayer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">compositionLayer</span><span class="p">;</span>
+<span class="w">    </span><span class="n">LottieComposition</span><span class="w"> </span><span class="n">composition</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">composition</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">compositionLayer</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">composition</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">renderingMatrix</span><span class="p">.</span><span class="na">reset</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Rect</span><span class="w"> </span><span class="n">bounds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getBounds</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">bounds</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kt">float</span><span class="w"> </span><span class="n">scaleX</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bounds</span><span class="p">.</span><span class="na">width</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="w"> </span><span class="n">composition</span><span class="p">.</span><span class="na">getBounds</span><span class="p">().</span><span class="na">width</span><span class="p">();</span>
+<span class="w">      </span><span class="kt">float</span><span class="w"> </span><span class="n">scaleY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bounds</span><span class="p">.</span><span class="na">height</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="w"> </span><span class="n">composition</span><span class="p">.</span><span class="na">getBounds</span><span class="p">().</span><span class="na">height</span><span class="p">();</span>
+<span class="w">      </span><span class="n">renderingMatrix</span><span class="p">.</span><span class="na">preTranslate</span><span class="p">(</span><span class="n">bounds</span><span class="p">.</span><span class="na">left</span><span class="p">,</span><span class="w"> </span><span class="n">bounds</span><span class="p">.</span><span class="na">top</span><span class="p">);</span>
+<span class="w">      </span><span class="n">renderingMatrix</span><span class="p">.</span><span class="na">preScale</span><span class="p">(</span><span class="n">scaleX</span><span class="p">,</span><span class="w"> </span><span class="n">scaleY</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">compositionLayer</span><span class="p">.</span><span class="na">draw</span><span class="p">(</span><span class="n">canvas</span><span class="p">,</span><span class="w"> </span><span class="n">renderingMatrix</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+</code></pre></div>
+
 <p><strong>面试常问点</strong></p>
 <ul>
 <li>Lottie 动画的本质是什么：JSON 描述的矢量动画，运行时解析成图层与形状模型、按帧插值后用 Canvas 画出来；不是视频、不是逐帧图片。</li>
