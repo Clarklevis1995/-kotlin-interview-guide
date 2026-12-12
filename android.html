@@ -355,10 +355,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <a class="side-q" href="#712-xx" data-target="712-xx">7.12 面试官问“读过 XX 源码吗”怎么答：从入口类到…</a>
 </div>
 <div class="side-group">
+<a class="side-chapter" href="#8">第 8 章 网络专题</a>
+<a class="side-q" href="#81-tcp-time_wait" data-target="81-tcp-time_wait">8.1 TCP 为什么三次握手、四次挥手，TIME_WAI…</a>
+<a class="side-q" href="#82-tcp-udp-quic-udp" data-target="82-tcp-udp-quic-udp">8.2 TCP 和 UDP 怎么选，QUIC 为什么偏偏建…</a>
+<a class="side-q" href="#83-http-10-3" data-target="83-http-10-3">8.3 HTTP 从 1.0 到 3 解决了什么，队头阻塞…</a>
+<a class="side-q" href="#84-https-tls" data-target="84-https-tls">8.4 HTTPS 的 TLS 握手在谈什么，为什么数据不…</a>
+<a class="side-q" href="#85-dns" data-target="85-dns">8.5 DNS 解析流程是怎样的</a>
+<a class="side-q" href="#86-url" data-target="86-url">8.6 从输入 URL 到页面显示，一次网络请求的完整链路…</a>
+<a class="side-q" href="#87-websocketsse" data-target="87-websocketsse">8.7 WebSocket、长轮询、SSE 如何选型</a>
+<a class="side-q" href="#88-tcp" data-target="88-tcp">8.8 TCP 为什么会粘包/拆包</a>
+<a class="side-q" href="#89" data-target="89">8.9 移动端网络优化有哪些抓手：连接复用、预连接、弱网重…</a>
+<a class="side-q" href="#810-charles-https-ssl-pinning-vpn-http" data-target="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，S…</a>
+<a class="side-q" href="#811-http-okhttp-cache" data-target="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，Ok…</a>
+<a class="side-q" href="#812-networksecurityconfig" data-target="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、…</a>
+</div>
+<div class="side-group">
 <a class="side-chapter" href="#30">附录：高频速记 30 题</a>
 </div>
 <div class="side-group">
-<a class="side-chapter" href="#_378">资料来源</a>
+<a class="side-chapter" href="#_415">资料来源</a>
 </div>
 </nav>
 <div class="scrim" id="scrim"></div>
@@ -367,13 +382,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <blockquote>
 <p>适用人群：3–5 年经验的 Android 高级工程师，目标一线大厂 Senior / 高级 Android 岗（字节、阿里、腾讯、美团、小红书等），已熟练日常 Android 开发，需要在面试中讲清框架原理、通过追问。</p>
 <p>覆盖版本：Android 14 / 15 / 16（API 34 / 35 / 36）、Kotlin 1.9+ / 2.x、Jetpack Compose 与 AGP 以 2025–2026 年主流用法为准；第 7 章各开源库以其 2025–2026 年主流版本为准（OkHttp 4.x、Retrofit 2.x、Glide 4.x、Room 2.x 等），类名如有版本差异正文会单独注明。凡涉及版本差异处正文会单独注明。</p>
-<p>使用方法：正文按章刷题，每题先自己口述答案再对照；附录 30 题用于面前面 30 分钟速刷。面试前一天重点看第 5 章（性能优化与稳定性，ANR/卡顿治理是高级岗必问的硬骨头）和第 7 章（开源库代码解读，面试官最爱用“读过源码吗”开场）。</p>
+<p>使用方法：正文按章刷题，每题先自己口述答案再对照；附录 30 题用于面前面 30 分钟速刷。面试前一天重点看第 5 章（性能优化与稳定性，ANR/卡顿治理是高级岗必问的硬骨头）和第 7 章（开源库代码解读，面试官最爱用“读过源码吗”开场）；网络八股（第 8 章）适合面前面一周每天过两道，TCP、HTTP、TLS 三块是必答题。</p>
 <p>声明：本题库为作者归纳整理的面试问答，不复制任何出版物的原文内容；题目来源见文末资料来源清单。</p>
 </blockquote>
 <hr />
 <h2 id="_1">学习路线</h2>
 <blockquote>
-<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 120 道题，而是每道题都能讲清原理、通过追问。</p>
+<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 132 道题，而是每道题都能讲清原理、通过追问。</p>
 </blockquote>
 <p><strong>学习原则：每一阶段都要有“能交付的东西”。</strong> 只看题很容易出现一种错觉：名词都认识，面试一追问就卡住。下面的“完成标志”比“看完多少题”更重要：每学完一章，合上书把该章的“简要回答”口述一遍，卡住的地方就是你的缺口。</p>
 <h3 id="ui">第一阶段：基础与 UI，把四大组件和渲染链路练成基本功</h3>
@@ -390,11 +405,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>完成标志：</strong> 不看资料画出一次点击图标到首屏的完整调用链，并能回答：Binder 为什么是一次拷贝？16KB page size 到底卡的是什么？targetSdk 升到 36 会触发哪几条强制行为？</li>
 </ul>
 <h3 id="_3">第三阶段：性能治理、新技术、开源库，能讲方案也能讲源码</h3>
-<p>对应第 5–7 章。完成从“会写 Android”到“能治理、能选型、能读源码”的转换。</p>
+<p>对应第 5–8 章。完成从“会写 Android”到“能治理、能选型、能读源码、能讲清网络”的转换。</p>
 <ul>
 <li>性能：重点是第 5 章的启动优化、ANR 治理闭环、卡顿定位、Crash 治理，先会定位、再会讲验证。</li>
 <li>新技术：按第 6 章的顺序走——Compose 重组与稳定性、KMP 跨端、端侧 AI、Perfetto、Android 15/16 变化。</li>
 <li>开源库：第 7 章每库按“核心机制 → 关键源码路径 → 面试常问点”过一遍，目标是面试官问“读过 XX 源码吗”时能讲出入口类和核心链路。</li>
+<li>网络：第 8 章按“传输层 → 应用层 → 移动端落地”过一遍，目标是面试官问“三次握手为什么是三次”“HTTPS 怎么防中间人”时能一口气讲完，并能落到自己 App 的连接复用与弱网策略。</li>
 <li><strong>完成标志：</strong> 不看资料讲清一次 ANR 从 traces 到根因再到验证的完整闭环，并能回答：OkHttp 的拦截器链顺序为什么是这样？Glide 的三级缓存各自解决什么问题？</li>
 </ul>
 <p><strong>面试准备：八股、项目、新技术三条线同时说清楚。</strong> 八股按本宝典复习并结合真实面经查漏；项目按“业务问题 → 架构取舍 → 核心实现 → 可靠性 → 效果证据”五点讲；新技术线上知道 Compose、KMP、端侧 AI 各自的边界，能讲清自己项目里的取舍。</p>
@@ -7136,6 +7152,653 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <p>“OkHttp 拦截器链和 Coil 拦截器链有什么异同？”→“为什么两个库都选责任链？”→“责任链模式有什么固有缺点，调试时怎么定位是哪个拦截器出的问题？”</p>
 <p>“Room 是编译期生成代码，Retrofit 是运行时动态代理，两种方式各有什么优劣？”→“为什么 Room 不用动态代理、Retrofit 不用代码生成？”→“Dagger 选了编译期生成，它的报错为什么比运行时框架更早、更准？”</p>
 </blockquote>
+<h1 id="8">第 8 章 网络专题</h1>
+<h2 id="_378">全景</h2>
+<p>本章是纯粹的网络八股——不依赖 Android 版本，也不依赖某个库的源码，考的是你对“一次请求在网络上到底发生了什么”有没有完整的心智模型。前七章讲的是 App 内部：组件、渲染、进程、框架、性能、新技术、开源库；但高级岗面试里，TCP、HTTP、TLS 这条线几乎必问，而且常和你的项目经验交叉追问：为什么首屏慢、长连接怎么保活、抓包为什么抓不到、弱网下请求怎么重试。答不好这一章，前面讲的性能优化也会显得悬空。</p>
+<p>本章按“传输层 → 应用层 → 移动端落地”的逻辑排布：先讲 TCP 握手挥手与 TCP/UDP 选型（8.1–8.2），再讲 HTTP 演进、TLS 握手、DNS 与完整请求链路（8.3–8.6），然后是长连接与字节流定帧（8.7–8.8），最后落到移动端实战——网络优化、抓包与代理、HTTP 缓存、网络安全（8.9–8.12）。刷的时候注意和第 7 章 OkHttp/Retrofit 源码解读对照：拦截器链、连接池、缓存拦截器在那边是源码，在这边是原理，两边能互相印证，面试时最经得起追问。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传输层基础</td>
+<td>三次握手、四次挥手、TIME_WAIT、SYN 洪泛</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>传输层选型</td>
+<td>TCP vs UDP、QUIC、可靠 UDP</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>应用层协议</td>
+<td>HTTP 演进、队头阻塞、HPACK/QPACK</td>
+<td>8.3</td>
+</tr>
+<tr>
+<td>安全传输</td>
+<td>TLS 握手、证书链、SNI</td>
+<td>8.4</td>
+</tr>
+<tr>
+<td>域名解析</td>
+<td>递归/迭代查询、缓存层级、HTTPDNS、DoH</td>
+<td>8.5</td>
+</tr>
+<tr>
+<td>请求链路</td>
+<td>URL 到页面显示、App 首屏链路</td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>长连接</td>
+<td>WebSocket、长轮询、SSE、心跳、断线重连</td>
+<td>8.7</td>
+</tr>
+<tr>
+<td>字节流定帧</td>
+<td>粘包/拆包、长度字段、半包处理</td>
+<td>8.8</td>
+</tr>
+<tr>
+<td>移动端优化</td>
+<td>连接复用、预连接、弱网重试、断点续传</td>
+<td>8.9</td>
+</tr>
+<tr>
+<td>抓包与代理</td>
+<td>MITM、SSL Pinning、VPN vs HTTP 代理</td>
+<td>8.10</td>
+</tr>
+<tr>
+<td>HTTP 缓存</td>
+<td>强缓存、协商缓存、OkHttp Cache</td>
+<td>8.11</td>
+</tr>
+<tr>
+<td>网络安全</td>
+<td>中间人攻击、证书校验、明文流量</td>
+<td>8.12</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="81-tcp-time_wait">8.1 TCP 为什么三次握手、四次挥手，TIME_WAIT 又在等什么？</h2>
+<h3 id="_379">简要回答</h3>
+<ol>
+<li><strong>三次握手是为了双向确认收发能力</strong>：客户端发 SYN、服务端回 SYN+ACK、客户端回
+ACK，双方都确认了「我能发、对方能收、对方能发、我能收」，并同步各自的初始序号。</li>
+<li><strong>四次挥手源于全双工</strong>：TCP 两个方向是两条独立的字节流，关闭一个方向只发一个 FIN；收到 FIN
+时对方可能还有数据没发完，ACK 与自己的 FIN 通常不能合并，于是多一次。</li>
+<li><strong>TIME_WAIT 等 2MSL 有两个目的</strong>：保证最后一个 ACK
+丢失时还能重传让对方正常关闭；让本次连接的旧重复报文在网络中过期，避免串到同四元组的新连接里。</li>
+<li><strong>SYN 洪泛打的是半连接队列</strong>：攻击者只发 SYN 不回 ACK，占满服务端半连接队列；SYN Cookie
+用无状态方式编码连接信息，不占队列即可抵御。</li>
+</ol>
+<h3 id="_380">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>三次握手：序号同步与防旧连接</strong>：SYN 报文携带初始序号 ISN（Initial Sequence
+Number），本身也占一个序号。第一次 SYN 让服务端知道客户端的发送序号起点；第二次 SYN+ACK
+同时确认客户端序号、给出服务端序号；第三次 ACK 确认服务端序号。少了第三次，服务端无法确认客户端收到了自己的
+ISN；同时三次握手还能让服务端识别「已失效的旧 SYN」——客户端回 RST 即可，避免为一个早已放弃的连接分配资源。</p>
+<p>② <strong>四次挥手：两个方向分别关闭</strong>：主动关闭方发 FIN，表示「我这边不再发数据」；被动方先回 ACK
+确认，但它到主动方方向的数据可能还没发完，要等应用层 close 后才发自己的 FIN；主动方最后回
+ACK。被动方若恰好没有待发数据，内核可以把 ACK 与 FIN 合并成一次，这时看上去只有三次，这不是协议改了，而是两次合并了。</p>
+<p>③ <strong>TIME_WAIT 与 2MSL</strong>：主动关闭方发完最后 ACK 后进入 TIME_WAIT，等待 2MSL（Maximum
+Segment Lifetime，报文最大生存时间）。若最后 ACK 丢失，被动方会重传 FIN，主动方在 TIME_WAIT
+期间还能再回 ACK；若立刻释放连接，被动方只会收到 RST 异常关闭。同时 2MSL
+足够让本连接迟到的旧报文在网络中消失，之后同四元组（源 IP、源端口、目的 IP、目的端口）新建连接不会收到上一代的残留数据。</p>
+<p>④ <strong>半连接队列与 SYN Cookie</strong>：服务端收到 SYN 后把连接放进半连接队列（SYN_RCVD 状态），等第三次 ACK
+才移入全连接队列交给 accept。SYN 洪泛伪造大量源地址只发 SYN，队列被占满，正常连接进不来。开启 SYN Cookie
+后，服务端不保存半连接状态，而是把序号等信息编码进 SYN+ACK 的序号里，客户端回 ACK
+时再解码校验通过才建连接，等于把状态存到了客户端手里。代价是部分 TCP 选项（如窗口缩放等）的编码空间受限。</p>
+<p>⑤ <strong>移动端视角</strong>：短连接频繁建连时，握手多一个 RTT 的成本在弱网下很明显，这也是连接复用、长连接心跳、以及 HTTP/3 用
+QUIC 合并传输与加密握手要解决的问题；TIME_WAIT 大量堆积则多见于服务端或频繁主动断开的一方，客户端一般不用手动处理。</p>
+<div class="highlight"><pre><span></span><code>三次握手                      四次挥手（主动方 A，被动方 B）
+A -&gt; B : SYN, seq=x           A -&gt; B : FIN
+B -&gt; A : SYN+ACK, seq=y, ack=x+1
+A -&gt; B : ACK, ack=y+1         B -&gt; A : ACK
+                              B -&gt; A : FIN   （B 数据发完后）
+                              A -&gt; B : ACK -&gt; A 进入 TIME_WAIT(2MSL)
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>两次握手就够</strong>：错。两次时服务端无法确认客户端收到了自己的 ISN，且旧 SYN 会让服务端白白建一条客户端根本不要的连接。
+② <strong>挥手四次是因为协议规定死</strong>：错。根源是全双工两个方向独立关闭；被动方无数据待发时 ACK 与 FIN 可合并，实际抓包可能只看到三次。
+③ <strong>TIME_WAIT 是浪费、应设法跳过</strong>：错。它保证最后 ACK 可重传、旧报文过期；强行跳过（如 SO_LINGER
+强关）可能让对方收到 RST、数据被截断。
+④ <strong>SYN 洪泛是把带宽打满</strong>：不准确。它的典型危害是占满半连接队列这一服务端状态资源，SYN Cookie
+正是针对状态耗尽的无状态防御。</p>
+<h3 id="_381">面试官常追问</h3>
+<ul>
+<li>为什么 SYN 和 FIN 都要占一个序号？——因为它们需要被可靠确认，占用序号后对方的 ACK 才能明确表示「这个 SYN/FIN
+我收到了」。</li>
+<li>服务端出现大量 TIME_WAIT 说明什么？——多半是服务端在主动关闭短连接（如 HTTP 短连接未复用），应查连接复用与
+keep-alive 配置，而不是先关 TIME_WAIT。</li>
+<li>第三次握手的 ACK 丢了会怎样？——服务端停留在 SYN_RCVD 并重传 SYN+ACK，客户端收到重传后再回
+ACK；客户端此时已认为连接建立。</li>
+<li>MSL 是多少？——它是协议概念上的报文最大生存时间，常见实现取 30 秒或 60 秒，具体值依操作系统而定，不要背死一个数字。</li>
+</ul>
+<h2 id="82-tcp-udp-quic-udp">8.2 TCP 和 UDP 怎么选，QUIC 为什么偏偏建在 UDP 之上？</h2>
+<h3 id="_382">简要回答</h3>
+<ol>
+<li><strong>TCP 是可靠字节流</strong>：面向连接，保证有序、不丢、不重，带流量控制与拥塞控制，代价是握手延迟、头部开销与队头阻塞。</li>
+<li><strong>UDP 是不可靠数据报</strong>：无连接、无确认、无重传，保留报文边界，头部只有 8 字节，可广播、多播，延迟低但可靠性要应用层自己补。</li>
+<li><strong>选型看业务容忍度</strong>：文件、接口请求等不能丢数据的用 TCP；音视频、游戏状态等宁可丢一帧也不能等重传的用 UDP。</li>
+<li><strong>QUIC 建在 UDP 上是为了绕开 TCP 的僵化</strong>：避开 TCP
+队头阻塞、不用等操作系统内核升级就能迭代协议、且能穿过只认 TCP/UDP 的中间盒。</li>
+</ol>
+<h3 id="_383">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>区别全景</strong>：TCP 面向连接（先握手）、可靠有序、字节流无边界、点对点、头部至少 20
+字节、有流量控制（接收窗口）与拥塞控制；UDP 无连接、尽力而为、保留数据报边界、支持广播与多播、头部 8 字节、无任何控制机制。TCP
+的可靠性靠序号、确认、超时/快速重传；UDP 把这些全部留给上层，想可靠就自己实现。</p>
+<p>② <strong>选型场景</strong>：HTTP、文件传输、消息长连接的信令等「丢了必须补、顺序不能乱」的场景用
+TCP。实时音视频（RTP）、在线游戏位置同步、DNS 查询等「新数据比旧数据重要、等重传不如丢弃」的场景用
+UDP。移动端还要注意弱网下 TCP 重传与拥塞退避会让延迟抖动放大，实时业务常因此选 UDP 类方案。</p>
+<p>③ <strong>QUIC 为什么不用 TCP</strong>：其一，TCP 队头阻塞——一条连接上一个包丢了，后面所有数据即使已到达也不能交付上层；QUIC
+在 UDP 上自建多条独立流，一条流丢包不阻塞其他流。其二，TCP
+实现在操作系统内核里，升级周期以年计，中间盒（NAT、防火墙）还会丢弃不认识的 TCP 选项，协议演进被锁死；UDP
+只是一个「裸数据报」通道，QUIC 的逻辑都在用户态，应用发版就能升级。其三，QUIC 把连接标识与四元组解耦，IP 变化（如
+Wi-Fi 切蜂窝）可连接迁移不断连，这对移动端价值很大。</p>
+<p>④ <strong>在 UDP 之上做可靠传输</strong>：本质是把 TCP 做过的事按需重做一遍：给每个包编号（序号）、接收方回
+ACK（常带位图或选择确认 SACK，一次告知哪些收到）、发送方按 RTT
+估计超时重传、再加拥塞控制（如基于丢包或时延的算法）避免打爆网络。QUIC 做全套且与 TLS 1.3 握手合并；RTP
+只做序号与时间戳、靠丢包 concealment 而非重传保实时；KCP 是面向游戏的快速重传方案，用更激进的 ACK
+与重传策略拿带宽换延迟。</p>
+<p>⑤ <strong>代价要讲清</strong>：自研可靠 UDP 等于重写半个 TCP，拥塞控制做不好会既慢又伤网络；UDP
+还可能被运营商限速或在部分网络被封，QUIC 部署通常保留 TCP 回退（Happy Eyeballs 式竞速）。</p>
+<div class="highlight"><pre><span></span><code>TCP:  连接 + 序号/ACK/重传 + 流量控制 + 拥塞控制 -&gt; 可靠有序字节流
+UDP:  仅端口 + 校验和                            -&gt; 尽力而为数据报
+QUIC: UDP + 用户态(多流/序号/ACK/重传/拥塞控制/TLS1.3) -&gt; 可靠且可演进
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>UDP 快所以适合所有场景</strong>：错。需要可靠有序时，应用层补齐序号、重传、拥塞控制后未必比 TCP 简单或更快，选 UDP
+是为了可控的取舍。
+② <strong>TCP 慢是因为头部大</strong>：不准确。头部差异只是小头，真正的延迟来自握手 RTT、重传等待与队头阻塞。
+③ <strong>UDP 完全没有可靠性、丢了也不知道</strong>：错。协议层不保证，但上层可用序号与 ACK 感知丢包，RTP、QUIC、KCP 都是这么做的。
+④ <strong>QUIC 是 UDP 的替代协议</strong>：错。QUIC 运行在 UDP 之上，是传输层之上的新协议；没有 UDP 通道它也发不出去。</p>
+<h3 id="_384">面试官常追问</h3>
+<ul>
+<li>DNS 为什么用 UDP？——查询报文小、一问一答，握手开销不划算；响应过大或被截断时再回退 TCP。</li>
+<li>直播推流为什么常用 TCP（RTMP），连麦却用 UDP？——推流重完整性、容忍几秒延迟；连麦重实时性，丢帧比卡住等重传体验好。</li>
+<li>TCP 队头阻塞和 HTTP 队头阻塞是一回事吗？——不是。前者在传输层、后者在应用层，HTTP/2
+解决了应用层那层，传输层那层要到 QUIC 才解决（见 8.3）。</li>
+<li>自己在 UDP 上做可靠传输，最容易漏什么？——拥塞控制。只做重传不做退避，弱网下会越重传越堵，还可能被运营商限速。</li>
+</ul>
+<h2 id="83-http-10-3">8.3 HTTP 从 1.0 到 3 解决了什么，队头阻塞为什么分两层？</h2>
+<h3 id="_385">简要回答</h3>
+<ol>
+<li><strong>HTTP/1.0 是短连接</strong>：一个请求一条 TCP 连接，用完即关，握手与慢启动成本反复付。</li>
+<li><strong>HTTP/1.1 长连接复用</strong>：keep-alive
+让一条连接串行发多个请求；管线化试图并行发，但响应必须按序返回，队头阻塞与兼容问题让它基本没人用。</li>
+<li><strong>HTTP/2 二进制分帧加多路复用</strong>：一条连接上多条流交错传输，HPACK 压缩头部，解决了 HTTP
+层队头阻塞；服务器推送已基本废弃。</li>
+<li><strong>HTTP/3 换掉 TCP 底座</strong>：跑在 QUIC（UDP）之上，多流真正独立，解决 TCP 层队头阻塞，头部压缩改用 QPACK。</li>
+</ol>
+<h3 id="_386">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>1.0 到 1.1：从短连接到长连接</strong>：1.0 默认每个请求新建 TCP（HTTPS 还要加 TLS
+握手），页面几十个资源就是几十次握手。1.1 默认 keep-alive，一条连接可串行复用多个请求，还加了 Host 头（一 IP
+多站点）、分块传输等。管线化（pipelining）允许不等响应就连发多个请求，但服务器必须按请求顺序回响应，第一个慢响应堵住后面所有，且中间代理兼容性差、重试语义麻烦，浏览器基本未启用，实际靠开多条连接（常见上限
+6 条）并行。</p>
+<p>② <strong>HTTP/2：分帧与多路复用</strong>：2 把报文拆成二进制帧，每帧带流 ID，一条 TCP
+连接上多条流的帧交错发送，接收端按流重组——请求不再排队等前一个响应，HTTP 层队头阻塞消失。头部用
+HPACK：静态/动态表加哈夫曼编码，重复头（如 Cookie、User-Agent）只传索引。服务器推送（Server
+Push）允许服务器主动推资源，但缓存命中率低、常推错、实现复杂，主流浏览器已移除或弃用，实际项目不要依赖它。<!-- 待核实：各主流浏览器移除 HTTP/2 服务器推送的当前状态与版本 --></p>
+<p>③ <strong>队头阻塞分两层，这是本题的得分点</strong>：第一层是 HTTP 层：1.1 一条连接上响应必须按序，慢请求堵住后面的快请求，2
+的多路复用解决了它。第二层是 TCP 层：2 的所有流共用一条 TCP 连接，TCP
+是有序字节流，一个包丢失，后面已到达的字节也不能交付给 HTTP/2 解析，全部流一起等重传——流越多、丢包时阻塞面反而越大。这一层 2
+无解，因为问题在它脚下的 TCP。</p>
+<p>④ <strong>HTTP/3 与 QUIC：换底座解决第二层</strong>：3 把传输层换成 QUIC（基于 UDP，见
+8.2），每条流独立编号、独立交付，一条流丢包只影响自己；QUIC 还把 TLS 1.3
+握手并入连接建立，减少往返，并支持连接迁移（切网不断连）。头部压缩从 HPACK 换成 QPACK，因为 HPACK
+的动态表依赖严格有序交付，与 QUIC 多流乱序交付冲突，QPACK 用带外流同步动态表。代价是 UDP
+在部分网络被限速或拦截，客户端通常做 3 与 2/1.1 的竞速回退。<!-- 待核实：HTTP/3当前的普及率与主流站点/客户端覆盖情况 --></p>
+<p>⑤ <strong>移动端落地</strong>：OkHttp 等客户端默认支持 1.1 与 2，是否上 3 取决于所用网络库与服务端支持；弱网下 2
+的单连接多路复用一旦丢包全堵，有时不如 1.1 多连接，面试时能提到这层取舍是加分项。</p>
+<div class="highlight"><pre><span></span><code>1.0: 请求 -&gt; 新建连接 -&gt; 响应 -&gt; 关闭        （每请求一次握手）
+1.1: 一条连接串行复用，响应必须按序          （HTTP 层队头阻塞）
+2  : 一条 TCP 连接多流交错帧 + HPACK         （HTTP 层解决，TCP 层仍在）
+3  : QUIC(UDP) 多流独立交付 + QPACK + TLS1.3 （TCP 层队头阻塞解决）
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>HTTP/2 多路复用就没有队头阻塞了</strong>：错。只解决了 HTTP 层，TCP 层一个包丢失仍堵住全部流，要到 HTTP/3 才解决。
+② <strong>管线化就是多路复用</strong>：错。管线化响应仍须按序返回、帧没有流 ID，本质还是排队；多路复用靠分帧加流 ID 才能交错。
+③ <strong>HTTP/3 是在 TCP 上优化</strong>：错。3 跑在 QUIC 之上，QUIC 基于 UDP，TCP 已不在链路里。
+④ <strong>服务器推送是 HTTP/2
+的核心卖点应大力用</strong>：过时。它已被主流实现弃用或移除，新项目应靠预加载等手段，不要依赖推送。<!-- 待核实：服务器推送在各浏览器与服务器实现中的确切弃用状态 --></p>
+<h3 id="_387">面试官常追问</h3>
+<ul>
+<li>为什么浏览器对同一域名限制连接数，HTTP/2 后还限制吗？——1.1 靠多连接并行、限 6 条防打爆服务器；2
+一条连接多路复用，连接数限制基本不再是瓶颈。</li>
+<li>HPACK 为什么不能直接搬到 HTTP/3？——HPACK 动态表要求头部块严格按序到达，QUIC
+多流乱序会让解码错位，QPACK 为此改了同步方式。</li>
+<li>HTTP/2 一条连接在弱网丢包时为什么可能比 1.1 慢？——所有流共用一条 TCP，丢一个包全部流等重传；1.1 多条连接只堵其中一条。</li>
+<li>HTTPS 才能用 HTTP/2 吗？——协议上明文 h2c 存在，但浏览器实际只支持 TLS 之上的 h2，落地就当必须 HTTPS。</li>
+</ul>
+<h2 id="84-https-tls">8.4 HTTPS 的 TLS 握手在谈什么，为什么数据不用非对称加密？</h2>
+<h3 id="_388">简要回答</h3>
+<ol>
+<li><strong>握手只为一件事</strong>：在不可信网络上协商出只有双方知道的对称会话密钥，并确认对方身份，之后数据全用对称加密。</li>
+<li><strong>TLS 1.3 比 1.2 少一个往返</strong>：1.2 完整握手两次往返，1.3 一次往返，会话恢复还能 0-RTT，但
+0-RTT 数据有重放风险。</li>
+<li><strong>非对称加密只用在协商阶段</strong>：它运算慢、能加密的数据短，适合交换/协商密钥与签名验身份；对称加密快，适合传业务数据。</li>
+<li><strong>证书链校验防冒充</strong>：站点证书由中间 CA 签、中间 CA 由根 CA 签，客户端逐级验签并查域名、有效期与吊销状态；SNI
+告诉服务器要访问哪个域名，也因此泄露访问目标。</li>
+</ol>
+<h3 id="_389">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>TLS 1.2 与 1.3 的往返差异</strong>：1.2 完整握手：客户端发 ClientHello（支持的套件、随机数），服务端回
+ServerHello、证书、密钥交换参数，客户端验证书后发密钥交换与 Finished，服务端回
+Finished，约两次往返后才能发应用数据。1.3 把参数选择提前：客户端在第一个包就带上猜测的密钥共享（key
+share），服务端一回包即可算出会话密钥并开始加密，完整握手一次往返。1.3 会话恢复可 0-RTT
+提前发数据，但这批早期数据不防重放，攻击者截获后可原样重发，只适合幂等请求。</p>
+<p>② <strong>为什么混合加密</strong>：非对称加密（如 RSA、椭圆曲线）运算量大、单次能处理的数据短，拿它加密整个响应既慢又不现实；对称加密（如
+AES-GCM、ChaCha20）速度快得多且自带完整性校验（AEAD）。所以握手阶段用非对称机制协商会话密钥——现代套件多用
+ECDHE 临时密钥协商，服务器用证书私钥对参数签名证明身份——之后全部数据走对称加密。ECDHE
+还带来前向保密：私钥日后泄露，也解不开过去抓到的流量。</p>
+<p>③ <strong>证书链校验</strong>：服务器出示站点证书与中间 CA 证书链，客户端用预置的根 CA 公钥逐级验签（根 CA→中间
+CA→站点证书），再核对证书上的域名与访问域名匹配、当前时间在有效期内，并检查吊销状态（CRL 吊销列表或 OCSP
+在线查询，提一句即可）。任一环不过就应断开——移动端自签证书、忽略校验的写法等于把 HTTPS
+降级成明文，面试中是红线问题；证书锁定（pinning）可再防 CA 被攻破或误签。</p>
+<p>④ <strong>SNI 与隐私</strong>：一台服务器一个 IP 托管多个 HTTPS 站点时，客户端在 ClientHello 里明文带上
+SNI（Server Name Indication，要访问的域名），服务器据此选证书。代价是旁观者能从 SNI
+看出你在访问哪个站点，TLS 1.3 加密了握手后半段也救不了第一包。ECH（Encrypted Client Hello）把含 SNI
+的内层 ClientHello 加密来堵这个洞。<!-- 待核实：ECH 当前在主流浏览器与 CDN 上的普及状态 --></p>
+<p>⑤ <strong>移动端要点</strong>：首次连接握手往返在弱网下明显，靠连接复用、会话恢复、以及 HTTP/3 把 TLS 1.3 并入 QUIC
+握手来摊薄；证书校验失败、系统时间错误、中间人代理抓包时，App 应明确报错而非静默放行。</p>
+<div class="highlight"><pre><span></span><code>TLS 1.2（约 2 RTT）               TLS 1.3（约 1 RTT）
+C -&gt; S : ClientHello              C -&gt; S : ClientHello + key share
+S -&gt; C : ServerHello+证书+参数     S -&gt; C : ServerHello+key share+证书+Finished
+C -&gt; S : 密钥交换+Finished         C -&gt; S : Finished（可随应用数据）
+S -&gt; C : Finished                 之后：对称加密应用数据
+之后：对称加密应用数据              （会话恢复可 0-RTT，有重放风险）
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>HTTPS 数据是非对称加密的</strong>：错。非对称只用于协商密钥与签名验身份，业务数据走对称加密。
+② <strong>有了 HTTPS 就不用管证书校验</strong>：错。忽略校验或信任所有证书等于放弃身份认证，中间人可随意冒充，加密再强也白搭。
+③ <strong>TLS 1.3 的 0-RTT 可以随便用</strong>：错。早期数据可被重放，非幂等请求（如支付、下单）不能放 0-RTT。
+④ <strong>SNI 是加密的、看不到域名</strong>：错。SNI 在 ClientHello 中明文发送，这正是 ECH 要解决的隐私问题。</p>
+<h3 id="_390">面试官常追问</h3>
+<ul>
+<li>抓包工具为什么能抓 HTTPS？——它在设备上装了自己的根 CA，逐站现签证书做中间人；App 做证书锁定后这类抓包会失败。</li>
+<li>前向保密是什么意思？——用 ECDHE 临时密钥协商，服务器长期私钥泄露也无法解密历史流量；老式 RSA 密钥交换没有这个性质。</li>
+<li>证书过期或域名不匹配时客户端该怎么办？——直接断开并报错，不能自动降级或弹窗让用户点继续，移动端尤其如此。</li>
+<li>TLS 1.3 为什么砍掉 RSA 密钥交换？——它没有前向保密且易受降级与填充攻击，1.3 只保留带前向保密的协商方式。</li>
+</ul>
+<h2 id="85-dns">8.5 DNS 解析流程是怎样的？递归查询与迭代查询有什么区别？</h2>
+<h3 id="_391">简要回答</h3>
+<ol>
+<li><strong>先查缓存，逐层命中即返回</strong>：浏览器/App、操作系统、路由器、本地 DNS 都有缓存，任一层命中且未过期就不再往下查。</li>
+<li><strong>客户端到本地 DNS 是递归查询</strong>：客户端只发一次请求，本地 DNS 负责把最终 IP 查回来再应答。</li>
+<li><strong>本地 DNS 到根、顶级、权威服务器是迭代查询</strong>：每一级只告诉它「下一级去问谁」，由本地 DNS 自己一步步追下去。</li>
+<li><strong>移动端常用 HTTPDNS 防劫持</strong>：App 走 HTTP 向自有服务查 IP，绕过运营商本地 DNS，还能按客户端位置做就近调度。</li>
+</ol>
+<h3 id="_392">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>缓存层级与 TTL</strong>：解析先查浏览器/App 自身缓存，再查操作系统缓存（如 hosts 文件与系统解析缓存），再经路由器转发到运营商或用户配置的本地 DNS（Local DNS）。每条记录带 TTL（Time To Live），缓存到期后必须重新查询；TTL 太长切换 IP 生效慢，太短则查询量大、首包延迟高，这是故障切换与负载调度时要权衡的参数。</p>
+<p>② <strong>递归查询（Recursive Query）</strong>：客户端向本地 DNS 发出请求后就等最终结果，中间的追问过程对客户端不可见。本地 DNS 若缓存未命中，就替客户端完成全部后续查询，最后把 IP 返回。递归把复杂度放在服务端，客户端实现简单。</p>
+<p>③ <strong>迭代查询（Iterative Query）</strong>：本地 DNS 先问根服务器，根只返回顶级域（如 <code>.com</code>）服务器的地址；再问顶级域，得到权威服务器（Authoritative Server）地址；最后问权威服务器，拿到域名对应的 A/AAAA 记录。每一级都不替你查到底，只给「下一步问谁」的指引，这就是迭代。权威服务器返回的结果还可能是一条 CNAME 记录，指向另一个域名，需要对新域名再走一遍解析，CDN 调度常用这种方式。</p>
+<p>④ <strong>DNS 劫持与 HTTPDNS</strong>：传统 DNS 是明文 UDP 报文，运营商或中间网络可以抢答、篡改本地 DNS 返回的结果，把域名解析到假 IP，导致访问到错误服务器或被插入广告，这就是 DNS 劫持。HTTPDNS 是移动端常见的绕法：App 直接用 HTTP 请求自有解析服务（服务地址本身用 IP 直连或预置），拿到业务域名的 IP 列表后自己建连，完全绕过运营商 DNS；同时服务端能看到真实客户端 IP，可返回就近的机房节点，做更准的调度。代价是要自建服务、处理 IP 直连下的证书校验（SNI/Host 头与证书域名校验需特别处理）。</p>
+<p>⑤ <strong>加密 DNS：DoH 与 DoT</strong>：DoT（DNS over TLS）把 DNS 报文放进 TLS 连接，DoH（DNS over HTTPS）则封装进 HTTPS 请求，两者都能防窃听与篡改。<!-- 待核实：Android 各版本对 DoT（Private DNS）的默认开启策略与 DoH 在主流浏览器/App 中的普及状态 --> 面试提一句即可：它们解决的是传输加密，HTTPDNS 解决的是绕过本地 DNS 并自控调度，两者目标不同。</p>
+<div class="highlight"><pre><span></span><code>客户端 ──递归查询──▶ 本地 DNS ──迭代查询──▶ 根服务器
+                        │  ◀── ".com 顶级域在哪" ──
+                        ├──迭代查询──▶ 顶级域服务器
+                        │  ◀── "权威服务器在哪" ──
+                        ├──迭代查询──▶ 权威服务器
+                        │  ◀── A 记录：1.2.3.4 (TTL=600) ──
+客户端 ◀──返回 IP── 本地 DNS（同时写入缓存）
+
+缓存查找顺序（任一命中且未过期即返回）：
+  App/浏览器缓存 → 操作系统缓存 → 路由器 → 本地 DNS 缓存
+  全部未命中才走上面的迭代查询；记录按 TTL 过期后重新解析
+  CNAME 时对目标域名重复以上过程，直到拿到 A/AAAA 记录
+</code></pre></div>
+
+<p>实操上排查「某域名解析慢/解析错」时，先分清是缓存命中问题还是权威记录问题：换网络、清缓存后仍错，多半是权威记录或劫持；只在某个运营商网络下错，优先怀疑本地 DNS 劫持，这也是 HTTPDNS 在移动端普及的直接原因。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>以为根服务器知道所有 IP</strong>：根只知道顶级域服务器在哪，最终 IP 在域名自己的权威服务器手里。
+② <strong>把递归和迭代说反</strong>：对客户端是递归（等结果），本地 DNS 往上追是迭代（自己一步步问）。
+③ <strong>以为改了 DNS 记录立刻全球生效</strong>：各级缓存要等 TTL 过期，切换期间新旧 IP 会并存。
+④ <strong>以为 HTTPDNS 只是「更快的 DNS」</strong>：核心价值是防劫持和自控就近调度，速度只是附带收益。</p>
+<h3 id="_393">面试官常追问</h3>
+<ul>
+<li>为什么 DNS 主要用 UDP 而不是 TCP？——查询报文小、无需建连，UDP 一来一回延迟最低；响应过大被截断或做区域传送时才用 TCP 重试。</li>
+<li>CNAME 和 A 记录有什么区别？——A 记录直接给 IP，CNAME 是别名指向另一个域名，常用于 CDN 调度，解析时要对目标域名继续查。</li>
+<li>HTTPDNS 拿到 IP 后 HTTPS 证书怎么校验？——连接 IP 但 SNI 和证书校验仍用原域名，需要在网络库里定制 HostnameVerifier/证书校验逻辑，不能直接关掉校验。</li>
+<li>TTL 设多长合适？——看切换需求：需要快速故障切换的设短（如分钟级），稳定的设长些减少查询量，没有唯一答案。</li>
+</ul>
+<h2 id="86-url">8.6 从输入 URL 到页面显示，一次网络请求的完整链路是怎样的？</h2>
+<h3 id="_394">简要回答</h3>
+<ol>
+<li><strong>先解析 URL 与 DNS</strong>：拆出协议、域名、端口、路径，再把域名解析成 IP（见 8.5）。</li>
+<li><strong>再建连：TCP 三次握手，HTTPS 还要 TLS 握手</strong>：握手完成前一个字节的业务数据都发不出去，这是首包延迟的大头。</li>
+<li><strong>发 HTTP 请求、等服务器处理、收响应</strong>：耗时取决于服务器处理与网络往返，移动弱网下往返次数比带宽更关键。</li>
+<li><strong>最后浏览器解析渲染</strong>：HTML 建 DOM、CSS 建 CSSOM，合并成渲染树后布局、绘制、上屏。</li>
+</ol>
+<h3 id="_395">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>URL 解析与 DNS</strong>：浏览器先判断输入是 URL 还是搜索词，补全协议后拆解出 host、port、path、query。随后查缓存、走 DNS 拿到 IP；若是 HTTPS 默认端口 443，HTTP 为 80。这一段的优化是 DNS 预解析、HTTPDNS、以及连接复用时直接跳过。</p>
+<p>② <strong>TCP 三次握手与 TLS 握手</strong>：客户端与服务器通过 SYN、SYN-ACK、ACK 建立连接，至少一个 RTT（Round Trip Time）；HTTPS 还要在其上做 TLS 握手协商密钥与校验证书，TLS 1.2 需两个 RTT、TLS 1.3 降到一个 RTT。握手期间无法发送业务数据，所以减少往返（TLS 1.3、0-RTT、连接复用）是首屏优化的重点；0-RTT 有重放风险，只能用于幂等请求。</p>
+<p>③ <strong>HTTP 请求与服务器处理</strong>：连接建好后发出请求行、请求头、请求体，服务器经网关、业务服务、数据库等处理后返回状态码、响应头与响应体。这一段耗时 = 网络往返 + 服务器处理时间（TTFB，Time To First Byte）。HTTP/2 多路复用让多个请求共用一条连接并行传输，HTTP/3 基于 QUIC 进一步把建连与加密合并、避免队头阻塞。</p>
+<p>④ <strong>浏览器解析与渲染</strong>：收到 HTML 后边下载边解析构建 DOM 树，CSS 构建 CSSOM 树，两者合并为渲染树（Render Tree），再做布局（Layout，算几何位置）、绘制（Paint，填像素）、合成（Composite）上屏。JS 默认会阻塞 DOM 解析，CSS 会阻塞渲染，所以关键资源要优先、非关键 JS 延迟加载。细节在前端专题展开，移动端面试讲清这条链即可。</p>
+<p>⑤ <strong>移动端 App 首屏链路的差异</strong>：App 没有浏览器渲染这一段，但多了自己的环节：进程启动、SDK 初始化、配置拉取、接口请求、数据解析、UI 绘制。对应优化是连接池复用（OkHttp 默认复用连接，省掉重复握手）、预连接（提前与常用域名建好 TCP/TLS）、接口聚合（首屏多个接口合并成一个，减少往返与排队）、以及缓存先行渲染再刷新。弱网下一次请求可能经历 DNS、握手、请求多个 RTT，任何一段抖动都会放大到首屏时间。</p>
+<div class="highlight"><pre><span></span><code>输入 URL
+  → URL 解析 → DNS 解析（缓存未命中才走网络）
+  → TCP 三次握手（1 RTT）
+  → TLS 握手（TLS 1.3 约 1 RTT，复用连接则跳过）
+  → HTTP 请求 → 服务器处理 → 响应（TTFB）
+  → 浏览器：DOM/CSSOM → 渲染树 → 布局 → 绘制 → 上屏
+  → App：数据解析 → UI 绘制（靠连接池复用/预连接/接口聚合省 RTT）
+
+各阶段与优化点对应：
+  DNS 慢      → HTTPDNS、DNS 预解析、连接复用跳过
+  握手慢      → TLS 1.3、预连接、连接池复用
+  TTFB 高     → 接口聚合、CDN 就近、服务端缓存
+  渲染慢      → 关键资源优先、JS 延迟、骨架屏先行
+  弱网总原则  → 先减往返次数，再谈带宽与压缩
+</code></pre></div>
+
+<p>面试答这道题的节奏是：先把链路按顺序走完，再点出每段的耗时性质——握手段是往返次数问题、请求段是往返加服务器处理、渲染段是本地计算；最后落到移动端，说明 App 把优化重心放在省往返（复用、预连接、聚合）而不是堆带宽。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>以为输入 URL 后立刻发 HTTP 请求</strong>：DNS、TCP、TLS 三段握手在前，弱网下它们常常比请求本身还慢。
+② <strong>把 TTFB 等同于服务器处理时间</strong>：TTFB 包含 DNS、建连、请求往返与服务器处理，是端到端指标。
+③ <strong>以为带宽大首屏就快</strong>：小请求受 RTT 主导，往返次数多时加带宽帮助有限，先减往返。
+④ <strong>以为 App 请求和浏览器一样要渲染 DOM</strong>：App 是接口数据驱动原生 UI，优化点在连接复用与接口聚合，不在 DOM。</p>
+<h3 id="_396">面试官常追问</h3>
+<ul>
+<li>如何定位一次请求慢在哪一段？——用 OkHttp 的 EventListener 或抓包看各阶段时间戳：DNS、connect、TLS、request、response 分段打点。</li>
+<li>连接池复用为什么能省时间？——复用已建好的 TCP/TLS 连接，跳过 DNS 与握手，直接发请求。</li>
+<li>预连接有什么代价？——提前建连占用连接与电量，预连了却不用是浪费，要按页面进入概率决定。</li>
+<li>HTTP/2 多路复用解决了什么？——一条连接上并行多个请求流，避免 HTTP/1.1 的队头阻塞和多连接竞争。</li>
+</ul>
+<h2 id="87-websocketsse">8.7 WebSocket、长轮询、SSE 如何选型？心跳与断线重连怎么设计？</h2>
+<h3 id="_397">简要回答</h3>
+<ol>
+<li><strong>WebSocket 是全双工长连接</strong>：一次握手升级协议后双方随时互发，支持文本与二进制，适合聊天、实时协作。</li>
+<li><strong>长轮询是「挂起的 HTTP 请求」</strong>：服务端有数据才返回，客户端立刻再发下一次，兼容性最好但开销大。</li>
+<li><strong>SSE 是服务端单向推送</strong>：基于 HTTP 的事件流，浏览器原生支持自动重连，适合行情、通知类单向场景。</li>
+<li><strong>长连接必须配心跳与重连</strong>：心跳探活并维持 NAT 映射，重连用指数退避加随机抖动防风暴。</li>
+</ol>
+<h3 id="_398">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>三种机制的本质区别</strong>：WebSocket 先用 HTTP 请求做 Upgrade 握手，之后切换为帧协议全双工通信，一条 TCP 连接双向收发，帧头开销小且支持二进制。长轮询（Long Polling）仍是普通 HTTP：请求发出后服务端hold 住直到有数据或超时，返回后客户端马上发起下一次，每次都要带完整 HTTP 头。SSE（Server-Sent Events）是服务端保持一条 HTTP 响应不结束、持续往里写 <code>text/event-stream</code> 事件，只能服务端到客户端单向推送，天然走 HTTP 基础设施、代理兼容性好，但只支持文本。</p>
+<p>② <strong>选型看方向与兼容性</strong>：需要双向、低延迟、二进制（如 IM、游戏、协同编辑）选 WebSocket；只需服务端推、客户端偶尔用普通请求上行（如行情、进度、通知）选 SSE，简单且自带重连；环境老旧、中间代理对长连接不友好时，长轮询是兜底。移动端自研 IM 一般用 WebSocket 或自研 TCP 长连接，因为还要做消息确认、离线补拉等协议层设计。</p>
+<p>③ <strong>心跳设计：间隔与 NAT 超时</strong>：连接空闲时，中间的 NAT 网关、负载均衡会按超时回收映射，连接被悄悄断掉而两端无感知，所以要周期性发心跳包保活并探活。间隔要小于链路最短超时、又不能太频耗电耗流量，移动端常见量级是几十秒到几分钟，并随网络类型动态调整。<!-- 待核实：主流运营商 NAT 与云负载均衡的空闲超时具体取值 --> 应用层心跳与 TCP keepalive 不同：keepalive 是操作系统发的探测段，间隔通常以小时计、且只能确认 TCP 层通不通；应用层心跳能确认对端进程与业务逻辑还活着，还能带上状态信息，IM 场景必须用应用层心跳。</p>
+<p>④ <strong>断线重连：退避、抖动与状态恢复</strong>：断开后立即重连、失败再疯狂重试，会在服务端重启或网络抖动时形成重连风暴，把刚恢复的服务再次打垮。标准做法是指数退避（间隔翻倍并设上限）加随机抖动（jitter，让大量客户端错开），并设最大重试次数或转入低频探测。重连成功不等于恢复完成：还要做重新鉴权、订阅恢复、以及按上次消息序号补拉离线期间漏掉的消息，否则会出现消息空洞。</p>
+<p>⑤ <strong>Android 后台保活的现实</strong>：App 切后台后进程可能被系统回收、网络访问受 Doze 等省电策略限制，长连接在后台并不可靠，靠自己保活既耗电也容易被系统或厂商 ROM 杀掉。<!-- 待核实：Android 各版本 Doze/后台网络限制的具体规则与厂商 ROM 差异 --> 正确做法是后台推送走 FCM 或厂商推送通道唤醒，前台再用长连接做实时收发；面试时把「长连接负责前台实时、系统推送负责后台触达」讲清，就是加分项。</p>
+<div class="highlight"><pre><span></span><code>选型速记：
+  双向 + 二进制 + 低延迟        → WebSocket
+  单向推送 + 走 HTTP 基础设施    → SSE
+  兼容兜底、频率不高            → 长轮询
+
+重连退避：delay = min(cap, base * 2^attempt) + random(0, jitter)
+
+心跳判活流程：
+  每 interval 发一次 ping → 等 pong
+  连续 N 次无 pong → 判定连接已死 → 主动断开并走退避重连
+  重连成功 → 重新鉴权 → 恢复订阅 → 按序号补拉离线消息
+  后台触达 → FCM/厂商推送通道，不靠长连接保活
+</code></pre></div>
+
+<p>三者没有绝对优劣，只有场景匹配：频率低、单向、要兼容就别上长连接；要双向实时就别用轮询硬凑。答题时先讲机制差异，再讲心跳与重连的工程细节，最后补 Android 后台的现实约束，层次就完整了。</p>
+<p><strong>易错点</strong></p>
+<p>① <strong>以为 WebSocket 是 HTTP 的一种请求方法</strong>：只是借 HTTP 握手升级，之后是独立的帧协议，不再是请求-响应模型。
+② <strong>用 TCP keepalive 代替应用层心跳</strong>：间隔太长且探不出业务层假死，NAT 映射也未必保得住。
+③ <strong>断线后无间隔立即重连</strong>：服务端故障时全量客户端一起重试，形成重连风暴。
+④ <strong>以为长连接在 Android 后台能一直活着</strong>：后台进程与网络都受系统限制，后台触达应走系统/厂商推送。</p>
+<h3 id="_399">面试官常追问</h3>
+<ul>
+<li>心跳间隔怎么定？——小于链路最短空闲超时、兼顾耗电，弱网与移动网络适当拉长，并用心跳超时次数判死而非一次失败就断。</li>
+<li>重连后如何保证消息不丢不重？——每条消息带递增序号，重连后上报已收到的最大序号，服务端补拉缺口，客户端按序号去重。</li>
+<li>SSE 断了怎么办？——浏览器 EventSource 会自动重连并带上 Last-Event-ID，服务端据此续传；自研客户端要自己实现同样的逻辑。</li>
+<li>为什么 IM 不直接用 SSE？——IM 需要双向收发、发送确认与二进制，SSE 单向文本满足不了。</li>
+</ul>
+<h2 id="88-tcp">8.8 TCP 为什么会粘包/拆包？如何解决？</h2>
+<h3 id="_400">简要回答</h3>
+<ol>
+<li><strong>本质是 TCP 是字节流、没有消息边界</strong>：发送方写两次，接收方可能一次读到，也可能分多次读到。</li>
+<li><strong>Nagle 算法与缓冲区共同造成</strong>：发送方攒小包合并、接收方按缓冲区大小读取，应用层看到的切分与发送时的切分无关。</li>
+<li><strong>解决靠应用层自己定帧</strong>：定长、分隔符、长度字段三种，长度字段最常用也最可靠。</li>
+<li><strong>UDP 没有粘包但有截断</strong>：UDP 保留数据报边界，一次接收对应一个包，但缓冲区太小会截断丢数据。</li>
+</ol>
+<h3 id="_401">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>字节流无边界</strong>：TCP 只保证字节有序、可靠到达，不保留「一次 send 对应一次 recv」的边界。发送方连续发两个小包，接收方可能在一个 recv 里一起读到（粘包）；发送方发一个大包，接收方可能分几次才读完（拆包/半包）。这不是 TCP 的 bug，而是流式传输的固有语义，消息边界必须由应用层协议自己定义。</p>
+<p>② <strong>成因：Nagle 与缓冲区</strong>：发送方默认开启 Nagle 算法，小数据会攒一攒、等攒够或等 ACK 回来再发，以减少小包数量，于是多个小消息被合并进一个 TCP 段。接收方把到达的字节放进接收缓冲区，应用 recv 时按自己给的缓冲区大小取，取多少与发送方怎么切无关。两边叠加，粘包拆包必然发生；关 Nagle（TCP_NODELAY）只能减少合并，不能消除问题。</p>
+<p>③ <strong>三种定帧方法</strong>：定长——每条消息固定长度，不足补齐，简单但浪费带宽、长消息受限。特殊分隔符——用约定字节（如换行符）标记消息结尾，文本协议常用，但消息体里出现分隔符要转义。长度字段——消息头里写明消息体长度，接收方先读头、再按长度读体，最常用：不受内容影响、能处理任意二进制，HTTP 的 Content-Length、多数 RPC 框架的帧格式都是这个思路。</p>
+<p>④ <strong>长度字段的编解码与半包处理</strong>：编码时先写固定字节数的长度头（如 4 字节大端整数），再写消息体。解码是状态机：缓冲区数据连长度头都不够就等下一次到达（半包）；够头了读出体长，数据还不够整包就继续等；够一整包就切出一条消息，剩余字节留给下一轮循环切分（粘了多包就循环切）。还要给长度设上限并校验，防止恶意或错位的长度值让缓冲区无限膨胀。Netty 的 LengthFieldBasedFrameDecoder 就是这个逻辑的现成实现。</p>
+<p>⑤ <strong>UDP 为什么没有粘包</strong>：UDP 是数据报协议，保留消息边界，一次 send 对应一个数据报，接收方一次 recv 最多拿到一个数据报，不会把两个包粘在一起。但若接收缓冲区小于数据报长度，超出的部分会被直接丢弃（截断），且 UDP 本身不保证到达与顺序；数据报超过 MTU 还会在 IP 层分片，任一片丢失整包作废。所以 UDP 省了定帧，却要自己处理丢包、乱序与大小控制。</p>
+<div class="highlight"><pre><span></span><code>长度字段帧格式：| 4 字节长度头（大端） | 消息体（长度头声明的字节数） |
+
+解码循环：
+  while 缓冲区可读字节 &gt;= 4:
+      bodyLen = 读长度头（不消费）
+      if 可读字节 &lt; 4 + bodyLen: break   // 半包，等下次数据
+      切出一条完整消息，消费 4 + bodyLen 字节
+      // 剩余字节继续循环，处理粘包
+
+粘包/拆包示意（发送方写了两条消息）：
+  发送：[消息A][消息B]
+  可能读到：[消息A+消息B]        ← 粘包，一次 recv 两条
+  也可能读到：[消息A前半][A后半+消息B]  ← 拆包+粘包同时发生
+  结论：recv 的切分与 send 的切分毫无关系，必须靠定帧还原边界
+  定帧三选一：定长 / 分隔符 / 长度字段（最常用）
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>以为粘包是 TCP 的 bug 或网络故障</strong>：它是字节流语义的必然结果，任何 TCP 应用都要自己定帧。
+② <strong>以为关掉 Nagle 就没粘包了</strong>：接收方缓冲区读取方式同样会造成粘包拆包，关 Nagle 治标不治本。
+③ <strong>以为一次 recv 读到的就是一条完整消息</strong>：必须按协议循环切分，并处理半包等待。
+④ <strong>以为 UDP 也会粘包</strong>：UDP 保留数据报边界，没有粘包，只有缓冲区不足时的截断与丢包乱序问题。</p>
+<h3 id="_402">面试官常追问</h3>
+<ul>
+<li>长度字段用几字节、什么字节序？——常用 2 或 4 字节大端（网络字节序），双方约定一致即可，并设最大帧长防攻击。</li>
+<li>分隔符方案有什么坑？——消息体含分隔符要转义，且要逐字节扫描，大包时效率不如长度字段。</li>
+<li>HTTP 是怎么解决粘包的？——靠 Content-Length 或分块传输编码（chunked）界定响应体边界，本质也是长度字段思路。</li>
+<li>半包时数据放哪？——留在接收缓冲区不消费，等后续字节到达再一起判断，框架层一般自动处理。</li>
+</ul>
+<h2 id="89">8.9 移动端网络优化有哪些抓手：连接复用、预连接、弱网重试、请求调度与断点续传怎么落地？</h2>
+<h3 id="_403">简要回答</h3>
+<ol>
+<li><strong>连接复用是第一抓手</strong>：TCP 建连要 1 个 RTT、TLS 还要 1–2 个 RTT，弱网下握手成本占大头；靠 keep-alive、OkHttp ConnectionPool 复用空闲连接，HTTP/2 多路复用进一步把同域名请求收敛到一条连接上。</li>
+<li><strong>把耗时提前</strong>：DNS 预解析、提前建连热身（预连接），把解析与握手藏到用户真正发起请求之前，首个关键请求直接走已建好的连接。</li>
+<li><strong>弱网要重试但不能乱重试</strong>：只重试幂等请求，配合指数退避加随机抖动，并按场景分级设置连接/读/写超时，避免重试风暴压垮服务端。</li>
+<li><strong>请求要调度、下载要续传</strong>：页面销毁即取消无用请求，首屏关键请求优先；大文件下载用 Range 请求头断点续传，失败只补缺失部分。</li>
+</ol>
+<h3 id="_404">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>连接复用与连接池</strong>：HTTP/1.1 默认 keep-alive，一条 TCP 连接可串行发多个请求；OkHttp 的 ConnectionPool 缓存空闲连接（默认最多 5 条空闲、保活 5 分钟），新请求先按域名、端口、协议等条件找可复用连接，命中就跳过 DNS、TCP 握手与 TLS 握手。HTTP/2 更进一步：同一连接上多路复用多个 Stream 并发传输，同域名通常只需一条连接，连接数与握手次数都大幅减少；注意复用有前提——域名与证书等要匹配，连接也可能已被服务端或中间设备静默关闭，复用失败时需能透明重试。</p>
+<p>② <strong>预解析与预连接</strong>：DNS 解析本身可能耗时几十到几百毫秒，弱网更甚。做法是在 App 启动、进入预判页面等时机，提前对核心域名做 DNS 预解析并缓存结果，或更进一步直接发起一次轻量请求/建连热身，让连接池里先躺着一条热连接；用户真正点击时，请求省掉解析与握手两段。代价是多消耗电量与流量、预判错误时白建连，所以只对高概率访问的核心域名做，并注意 DNS 结果有 TTL、缓存过期要重新解析。</p>
+<p>③ <strong>弱网重试与退避</strong>：弱网下失败不可避免，关键是重试策略。只重试幂等请求（GET、PUT、DELETE 等重复执行结果一致的），POST 这类非幂等请求盲目重试可能造成重复下单、重复扣款，除非服务端有幂等键兜底。退避用指数退避（间隔逐次翻倍）并加随机抖动，避免大量客户端同一时刻齐刷刷重试形成重试风暴；同时设最大重试次数与总时长上限。超时要分级：连接超时、读超时、写超时分别设置，首屏关键请求可更短、快速失败走兜底，大文件上传下载则放宽读超时。</p>
+<p>④ <strong>请求合并、取消与优先级</strong>：同一页面多个接口能合并就合并，减少请求数与往返次数；相同请求短时间内重复触发要去重。页面销毁、用户离开时立即取消对应请求（OkHttp 的 Call.cancel()），既省流量也避免回调已销毁页面。请求多时按优先级调度：首屏关键数据优先、埋点与预加载靠后，OkHttp 的 Dispatcher 有最大并发与单域名并发上限，可在此基础上做业务层优先级队列。</p>
+<p>⑤ <strong>断点续传</strong>：下载中断后不必从头再来。客户端记录已下载字节数，续传时带 <code>Range: bytes=&lt;已下载&gt;-</code> 请求头，服务端若支持则返回 206 Partial Content 与剩余内容，客户端追加写入文件；若服务端不支持 Range 会返回 200 全量，客户端要识别并从头写。配合 ETag/Last-Modified 校验文件版本，避免把新旧两版内容拼在一起。</p>
+<div class="highlight"><pre><span></span><code>弱网重试决策（伪代码）：
+  if 请求非幂等且无幂等键: 不自动重试，交用户确认
+  else:
+    for attempt in 0..maxRetry:
+      try 发请求（连接/读/写超时分级）→ 成功返回
+      catch 可重试错误（超时、连接重置、5xx）:
+        sleep(min(base * 2^attempt, 上限) + 随机抖动)
+      catch 不可重试错误（4xx 参数错误、证书校验失败）:
+        立即失败，不重试
+    超过上限 → 走缓存/兜底 UI，并上报失败
+
+断点续传请求头示例：
+  GET /file.zip HTTP/1.1
+  Range: bytes=1048576-          ← 已下载 1MB，从此处续
+  If-Range: "etag-of-file"       ← 版本变了就全量重下
+  → 206 Partial Content          ← 支持续传，追加写入
+  → 200 OK                       ← 不支持/已变更，从头写入
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>重试不分幂等</strong>：对 POST 支付、下单类请求无脑自动重试，可能重复扣款；非幂等请求要靠服务端幂等键或用户确认。
+② <strong>退避不加抖动</strong>：所有客户端同间隔重试会在服务端故障恢复瞬间形成惊群；指数退避必须加随机抖动并设上限。
+③ <strong>预连接越多越好</strong>：对一堆域名预建连费电费流量、还占连接池；只热身高概率核心域名，预判错了就是纯浪费。
+④ <strong>复用连接当成永远可用</strong>：空闲连接可能已被服务端关闭（半开连接），复用时才发现失败；要靠失败重试兜底，不能假设池里连接必活。</p>
+<h3 id="_405">面试官常追问</h3>
+<ul>
+<li>HTTP/2 已经多路复用了，连接池还有用吗？——有。多路复用只在同一条连接内并发，连接池负责跨请求保留这条连接、处理多域名与连接失效，HTTP/1.1 场景更是全靠它复用。</li>
+<li>预连接具体怎么做？——提前对核心域名发一个轻量请求（如 HEAD 或专用热身接口）或只建连不发数据，让连接进池；真正请求时直接复用，省掉 DNS+TCP+TLS。</li>
+<li>断点续传服务端返回 200 而不是 206 怎么办？——说明服务端不支持 Range 或文件已变更，客户端应丢弃已下载部分、从头全量写入，不能把全量内容追加到旧文件后。</li>
+<li>请求取消后底层连接会断吗？——不一定。取消是让 Call 尽快失败并释放资源；连接若状态干净可回池复用，读到一半被取消的连接通常直接关闭。</li>
+</ul>
+<h2 id="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，SSL Pinning 怎么防抓包，VPN 与 HTTP 代理有什么区别？</h2>
+<h3 id="_406">简要回答</h3>
+<ol>
+<li><strong>Charles 是中间人</strong>：客户端先用 CONNECT 方法让代理建隧道、由此拿到目标域名，代理再用自己装的根证书动态签发该域名的证书，解密、查看、再加密转发。</li>
+<li><strong>前提是客户端信任代理的根证书</strong>：装了 Charles 根证书并设为信任，伪造证书才会被接受；不装证书时 HTTPS 内容抓不到，只能看到 CONNECT 的目标域名。</li>
+<li><strong>SSL Pinning 把信任钉死</strong>：App 内置服务端证书或公钥哈希，校验时除系统信任链外再比对钉住的值，代理签发的证书对不上就断开。</li>
+<li><strong>VPN 与 HTTP 代理层级不同</strong>：HTTP 代理在应用层、只代理 HTTP/HTTPS 且需应用配合；VPN 在 IP 层经 TUN 接口劫持全设备流量，应用无感知。</li>
+</ol>
+<h3 id="_407">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>CONNECT 隧道与域名泄露</strong>：抓 HTTPS 时客户端不直接连服务端，而是先连代理、发一条 CONNECT host:443 请求，请代理帮忙建一条到目标的 TCP 隧道。代理由此知道目标域名与端口，但隧道内的 TLS 加密内容它本来看不见——这也是不装证书时 Charles 只能显示域名、看不到明文的原因。</p>
+<p>② <strong>装根证书做 MITM</strong>：开启 SSL Proxying 后，代理不再原样透传隧道，而是自己扮演服务端：用预装在设备上并被信任的 Charles 根证书，为目标域名动态签发一张证书，与客户端完成 TLS 握手，解密请求；再以客户端身份与真实服务端建 TLS 连接转发。于是明文在代理处可见，这就是中间人（MITM）抓包的本质。Android 7.0（targetSdk 24）起，App 默认不信任用户安装的证书，只信任系统证书，所以普通装 Charles 证书抓不到多数 App 的包，需把证书装进系统证书区或 App 主动信任用户证书才能抓。<!-- 待核实：Android 7.0 起默认不信任用户 CA 的 targetSdk 边界表述是否准确 --></p>
+<p>③ <strong>SSL Pinning 的实现</strong>：Pinning 在正常证书链校验之外，再比对预置的期望值。OkHttp 用 CertificatePinner，按域名钉 SPKI 公钥哈希（证书公钥的 SHA-256 摘要），握手后比对对端证书链中任一证书的公钥哈希是否命中，不命中抛异常断开；钉公钥而非整张证书，是因为服务端换证书但复用密钥对时不用发版更新。也可以在 networkSecurityConfig 里用 pin-set 声明式配置。钉的值要留备份 pin（如下一张证书的公钥），否则服务端轮换密钥后老版本 App 全部连不上。</p>
+<p>④ <strong>Pinning 被绕过的原理</strong>：Pinning 校验最终是 App 进程内的一段代码判断。攻击者拿到可调试/已 root 的设备后，可用 Frida、objection 这类动态插桩框架 hook 校验函数，让它恒返回通过，或替换钉住的期望值，代理的伪造证书于是被接受。所以 Pinning 能防普通抓包与公共 Wi-Fi 中间人，但防不住控制了设备本身的人——它抬高的是门槛，不是绝对安全；服务端敏感逻辑不能只靠客户端校验兜底。</p>
+<p>⑤ <strong>VPN vs HTTP 代理</strong>：HTTP 代理工作在应用层，只处理 HTTP/HTTPS 流量，且需要应用主动走代理：系统里设置的 HTTP 代理，只有读取系统代理属性的代码才走（如 HttpURLConnection、默认配置的 OkHttp），很多 App 自带网络栈或写死了直连就不走，Charles 自然抓不到。VPN 则通过 VpnService 创建 TUN 虚拟网卡，把全设备 IP 流量都路由进来，应用无感知、什么协议都进隧道；VPN 隧道本身通常加密传输，而 HTTP 代理到目标服务器那一段若是明文 HTTP 就是明文、HTTPS 则靠 TLS 本身加密。所以全流量抓包（包括不走代理的 App 与非 HTTP 协议）要用 VPN 模式的抓包工具，Charles 这类 HTTP 代理只能抓愿意走代理的流量。</p>
+<div class="highlight"><pre><span></span><code>Charles 抓 HTTPS 时序：
+  客户端 ──CONNECT api.example.com:443──▶ Charles
+  Charles 用自签根 CA 为 api.example.com 动态签发证书
+  客户端 ◀──TLS 握手（出示伪造证书）── Charles ──TLS 握手──▶ 真实服务端
+  客户端 ──加密请求──▶ Charles 解密查看 ──重新加密──▶ 服务端
+  前提：设备已安装并信任 Charles 根证书；做了 Pinning 的 App 会在此断开
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1">// OkHttp CertificatePinner 钉 SPKI 公钥哈希</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">pinner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CertificatePinner</span><span class="p">.</span><span class="na">Builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"api.example.com"</span><span class="p">,</span><span class="w"> </span><span class="s">"sha256/当前公钥哈希="</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="s">"api.example.com"</span><span class="p">,</span><span class="w"> </span><span class="s">"sha256/备份公钥哈希="</span><span class="p">)</span><span class="w">   </span><span class="c1">// 防换证翻车</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OkHttpClient</span><span class="p">.</span><span class="na">Builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">certificatePinner</span><span class="p">(</span><span class="n">pinner</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="c1">// 握手后比对对端证书链公钥哈希，不命中直接抛异常断开</span>
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>以为装了代理就能抓一切</strong>：系统 HTTP 代理不是全设备强制的，不读系统代理属性的 App 直接绕过；抓不到先怀疑 App 没走代理，而不是 Charles 坏了。
+② <strong>Pinning 钉整张证书</strong>：钉证书则服务端每次续期换证都要发版；应钉 SPKI 公钥哈希并预置备份 pin，防轮换翻车。
+③ <strong>以为 Pinning 能防住 root 设备</strong>：校验代码在 App 进程内，控制设备的人可 hook 校验函数绕过；Pinning 防的是网络中间人，不是设备主人。
+④ <strong>混淆 VPN 与代理的加密</strong>：VPN 隧道加密保护的是到 VPN 服务器一段；HTTP 代理本身不加密，明文 HTTP 经代理仍是明文，HTTPS 的保密靠 TLS 而非代理。</p>
+<h3 id="_408">面试官常追问</h3>
+<ul>
+<li>不装 Charles 证书时能看到什么？——只能看到 CONNECT 请求里的目标域名与端口、流量大小与时序，看不到路径、请求头与正文，因为 TLS 隧道内容是加密的。</li>
+<li>为什么 Charles 抓不到某些 App？——常见三因：App 不走系统 HTTP 代理、App 不信任用户证书（Android 7.0 起默认如此）、App 做了 SSL Pinning。</li>
+<li>Pinning 校验失败时 App 应该怎么表现？——断开连接并上报，不要降级为不校验继续请求；可给用户网络异常提示，频繁失败可能是服务端换证未同步 pin。</li>
+<li>VPN 抓包为什么能抓全流量？——VpnService 的 TUN 接口在 IP 层接管全设备流量，应用无感知、不依赖其是否支持代理，非 HTTP 协议也一并进来。</li>
+</ul>
+<h2 id="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，OkHttp Cache 怎么接入、在拦截器链的什么位置？</h2>
+<h3 id="_409">简要回答</h3>
+<ol>
+<li><strong>强缓存不发请求</strong>：响应未过期时直接用本地副本，靠 Cache-Control: max-age 控制有效期，Expires 是老式绝对时间版本。</li>
+<li><strong>协商缓存发请求问一句</strong>：副本过期后带 ETag 或 Last-Modified 去问服务端，没变返回 304、继续用本地副本，变了返回 200 与新内容。</li>
+<li><strong>no-cache 与 no-store 别搞反</strong>：no-cache 是可以存、但用前必须先向服务端验证；no-store 才是完全不存。</li>
+<li><strong>OkHttp Cache 按响应头办事</strong>：new Cache(dir, size) 挂到 OkHttpClient，只缓存 GET，是否可缓存、存多久都由响应头决定；缓存拦截器位于拦截器链中段。</li>
+</ol>
+<h3 id="_410">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>强缓存：max-age 与 Expires</strong>：服务端在响应头 Cache-Control: max-age=3600 表示副本 3600 秒内新鲜，客户端在此期间直接用缓存、不发网络请求（浏览器里常显示 200 from cache）。Expires 是 HTTP/1.0 的老字段，给的是绝对过期时间点，依赖客户端与服务端时钟一致，时钟偏差就会误判，且优先级低于 max-age；现代实现以 Cache-Control 为准。请求头也可带 Cache-Control（如 no-cache、max-age=0）主动要求不用强缓存、强制验证。</p>
+<p>② <strong>协商缓存：ETag 与 Last-Modified</strong>：副本过期不等于作废。服务端发响应时带 ETag（内容指纹）或 Last-Modified（最后修改时间），客户端下次请求带 <code>If-None-Match: &lt;ETag&gt;</code> 或 <code>If-Modified-Since: &lt;时间&gt;</code>；服务端比对后若内容未变，返回 304 Not Modified 且不带正文，客户端继续用本地副本并刷新其新鲜期；若已变，返回 200 与完整新响应。ETag 精确到内容、能识别秒级内多次修改，Last-Modified 只有秒级精度且文件时间变化但内容没变也会误判，所以 ETag 优先、两者可同时下发。</p>
+<p>③ <strong>no-cache、no-store、private 的区别</strong>：no-cache 表示响应可以存入缓存，但每次使用前必须先向服务端验证（走协商缓存），名字最具迷惑性；no-store 表示完全不存，请求响应都不落盘，敏感数据用它；private 表示只能存于客户端私有缓存、共享代理不得缓存；must-revalidate 表示过期后必须验证、验证失败不得用旧副本凑合。分清 no-cache 与 no-store 是经典考点。</p>
+<p>④ <strong>OkHttp Cache 接入与行为</strong>：给 OkHttpClient.Builder 设置 .cache(new Cache(cacheDir, maxSize)) 即接入磁盘缓存。它只缓存 GET 请求的响应，且严格按响应头判断可缓存性：带 no-store 的不存、过期走协商验证、304 时合并响应头更新本地副本。缓存大小有上限，内部用 DiskLruCache 按 LRU 淘汰。业务层也可通过请求头 Cache-Control 控制策略，如只读缓存（only-if-cached，离线模式）或强制走网络。</p>
+<p>⑤ <strong>缓存拦截器在链中的位置</strong>：OkHttp 拦截器链顺序是：应用拦截器 → RetryAndFollowUpInterceptor（重试重定向）→ BridgeInterceptor（桥接，补请求头、解 gzip）→ CacheInterceptor（缓存）→ ConnectInterceptor（建连）→ 网络拦截器 → CallServerInterceptor（真正发请求）。缓存拦截器排在建连之前，所以强缓存命中时根本不建连接、不发网络请求；协商缓存时它改写请求带上验证头、等 304 回来再拼出完整响应。这个位置也解释了为什么应用拦截器看到的是缓存合并后的最终响应，而网络拦截器每次真实请求都会经过。</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">cache</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Cache</span><span class="p">(</span><span class="n">File</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="na">cacheDir</span><span class="p">,</span><span class="w"> </span><span class="s">"http_cache"</span><span class="p">),</span><span class="w"> </span><span class="m">10L</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">1024</span><span class="p">)</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OkHttpClient</span><span class="p">.</span><span class="na">Builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">cache</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="c1">// 是否缓存、缓存多久由服务端响应头 Cache-Control / ETag 决定，客户端不硬编码</span>
+
+<span class="c1">// 离线只读缓存：只用本地副本，没有可用缓存返回 504</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">offlineRequest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Request</span><span class="p">.</span><span class="na">Builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">url</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="na">cacheControl</span><span class="p">(</span><span class="n">CacheControl</span><span class="p">.</span><span class="na">Builder</span><span class="p">().</span><span class="na">onlyIfCached</span><span class="p">().</span><span class="na">maxStale</span><span class="p">(</span><span class="m">7</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">DAYS</span><span class="p">).</span><span class="na">build</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>缓存判断流程：
+  有本地副本？ ──否──▶ 发网络请求，响应可缓存则存入
+       │是
+  在 max-age 内新鲜？ ──是──▶ 强缓存命中，直接用，不发请求
+       │否（已过期）
+  带 If-None-Match / If-Modified-Since 发协商请求
+       ├─ 304 ─▶ 继续用本地副本，刷新新鲜期
+       └─ 200 ─▶ 用新响应替换本地副本
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>no-cache 等于不缓存</strong>：错。no-cache 是存但用前须验证，完全不存的是 no-store；答反是经典翻车点。
+② <strong>304 表示请求失败</strong>：错。304 是协商缓存命中，告诉客户端继续用本地副本，只是没带正文，业务上是成功。
+③ <strong>以为挂了 Cache 就一定走缓存</strong>：OkHttp 只缓存 GET，且响应头 no-store、带鉴权等条件都可能让响应不可缓存；服务端不下发缓存头，挂了也白挂。
+④ <strong>Expires 与 max-age 并存听 Expires 的</strong>：错。两者并存时 max-age 优先，Expires 只是兼容老客户端的兜底。</p>
+<h3 id="_411">面试官常追问</h3>
+<ul>
+<li>强缓存命中时还会发请求吗？——不会。副本在 max-age 内直接使用，OkHttp 在缓存拦截器处就返回，连连接都不建。</li>
+<li>ETag 和 Last-Modified 哪个优先？——ETag 优先。If-None-Match 存在时服务端先看它，Last-Modified 只有秒级精度、且时间变内容不变会误判。</li>
+<li>POST 响应能被 OkHttp 缓存吗？——不能。OkHttp Cache 只缓存 GET，POST 等方法直接走网络。</li>
+<li>离线时想读缓存怎么做？——请求头带 Cache-Control: only-if-cached，可配合 max-stale 容忍过期副本；无可用缓存时返回 504。</li>
+</ul>
+<h2 id="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、明文流量与 networkSecurityConfig？</h2>
+<h3 id="_412">简要回答</h3>
+<ol>
+<li><strong>中间人攻击靠伪造身份</strong>：劫持 DNS、公共 Wi-Fi 冒充网关，再出示伪造证书，骗客户端把加密连接建到攻击者身上。</li>
+<li><strong>证书校验是防线核心</strong>：校验域名、有效期与信任链，任一失败就断开并上报；生产环境绝不能 trust-all 跳过校验。</li>
+<li><strong>明文流量默认禁止</strong>：targetSdk 28（Android 9）起默认 usesCleartextTraffic=false，HTTP 明文请求会被系统直接拦截。</li>
+<li><strong>networkSecurityConfig 做精细管控</strong>：按域名放行明文、指定信任的 CA、配置 pin-set 证书钉扎，替代一刀切的全局开关。</li>
+</ol>
+<h3 id="_413">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>中间人攻击的套路</strong>：攻击者先把流量引到自己手里——公共 Wi-Fi 冒充热点或网关、ARP 欺骗、劫持 DNS 把域名解析到攻击者 IP；再在 TLS 握手时出示一张伪造证书。若客户端认真校验证书（域名是否匹配、是否过期、是否由受信任 CA 签发），伪造证书过不了关，连接断开，攻击失败；若客户端图省事跳过校验，加密连接就建在攻击者身上，账号、Token、支付数据全被看光，还可篡改响应。HTTPS 的安全性一半在加密、一半在证书校验，缺一不可。</p>
+<p>② <strong>证书校验失败的正确处理</strong>：生产环境绝不能写 trust-all 的 TrustManager（checkServerTrusted 空实现）或永远返回 true 的 HostnameVerifier，那等于把 HTTPS 降级成明文，应用商店审核与安全扫描都会拦。正确做法是校验失败即断开、不降级重试明文，并把失败原因（过期、域名不匹配、自签名等）上报监控便于排查；确需信任企业自签 CA 时，把该 CA 证书打包进 App 并通过 networkSecurityConfig 或自定义 TrustManager 只信任它，而不是信任所有人。开发调试期可临时放宽，但必须用构建类型隔离、绝不带进 release 包。</p>
+<p>③ <strong>明文流量默认禁止</strong>：targetSdk 28（Android 9）起，usesCleartextTraffic 默认 false，App 发 HTTP 明文请求（包括 WebView 加载 http 资源、图片库拉 http 图片）会被系统抛异常拦截。老项目升级 targetSdk 后大批图片加载失败、接口报错，常见根因就是后端或图片域名还在用 http。正确解法是服务端全站上 HTTPS；实在有个别域名暂时改不了，用 networkSecurityConfig 只对该域名放行，而不是全局打开 usesCleartextTraffic=true 一刀切。</p>
+<p>④ <strong>networkSecurityConfig 的能力</strong>：在 res/xml 下声明配置文件并在 Manifest 的 application 上引用，可做三件事：其一，按域名（domain-config）精细控制明文放行，只放行指定域名及其子域；其二，指定信任锚（trust-anchors），如只信任系统 CA、或额外信任打包进 App 的企业 CA、或禁止信任用户安装的证书（防抓包）；其三，配置 pin-set 做证书钉扎，钉公钥哈希并设过期时间。它的优先级高于 usesCleartextTraffic 全局开关，是官方推荐的网络安全配置方式。</p>
+<p>⑤ <strong>证书过期与域名不匹配的表现与排查</strong>：服务端证书过期时，所有客户端同时报证书校验失败（如 SSLHandshakeException、CertPathValidatorException），App 表现为接口全挂但网页可能因浏览器缓存暂时正常；排查先在浏览器或 openssl s_client 看证书有效期与域名。域名不匹配常见于证书签给了主域名却用 IP 或别名域名访问、或 CDN 配置错位。客户端侧要把这类失败与普通网络错误区分上报，监控里能一眼看出是证书问题还是弱网，避免误判为服务端宕机。</p>
+<div class="highlight"><pre><span></span><code><span class="cm">&lt;!-- res/xml/network_security_config.xml --&gt;</span>
+<span class="nt">&lt;network-security-config&gt;</span>
+<span class="w">    </span><span class="cm">&lt;!-- 默认：禁明文、只信任系统 CA --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;base-config</span><span class="w"> </span><span class="na">cleartextTrafficPermitted=</span><span class="s">"false"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;trust-anchors&gt;</span>
+<span class="w">            </span><span class="nt">&lt;certificates</span><span class="w"> </span><span class="na">src=</span><span class="s">"system"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/trust-anchors&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/base-config&gt;</span>
+<span class="w">    </span><span class="cm">&lt;!-- 仅对个别遗留域名放行明文 --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;domain-config</span><span class="w"> </span><span class="na">cleartextTrafficPermitted=</span><span class="s">"true"</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;domain</span><span class="w"> </span><span class="na">includeSubdomains=</span><span class="s">"true"</span><span class="nt">&gt;</span>legacy.example.com<span class="nt">&lt;/domain&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/domain-config&gt;</span>
+<span class="w">    </span><span class="cm">&lt;!-- 核心域名做证书钉扎：钉 SPKI 公钥哈希，含备份 pin --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;domain-config&gt;</span>
+<span class="w">        </span><span class="nt">&lt;domain</span><span class="w"> </span><span class="na">includeSubdomains=</span><span class="s">"true"</span><span class="nt">&gt;</span>api.example.com<span class="nt">&lt;/domain&gt;</span>
+<span class="w">        </span><span class="nt">&lt;pin-set</span><span class="w"> </span><span class="na">expiration=</span><span class="s">"2027-01-01"</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;pin</span><span class="w"> </span><span class="na">digest=</span><span class="s">"SHA-256"</span><span class="nt">&gt;</span>当前公钥哈希<span class="nt">&lt;/pin&gt;</span>
+<span class="w">            </span><span class="nt">&lt;pin</span><span class="w"> </span><span class="na">digest=</span><span class="s">"SHA-256"</span><span class="nt">&gt;</span>备份公钥哈希<span class="nt">&lt;/pin&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/pin-set&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/domain-config&gt;</span>
+<span class="nt">&lt;/network-security-config&gt;</span>
+<span class="cm">&lt;!-- Manifest 中引用：android:networkSecurityConfig="@xml/network_security_config" --&gt;</span>
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>校验失败就 trust-all 兜底</strong>：这是最危险的写法，等于主动拆掉 HTTPS 防线；失败应断开并上报，自签 CA 要打包证书只信任它一家。
+② <strong>全局开 usesCleartextTraffic 解决单个 http 域名</strong>：一刀切放行所有明文；应迁移 HTTPS，实在不行用 networkSecurityConfig 按域名放行。
+③ <strong>以为上了 HTTPS 就防住中间人</strong>：加密只保证通道保密，证书校验才保证对端身份；校验写错，HTTPS 照样被中间人看光。
+④ <strong>证书过期当成网络故障排查</strong>：证书过期是全量、同时、与网络环境无关的失败；先查证书有效期与域名匹配，别在弱网重试上打转。</p>
+<h3 id="_414">面试官常追问</h3>
+<ul>
+<li>自签名证书的内网服务怎么接入？——把 CA 证书打包进 App，在 networkSecurityConfig 的 trust-anchors 里只信任它（或自定义 TrustManager 只信任该 CA），绝不能 trust-all。</li>
+<li>WebView 加载 http 页面被拦怎么办？——优先把页面与资源迁到 https；暂时改不了的域名用 domain-config 按域名放行，并注意页面内混合内容（https 页引 http 资源）同样会被拦。</li>
+<li>证书快过期了客户端能做什么？——提前监控服务端证书有效期并告警续期；客户端做 Pinning 时预置备份 pin，换证时平滑切换，避免老版本全量断连。</li>
+<li>怎么判断一次失败是证书问题还是弱网？——看异常类型：SSLHandshakeException、证书路径校验失败是证书问题且与网络环境无关；超时、连接重置多为弱网或服务端问题。</li>
+</ul>
 <hr />
 <h1 id="30">附录：高频速记 30 题</h1>
 <blockquote>
@@ -7174,7 +7837,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li><strong>Room 升级怎么做？</strong> —— Migration 定义版本迁移 SQL；破坏性重建只用于开发期。（7.7）</li>
 </ol>
 <hr />
-<h1 id="_378">资料来源</h1>
+<h1 id="_415">资料来源</h1>
 <p>以下为编写本宝典时实际查阅的页面与仓库。题目按“多方印证或有明确出处”筛选；凡标注了公司名的题目均来自对应来源的原文表述，个别来源的“某大厂”说法已按原文口径保留、未擅自指定公司。具体 URL 只列本次实际打开或核实过的页面，其余面经来源按平台口径说明。</p>
 <p><strong>官方文档（版本与行为核对，本次实际查阅）</strong></p>
 <ol>
@@ -7326,8 +7989,21 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <a class="out-q" href="#710-rxjava" data-target="710-rxjava">7.10 RxJava 代码解读：观察者链、操作符、线程切换？</a>
 <a class="out-q" href="#711-lottie-json" data-target="711-lottie-json">7.11 Lottie 代码解读：JSON 解析、动画模型、渲染流程？</a>
 <a class="out-q" href="#712-xx" data-target="712-xx">7.12 面试官问“读过 XX 源码吗”怎么答：从入口类到核心链路的阅读方法？</a>
+<a class="out-chapter" href="#8">第 8 章 网络专题</a>
+<a class="out-q" href="#81-tcp-time_wait" data-target="81-tcp-time_wait">8.1 TCP 为什么三次握手、四次挥手，TIME_WAIT 又在等什么？</a>
+<a class="out-q" href="#82-tcp-udp-quic-udp" data-target="82-tcp-udp-quic-udp">8.2 TCP 和 UDP 怎么选，QUIC 为什么偏偏建在 UDP 之上？</a>
+<a class="out-q" href="#83-http-10-3" data-target="83-http-10-3">8.3 HTTP 从 1.0 到 3 解决了什么，队头阻塞为什么分两层？</a>
+<a class="out-q" href="#84-https-tls" data-target="84-https-tls">8.4 HTTPS 的 TLS 握手在谈什么，为什么数据不用非对称加密？</a>
+<a class="out-q" href="#85-dns" data-target="85-dns">8.5 DNS 解析流程是怎样的？递归查询与迭代查询有什么区别？</a>
+<a class="out-q" href="#86-url" data-target="86-url">8.6 从输入 URL 到页面显示，一次网络请求的完整链路是怎样的？</a>
+<a class="out-q" href="#87-websocketsse" data-target="87-websocketsse">8.7 WebSocket、长轮询、SSE 如何选型？心跳与断线重连怎么设计？</a>
+<a class="out-q" href="#88-tcp" data-target="88-tcp">8.8 TCP 为什么会粘包/拆包？如何解决？</a>
+<a class="out-q" href="#89" data-target="89">8.9 移动端网络优化有哪些抓手：连接复用、预连接、弱网重试、请求调度与断点续传怎么落地？</a>
+<a class="out-q" href="#810-charles-https-ssl-pinning-vpn-http" data-target="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，SSL Pinning 怎么防抓包，VPN 与 HTTP 代理有什么区别？</a>
+<a class="out-q" href="#811-http-okhttp-cache" data-target="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，OkHttp Cache 怎么接入、在拦截器链的什么位置？</a>
+<a class="out-q" href="#812-networksecurityconfig" data-target="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、明文流量与 networkSecurityConfig？</a>
 <a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_378">资料来源</a>
+<a class="out-chapter" href="#_415">资料来源</a>
 </nav>
 </div>
 <script>
