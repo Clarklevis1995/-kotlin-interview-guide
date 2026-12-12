@@ -3,20 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="color-scheme" content="light dark">
 <title>Kotlin 面经宝典（中文版）</title>
 <style>
 :root{
+  color-scheme:light;
   --brand:#3eaf7c; --brand-dark:#2c8a61; --text:#213547; --muted:#6b7280;
   --border:#e5e7eb; --bg:#ffffff; --code-bg:#f6f8fa; --side-bg:#fbfcfd;
+  --link:#2563eb; --surface:#ffffff; --hover-bg:#f3f4f6;
+  --accent-bg:#eef7f2; --accent-bg-hover:#e2f3ea; --accent-border:#bfe6d2;
+  --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
+  --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
+  --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
   --header-h:60px; --side-w:288px; --out-w:248px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.75;overflow-x:hidden;overflow-x:clip}
-a{color:#2563eb;text-decoration:none}
+a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
 /* top bar */
-.topbar{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:100}
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:100}
 .topbar .brand{font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
 .topbar .brand b{color:var(--brand-dark)}
 .topbar .ver{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -26,8 +33,8 @@ a:hover{text-decoration:underline}
 /* book switcher */
 .book-nav{display:flex;gap:4px;margin-left:4px}
 .book-nav a{font-size:13px;color:var(--muted);padding:5px 10px;border-radius:6px;white-space:nowrap}
-.book-nav a:hover{color:var(--text);text-decoration:none;background:#f3f4f6}
-.book-nav a.active{color:var(--brand-dark);background:#eef7f2;font-weight:700}
+.book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
+.book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
 /* layout */
 /* layout: only .content is in normal flow (sidebar/outline are fixed),
    so plain block layout; flex would let .content refuse to shrink below
@@ -37,13 +44,13 @@ a:hover{text-decoration:underline}
 .sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:var(--side-w);background:var(--side-bg);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0 40px;z-index:90}
 .side-title{font-size:17px;font-weight:700;padding:0 20px}
 .side-sub{font-size:12px;color:var(--muted);line-height:1.6;padding:6px 20px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
-.side-quiz{display:block;margin:0 20px 12px;padding:10px 14px;background:#eef7f2;border:1px solid #bfe6d2;border-radius:8px;color:var(--brand-dark);font-weight:700;font-size:13.5px}
-.side-quiz:hover{text-decoration:none;background:#e2f3ea}
+.side-quiz{display:block;margin:0 20px 12px;padding:10px 14px;background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;color:var(--brand-dark);font-weight:700;font-size:13.5px}
+.side-quiz:hover{text-decoration:none;background:var(--accent-bg-hover)}
 .side-group{margin-bottom:6px}
 .side-chapter{display:block;font-size:13.5px;font-weight:700;color:var(--text);padding:8px 20px 4px}
-.side-q{display:block;font-size:13px;color:#4b5563;padding:4px 20px 4px 32px;line-height:1.55}
+.side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
 .side-q:hover{color:var(--brand-dark);text-decoration:none}
-.side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:#eef7f2}
+.side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
 .outline{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--out-w);overflow-y:auto;padding:20px 16px 40px;font-size:13px}
 .outline-title{font-weight:700;font-size:13px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
 .out-chapter{display:block;font-weight:700;color:var(--text);margin-top:12px;font-size:13px}
@@ -60,7 +67,7 @@ a:hover{text-decoration:underline}
 .content p{margin:10px 0}
 .content ul,.content ol{margin:8px 0;padding-left:24px}
 .content li{margin:4px 0}
-.content blockquote{border-left:3px solid var(--brand);background:#f4faf7;margin:14px 0;padding:10px 16px;color:#374151}
+.content blockquote{border-left:3px solid var(--brand);background:var(--quote-bg);margin:14px 0;padding:10px 16px;color:var(--quote-text)}
 .content blockquote p{margin:6px 0}
 .content hr{border:none;border-top:1px solid var(--border);margin:26px 0}
 .content table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;line-height:1.6}
@@ -81,12 +88,12 @@ a:hover{text-decoration:underline}
    way the bare source URL did on the Kotlin page (fix round 3). */
 .content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
 .side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
-.content th,.content td{border:1px solid #d1d5db;padding:7px 10px;text-align:left;vertical-align:top}
-.content th{background:#f9fafb;font-weight:700}
-.content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:#f3f4f6;border-radius:4px;padding:1px 5px}
+.content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
+.content th{background:var(--th-bg);font-weight:700}
+.content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
 .content pre{margin:12px 0;border-radius:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .content pre code{background:none;padding:0;font-size:13px;line-height:1.6}
-.content .highlight pre{background:var(--code-bg);border:1px solid #e8eaed;padding:14px 16px;margin:12px 0;border-radius:8px;overflow-x:auto}
+.content .highlight pre{background:var(--code-bg);border:1px solid var(--code-border);padding:14px 16px;margin:12px 0;border-radius:8px;overflow-x:auto}
 .content .highlight pre code{background:none;padding:0}
 .content img{max-width:100%}
 strong{font-weight:700}
@@ -102,9 +109,9 @@ strong{font-weight:700}
   .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
   .topbar{padding:0 12px}
   .topbar .meta{display:none}
-  .sidebar{transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 24px rgba(0,0,0,.18);width:300px;max-width:85vw}
+  .sidebar{transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 24px var(--shadow);width:300px;max-width:85vw}
   body.side-open .sidebar{transform:translateX(0)}
-  .scrim{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;background:rgba(15,23,42,.45);z-index:80}
+  .scrim{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;background:var(--scrim);z-index:80}
   body.side-open .scrim{display:block}
   .side-q{padding:10px 20px 10px 32px}
   .side-chapter{padding:10px 20px 6px}
@@ -193,7 +200,108 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .highlight .vg { color: #19177C } /* Name.Variable.Global */
 .highlight .vi { color: #19177C } /* Name.Variable.Instance */
 .highlight .vm { color: #19177C } /* Name.Variable.Magic */
-.highlight .il { color: #666 } /* Literal.Number.Integer.Long */</style>
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark){
+
+  :root{
+    color-scheme:dark;
+    --brand:#3eaf7c; --brand-dark:#63d6a4; --text:#e2e8f0; --muted:#9aa7b4;
+    --border:#2c333d; --bg:#15181d; --code-bg:#1e242e; --side-bg:#181c22;
+    --link:#7ab8ff; --surface:#1b1f26; --hover-bg:#242a33;
+    --accent-bg:#1a2f26; --accent-bg-hover:#213b2f; --accent-border:#2c5c44;
+    --side-q:#b6c0cc; --quote-bg:#1a2420; --quote-text:#cbd5e1;
+    --table-border:#39424e; --th-bg:#1f252e; --inline-code-bg:#262d38;
+    --code-border:#2c333d; --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6);
+  }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #6e7681 }
+.highlight { background: #0d1117; color: #E6EDF3 }
+.highlight .c { color: #8B949E; font-style: italic } /* Comment */
+.highlight .err { color: #F85149 } /* Error */
+.highlight .esc { color: #E6EDF3 } /* Escape */
+.highlight .g { color: #E6EDF3 } /* Generic */
+.highlight .k { color: #FF7B72 } /* Keyword */
+.highlight .l { color: #A5D6FF } /* Literal */
+.highlight .n { color: #E6EDF3 } /* Name */
+.highlight .o { color: #FF7B72; font-weight: bold } /* Operator */
+.highlight .x { color: #E6EDF3 } /* Other */
+.highlight .p { color: #E6EDF3 } /* Punctuation */
+.highlight .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.highlight .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.highlight .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #FFA198 } /* Generic.Error */
+.highlight .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.highlight .go { color: #8B949E } /* Generic.Output */
+.highlight .gp { color: #8B949E } /* Generic.Prompt */
+.highlight .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #79C0FF } /* Generic.Subheading */
+.highlight .gt { color: #FF7B72 } /* Generic.Traceback */
+.highlight .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.highlight .kc { color: #79C0FF } /* Keyword.Constant */
+.highlight .kd { color: #FF7B72 } /* Keyword.Declaration */
+.highlight .kn { color: #FF7B72 } /* Keyword.Namespace */
+.highlight .kp { color: #79C0FF } /* Keyword.Pseudo */
+.highlight .kr { color: #FF7B72 } /* Keyword.Reserved */
+.highlight .kt { color: #FF7B72 } /* Keyword.Type */
+.highlight .ld { color: #79C0FF } /* Literal.Date */
+.highlight .m { color: #A5D6FF } /* Literal.Number */
+.highlight .s { color: #A5D6FF } /* Literal.String */
+.highlight .na { color: #E6EDF3 } /* Name.Attribute */
+.highlight .nb { color: #E6EDF3 } /* Name.Builtin */
+.highlight .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.highlight .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.highlight .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.highlight .ni { color: #FFA657 } /* Name.Entity */
+.highlight .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.highlight .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.highlight .nn { color: #FF7B72 } /* Name.Namespace */
+.highlight .nx { color: #E6EDF3 } /* Name.Other */
+.highlight .py { color: #79C0FF } /* Name.Property */
+.highlight .nt { color: #7EE787 } /* Name.Tag */
+.highlight .nv { color: #79C0FF } /* Name.Variable */
+.highlight .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.highlight .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.highlight .w { color: #6E7681 } /* Text.Whitespace */
+.highlight .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.highlight .mf { color: #A5D6FF } /* Literal.Number.Float */
+.highlight .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.highlight .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.highlight .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.highlight .sa { color: #79C0FF } /* Literal.String.Affix */
+.highlight .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.highlight .sc { color: #A5D6FF } /* Literal.String.Char */
+.highlight .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.highlight .sd { color: #A5D6FF } /* Literal.String.Doc */
+.highlight .s2 { color: #A5D6FF } /* Literal.String.Double */
+.highlight .se { color: #79C0FF } /* Literal.String.Escape */
+.highlight .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.highlight .si { color: #A5D6FF } /* Literal.String.Interpol */
+.highlight .sx { color: #A5D6FF } /* Literal.String.Other */
+.highlight .sr { color: #79C0FF } /* Literal.String.Regex */
+.highlight .s1 { color: #A5D6FF } /* Literal.String.Single */
+.highlight .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.highlight .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.highlight .vc { color: #79C0FF } /* Name.Variable.Class */
+.highlight .vg { color: #79C0FF } /* Name.Variable.Global */
+.highlight .vi { color: #79C0FF } /* Name.Variable.Instance */
+.highlight .vm { color: #79C0FF } /* Name.Variable.Magic */
+.highlight .il { color: #A5D6FF } /* Literal.Number.Integer.Long */.highlight{background:var(--code-bg)}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
