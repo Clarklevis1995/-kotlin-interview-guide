@@ -1294,6 +1294,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>startActivity 之后，AMS 做了什么？——校验权限与 Intent 解析、按启动模式与任务栈规则安排任务栈、先调当前 Activity 的 onPause、再通过 Binder 把启动事务发回 App 进程。</li>
 <li>目标 App 进程还没启动时，启动流程有什么不同？——AMS 先让 Zygote fork 新进程，新进程跑 ActivityThread.main、创建 Application、调 Application.onCreate，然后再走正常的 Activity 启动流程。</li>
 <li>为什么 A 启动 B 时，A.onPause 一定在 B.onCreate 之前？——AMS 在派发启动事务前会先让当前 Activity 走 onPause，确保前台状态切换有序；B 的 onCreate 是在 AMS 收到 A 的 onPause 回执（或超时）后才被调起来的。</li>
+<li>同进程启动 Activity，还会走 AMS 吗？——会。所有启动请求都要经 Binder 到 system_server 里的 AMS/ATMS：任务栈与回退栈是全局的，启动模式复用、exported 校验、隐式 Intent 解析、前台状态协调都在系统侧，App 进程自己没有全局视图，也没有权限决定。同进程省掉的只是 Zygote fork 和 Application 创建，Binder 往返和 AMS 决策一步不少；singleTop/singleTask 复用走 onNewIntent 也是 AMS 决策的结果。</li>
 </ul>
 <h2 id="112-taskaffinity-allowtaskreparenting-intent-flag">1.12 taskAffinity 与 allowTaskReparenting？启动模式与 Intent Flag 的关系？</h2>
 <h3 id="_38">简要回答</h3>
