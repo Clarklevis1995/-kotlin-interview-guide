@@ -368,12 +368,13 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <a class="side-q" href="#810-charles-https-ssl-pinning-vpn-http" data-target="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，S…</a>
 <a class="side-q" href="#811-http-okhttp-cache" data-target="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，Ok…</a>
 <a class="side-q" href="#812-networksecurityconfig" data-target="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、…</a>
+<a class="side-q" href="#813-tailscale-nat-derp" data-target="813-tailscale-nat-derp">8.13 Tailscale 的原理是什么</a>
 </div>
 <div class="side-group">
 <a class="side-chapter" href="#30">附录：高频速记 30 题</a>
 </div>
 <div class="side-group">
-<a class="side-chapter" href="#_415">资料来源</a>
+<a class="side-chapter" href="#_418">资料来源</a>
 </div>
 </nav>
 <div class="scrim" id="scrim"></div>
@@ -388,7 +389,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <hr />
 <h2 id="_1">学习路线</h2>
 <blockquote>
-<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 132 道题，而是每道题都能讲清原理、通过追问。</p>
+<p>先把结论放前面：<strong>只会写业务代码不够了。</strong> 高级岗面试既考你对四大组件、UI 渲染、Binder、AMS/WMS 的底层解释能力，也考你能不能把性能治理、ANR 定位、新技术选型放进真实业务讲清楚。这份宝典把牛客、掘金、知乎、GitHub 上的真实高频题按“基础 → 底层 → 治理 → 新技术”的递进串成一条线，目标不是背完 133 道题，而是每道题都能讲清原理、通过追问。</p>
 </blockquote>
 <p><strong>学习原则：每一阶段都要有“能交付的东西”。</strong> 只看题很容易出现一种错觉：名词都认识，面试一追问就卡住。下面的“完成标志”比“看完多少题”更重要：每学完一章，合上书把该章的“简要回答”口述一遍，卡住的地方就是你的缺口。</p>
 <h3 id="ui">第一阶段：基础与 UI，把四大组件和渲染链路练成基本功</h3>
@@ -7155,7 +7156,7 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <h1 id="8">第 8 章 网络专题</h1>
 <h2 id="_378">全景</h2>
 <p>本章是纯粹的网络八股——不依赖 Android 版本，也不依赖某个库的源码，考的是你对“一次请求在网络上到底发生了什么”有没有完整的心智模型。前七章讲的是 App 内部：组件、渲染、进程、框架、性能、新技术、开源库；但高级岗面试里，TCP、HTTP、TLS 这条线几乎必问，而且常和你的项目经验交叉追问：为什么首屏慢、长连接怎么保活、抓包为什么抓不到、弱网下请求怎么重试。答不好这一章，前面讲的性能优化也会显得悬空。</p>
-<p>本章按“传输层 → 应用层 → 移动端落地”的逻辑排布：先讲 TCP 握手挥手与 TCP/UDP 选型（8.1–8.2），再讲 HTTP 演进、TLS 握手、DNS 与完整请求链路（8.3–8.6），然后是长连接与字节流定帧（8.7–8.8），最后落到移动端实战——网络优化、抓包与代理、HTTP 缓存、网络安全（8.9–8.12）。刷的时候注意和第 7 章 OkHttp/Retrofit 源码解读对照：拦截器链、连接池、缓存拦截器在那边是源码，在这边是原理，两边能互相印证，面试时最经得起追问。</p>
+<p>本章按“传输层 → 应用层 → 移动端落地”的逻辑排布：先讲 TCP 握手挥手与 TCP/UDP 选型（8.1–8.2），再讲 HTTP 演进、TLS 握手、DNS 与完整请求链路（8.3–8.6），然后是长连接与字节流定帧（8.7–8.8），最后落到移动端实战——网络优化、抓包与代理、HTTP 缓存、网络安全、Tailscale 组网原理（8.9–8.13）。刷的时候注意和第 7 章 OkHttp/Retrofit 源码解读对照：拦截器链、连接池、缓存拦截器在那边是源码，在这边是原理，两边能互相印证，面试时最经得起追问。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -7224,6 +7225,11 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <td>网络安全</td>
 <td>中间人攻击、证书校验、明文流量</td>
 <td>8.12</td>
+</tr>
+<tr>
+<td>组网与 VPN</td>
+<td>WireGuard、控制/数据平面、NAT 穿透、DERP</td>
+<td>8.13</td>
 </tr>
 </tbody>
 </table></div>
@@ -7799,6 +7805,54 @@ S -&gt; C : Finished                 之后：对称加密应用数据
 <li>证书快过期了客户端能做什么？——提前监控服务端证书有效期并告警续期；客户端做 Pinning 时预置备份 pin，换证时平滑切换，避免老版本全量断连。</li>
 <li>怎么判断一次失败是证书问题还是弱网？——看异常类型：SSLHandshakeException、证书路径校验失败是证书问题且与网络环境无关；超时、连接重置多为弱网或服务端问题。</li>
 </ul>
+<h2 id="813-tailscale-nat-derp">8.13 Tailscale 的原理是什么？控制平面与数据平面分离、NAT 穿透与 DERP 中继怎么配合？</h2>
+<h3 id="_415">简要回答</h3>
+<ol>
+<li><strong>基于 WireGuard 的 mesh VPN</strong>：每台设备分到一个 100.x 虚拟 IP，设备之间点对点直连组网，像在同一局域网；不需要公网 IP，也不需要路由器端口映射。</li>
+<li><strong>控制平面与数据平面分离</strong>：协调服务器只负责身份认证、分发节点公钥与端点信息，不转发用户流量；数据走节点之间的 WireGuard 加密直连。</li>
+<li><strong>NAT 穿透优先、DERP 中继兜底</strong>：先用类似 STUN 的机制发现各自的公网端点，交换后 UDP 打洞直连；打不通就走 DERP 中继，流量仍是端到端加密，中继看不到明文。</li>
+<li><strong>移动端两种接入方式</strong>：系统级走 VpnService 建 TUN 接管全设备流量；内嵌 tsnet 库走 userspace networking，只代理 App 自己的连接，不需要系统 VPN 权限、也不与系统 VPN 冲突。</li>
+</ol>
+<h3 id="_416">详细回答</h3>
+<p><strong>底层原理</strong></p>
+<p>① <strong>数据平面是 WireGuard</strong>：WireGuard 是跑在 UDP 上的 VPN 协议，握手基于 Noise 协议框架，用 Curve25519 做密钥交换，数据用 ChaCha20-Poly1305 加密；密码学套件固定、不做算法协商，少了降级攻击面。它无状态、静默：对未通过认证的包不作任何响应，端口扫描探不到它的存在；公钥即身份，配置里写明每个公钥允许走哪些 IP（allowed IPs），路由与身份绑定。代码量只有几千行量级<!-- 待核实：WireGuard 代码行数的确切口径（常引约 4000 行） -->，易审计、握手快，移动端切换网络时端点变了重新握手即可漫游。</p>
+<p>② <strong>控制平面只做协调</strong>：Tailscale 的协调服务器（coordination server）负责三件事：用 SSO 账号做身份认证、接收节点注册、把 network map（各节点的公钥、当前端点、ACL 策略）下发给每个节点。私钥只在本机生成和保存，从不上传；协调服务器不持有私钥、不转发流量，所以它既看不到流量内容，也不是带宽瓶颈。已有直连不依赖它转发，协调服务器短暂不可用时已组好的网还能继续用，只是新节点加不进来、端点变化更新不了。</p>
+<p>③ <strong>NAT 穿透：发现端点再打洞</strong>：家里和公司网络里的设备大多在 NAT 后面，没有公网地址。节点先用类似 STUN 的机制探出自己经 NAT 映射后的公网端点（IP 与端口），上报协调服务器；协调服务器把双方端点互换后，两边同时向对方的公网端点发 UDP 包，在各自 NAT 上打出映射洞，WireGuard 握手包就能穿过去建立直连。大多数锥形 NAT 可以这样穿；对称型 NAT 每次出站映射端口都变、或防火墙严格限制 UDP 时，打洞会失败。</p>
+<p>④ <strong>DERP 中继兜底</strong>：打不通时流量改走 DERP（Detour Encrypted Routing Protocol）中继节点转发，DERP 节点分布在全球多地、就近接入。关键是中继转发的是 WireGuard 加密后的包，DERP 看不到明文，只能看到加密流量在两个节点间流动；DERP 连接走 TCP 443（HTTPS），严格防火墙和只放行 Web 流量的网络也能连通。代价是绕路带来的延迟和中继带宽上限。连接建立初期也常先走 DERP 保通、同时持续尝试打洞，直连成功后自动切换过去。</p>
+<p>⑤ <strong>MagicDNS 与 ACL</strong>：组网后每台设备有 100.x 虚拟 IP（取自运营商级 NAT 保留段），MagicDNS 进一步给设备名做解析，用设备名就能访问，不用记 IP。访问控制基于身份而非 IP：ACL 策略按 SSO 用户、用户组或设备标签定义谁能访问谁的哪些端口，默认同一 tailnet 内全通，可按需收紧到最小权限；这比传统 VPN 按网段放行细得多。</p>
+<p>⑥ <strong>与传统 VPN、自建 WireGuard 的区别，及移动端接入</strong>：传统 VPN 是星型拓扑，所有流量先回中心网关再转发，绕路、单点、网关带宽是瓶颈；Tailscale 是 mesh 点对点，延迟取决于两台设备之间的直达路径。自建 WireGuard 协议本身没问题，痛在运维：密钥要手动分发、设备 IP 变了要改配置、NAT 穿透要自己想办法——Tailscale 把这些脏活交给协调服务器自动完成。移动端接入有两条路：系统级用 VpnService 建 TUN 接口（见 8.10），全设备流量进 tailnet，但 Android 同一时间只能有一个系统 VPN，会和别的 VPN 冲突；内嵌 tsnet 库走 userspace networking，在 App 进程内跑协议栈，只把 App 自己的连接送进 tailnet，不需要 VPN 权限、不冲突，适合远程连接、设备互联类 App 内嵌组网，代价是只有本 App 流量受益。局限也要讲清：依赖协调服务器（可用开源 headscale 自建替代）、走 DERP 时延迟与带宽受限、企业网络封 UDP 时只能靠 443 中继兜底。</p>
+<div class="highlight"><pre><span></span><code>Tailscale 连接建立流程：
+  设备 A、B 分别登录协调服务器（SSO 身份认证，私钥只在本机）
+  协调服务器下发 network map：对方公钥、端点、ACL
+  A、B 用 STUN 类机制发现各自公网端点，经协调服务器互换
+  双方同时向对方端点发 UDP 包打洞 ──▶ WireGuard 握手直连（数据平面）
+  打洞失败 ──▶ 走 DERP 中继转发（仍是 WireGuard 加密，中继看不到明文）
+  持续尝试打洞，直连成功后自动从 DERP 切换到直连
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 自建 WireGuard 需要手动维护的配置（每台设备一份，IP 变了就要改）</span>
+<span class="k">[Interface]</span>
+<span class="na">PrivateKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">本机私钥</span>
+<span class="na">Address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10.0.0.2/24</span>
+<span class="k">[Peer]</span>
+<span class="na">PublicKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">对方公钥</span>
+<span class="na">AllowedIPs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">10.0.0.1/32</span>
+<span class="na">Endpoint</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">对方公网IP:51820</span><span class="w">   </span><span class="c1"># 对方没公网 IP / 在 NAT 后面就填不出来</span>
+<span class="c1"># Tailscale 把密钥分发、端点发现、NAT 穿透都自动化，登录账号即可组网</span>
+</code></pre></div>
+
+<p><strong>易错点</strong></p>
+<p>① <strong>以为流量经 Tailscale 服务器转发</strong>：协调服务器只分发公钥与端点、不转发流量；只有直连失败时才走 DERP 中继，且转发的是加密包。把 Tailscale 说成"所有流量过它的服务器"是典型错误。
+② <strong>以为它和传统 VPN 一样改默认路由</strong>：默认只组内网、只路由 100.x 段，正常上网流量不进隧道；要全流量出口得显式指定 exit node。
+③ <strong>以为内嵌 tsnet 也要 VPN 权限</strong>：tsnet 是 userspace networking，不建 TUN、不走 VpnService，与系统 VPN 可共存；需要系统 VPN 权限的是全设备流量模式。
+④ <strong>以为 NAT 穿透万能</strong>：对称型 NAT 与封 UDP 的网络打不通，只能走 DERP，延迟明显变大；连接慢时先确认当前是直连还是中继，再谈优化。</p>
+<h3 id="_417">面试官常追问</h3>
+<ul>
+<li>协调服务器被攻破或宕机会怎样？——它不持有私钥、不转发流量，攻破也拿不到流量明文，最多影响节点发现与策略下发；宕机时已建立的直连继续工作，新节点无法加入、端点变化无法更新。</li>
+<li>为什么选 WireGuard 而不是 OpenVPN/IPsec？——代码量小易审计、握手快、密码学套件固定无协商降级面、UDP 无状态静默探不到端口，移动端频繁切换网络时重新握手即可漫游。</li>
+<li>Exit node 是什么？——把某台设备设为出口节点，其他设备把默认路由指向它、经它上网，效果类似传统 VPN 的全流量模式；默认不开，Tailscale 默认只组内网。</li>
+<li>远程连接类 App 为什么适合内嵌它？——免公网 IP、免端口映射，NAT 后面的家里设备也能直连；tsnet 内嵌不占系统 VPN 槽位、不需要用户开 VPN 权限，App 内完成组网。</li>
+</ul>
 <hr />
 <h1 id="30">附录：高频速记 30 题</h1>
 <blockquote>
@@ -7837,7 +7891,7 @@ S -&gt; C : Finished                 之后：对称加密应用数据
 <li><strong>Room 升级怎么做？</strong> —— Migration 定义版本迁移 SQL；破坏性重建只用于开发期。（7.7）</li>
 </ol>
 <hr />
-<h1 id="_415">资料来源</h1>
+<h1 id="_418">资料来源</h1>
 <p>以下为编写本宝典时实际查阅的页面与仓库。题目按“多方印证或有明确出处”筛选；凡标注了公司名的题目均来自对应来源的原文表述，个别来源的“某大厂”说法已按原文口径保留、未擅自指定公司。具体 URL 只列本次实际打开或核实过的页面，其余面经来源按平台口径说明。</p>
 <p><strong>官方文档（版本与行为核对，本次实际查阅）</strong></p>
 <ol>
@@ -8002,8 +8056,9 @@ S -&gt; C : Finished                 之后：对称加密应用数据
 <a class="out-q" href="#810-charles-https-ssl-pinning-vpn-http" data-target="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，SSL Pinning 怎么防抓包，VPN 与 HTTP 代理有什么区别？</a>
 <a class="out-q" href="#811-http-okhttp-cache" data-target="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，OkHttp Cache 怎么接入、在拦截器链的什么位置？</a>
 <a class="out-q" href="#812-networksecurityconfig" data-target="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、明文流量与 networkSecurityConfig？</a>
+<a class="out-q" href="#813-tailscale-nat-derp" data-target="813-tailscale-nat-derp">8.13 Tailscale 的原理是什么？控制平面与数据平面分离、NAT 穿透与 DERP 中继怎么配合？</a>
 <a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_415">资料来源</a>
+<a class="out-chapter" href="#_418">资料来源</a>
 </nav>
 </div>
 <script>
