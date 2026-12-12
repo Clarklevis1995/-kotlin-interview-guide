@@ -203,6 +203,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
   <nav class="book-nav" aria-label="切换宝典">
     <a href="index.html" class="active">Kotlin</a>
     <a href="android.html">Android</a>
+    <a href="java.html">Java</a>
   </nav>
   <span class="spacer"></span>
   <span class="meta">正文 100 道 + 附录速记 30 道</span>
@@ -211,7 +212,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <nav class="sidebar" id="sidebar" aria-label="章节导航">
 <div class="side-title">Kotlin 面经宝典</div>
 <div class="side-sub">中文版 · Kotlin 1.9+ / 2.x<br>正文 100 道 + 附录速记 30 道</div>
-<a class="side-quiz" href="kotlin-quiz.html">选择题自测 · 130 道 →</a>
+<a class="side-quiz" href="kotlin-quiz.html">选择题自测 · 390 道 →</a>
 <a class="side-chapter" href="#_1" data-target="_1">学习路线</a>
 <div class="side-group">
 <a class="side-chapter" href="#1-kotlin">第 1 章 Kotlin 基础与语法</a>
@@ -3257,10 +3258,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <p><strong>易错点</strong></p>
 <p>① <strong>StateFlow</strong> 的去重用 <code>equals</code>：数据类改了一个字段才会发射。
-② 状态是个 <code>List</code> 时，每次 <code>toList()</code> 产生新对象就会发射，即使内容相同——大列表频繁更新时要注意。</p>
+② 状态是个 <code>List</code> 时，<code>List</code> 的 <code>equals</code> 按内容比较：<code>toList()</code> 复制出内容相同的新列表时 <code>equals</code> 相等，不会发射；只有内容变了才会发射。真正要注意的是别原地改同一个列表再赋值——引用没变、<code>equals</code> 相等，同样不发射。</p>
 <h3 id="_241">面试官常追问</h3>
 <ul>
-<li>为什么大列表频繁更新时 <code>StateFlow</code> 会反复发射？——<code>List</code> 每次 <code>toList()</code> 产生新对象，<code>equals</code> 不等就发射，即使内容相同。</li>
+<li><code>List</code> 内容不变时 <code>toList()</code> 会发射吗？——不会。<code>List</code> 的 <code>equals</code> 按内容比较，<code>toList()</code> 复制出内容相同的新列表时相等，不发射；只有内容变了才发射。</li>
 <li>多线程同时 <code>update</code> 会丢更新吗？——不会，<code>update</code> 是 <strong>CAS</strong> 循环，失败重试。</li>
 </ul>
 <h2 id="529-flow-flow-emit-collect">5.29 Flow 面试题：<code>flow {}</code> 里能调 <code>emit</code> 之外的挂起函数吗？<code>collect</code> 是挂起函数吗？</h2>
