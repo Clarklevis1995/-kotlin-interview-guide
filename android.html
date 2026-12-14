@@ -16,7 +16,7 @@
   --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
   --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
   --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
-  --header-h:60px; --side-w:288px; --out-w:248px;
+  --header-h:60px; --side-w:288px;
 }
 /* manual light must also pin scrollbars/form controls to light */
 html[data-theme="light"]{color-scheme:light}
@@ -39,7 +39,7 @@ a:hover{text-decoration:underline}
 .book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
 .book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
 /* layout */
-/* layout: only .content is in normal flow (sidebar/outline are fixed),
+/* layout: only .content is in normal flow (the sidebar is fixed),
    so plain block layout; flex would let .content refuse to shrink below
    its widest unbreakable token (long source URLs) and push the whole
    page wider than the phone screen. */
@@ -59,14 +59,12 @@ a:hover{text-decoration:underline}
 .side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
 .side-q:hover{color:var(--brand-dark);text-decoration:none}
 .side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
-.outline{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--out-w);overflow-y:auto;padding:20px 16px 40px;font-size:13px}
-.outline-title{font-weight:700;font-size:13px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.out-chapter{display:block;font-weight:700;color:var(--text);margin-top:12px;font-size:13px}
-.out-q{display:block;color:var(--muted);padding:3px 0 3px 12px;line-height:1.55}
-.out-q:hover{color:var(--brand-dark);text-decoration:none}
-.out-q.active{color:var(--brand-dark);font-weight:600}
-/* content */
-.content{margin:var(--header-h) var(--out-w) 0 var(--side-w);padding:28px 48px 80px;max-width:860px}
+/* content: widened and centered in the space right of the sidebar now
+   that the duplicate right outline is gone. The calc() left margin adds
+   half the leftover width (never negative) on top of the sidebar width,
+   so the column centers instead of hugging the sidebar with a blank
+   strip on the right. Mobile (<=900px) resets margin-left to 0 below. */
+.content{margin:var(--header-h) auto 0 calc(var(--side-w) + max(0px,(100% - var(--side-w) - 1020px)/2));padding:28px 48px 80px;max-width:1020px}
 .content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px}
 .content h1:first-child{margin-top:0}
 .content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px}
@@ -95,7 +93,7 @@ a:hover{text-decoration:underline}
    unbreakable 53-char run, and on a phone it widens the whole page the same
    way the bare source URL did on the Kotlin page (fix round 3). */
 .content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
-.side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
+.side-q,.side-chapter{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:var(--th-bg);font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
@@ -109,10 +107,6 @@ strong{font-weight:700}
 .scrim{display:none}
 .sidebar{-webkit-overflow-scrolling:touch}
 /* narrow screens */
-@media (max-width:1240px){
-  .outline{display:none}
-  .content{margin-right:0}
-}
 @media (max-width:900px){
   .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
   .topbar{padding:0 12px}
@@ -8614,163 +8608,6 @@ S -&gt; C : Finished                 之后：对称加密应用数据
 <li>各开源库官方仓库（第 7 章源码路径核对）：square/okhttp、square/retrofit、bumptech/glide、coil-kt/coil、square/leakcanary、greenrobot/EventBus、androidx Room、Tencent/MMKV、google/dagger、ReactiveX/RxJava、airbnb/lottie-android——https://github.com/square/okhttp 等（类名与包名以对应仓库 2025–2026 年主流版本为准）</li>
 </ol>
 </main>
-<nav class="outline" id="outline" aria-label="本页目录">
-<div class="outline-title">本页目录</div>
-<a class="out-chapter" href="#_1" data-target="_1">学习路线</a>
-<a class="out-chapter" href="#1-android">第 1 章 Android 基础与四大组件</a>
-<a class="out-q" href="#11-activity-oncreateonstartonresumeonpauseonstopondestroy" data-target="11-activity-oncreateonstartonresumeonpauseonstopondestroy">1.1 Activity 生命周期完整流程？onCreate/onStart/onResume/onPause/onStop/onDestroy 各自适合做什么？</a>
-<a class="out-q" href="#12-activity-standardsingletopsingletasksingleinstance" data-target="12-activity-standardsingletopsingletasksingleinstance">1.2 Activity 启动模式四种（standard/singleTop/singleTask/singleInstance）与任务栈？</a>
-<a class="out-q" href="#13-fragment-activity-fragment-setmaxlifecycle" data-target="13-fragment-activity-fragment-setmaxlifecycle">1.3 Fragment 生命周期与 Activity 的关系？Fragment 懒加载与 setMaxLifecycle？</a>
-<a class="out-q" href="#14-service-startservicebindservice" data-target="14-service-startservicebindservice">1.4 Service 两种启动方式（startService/bindService）与生命周期？前台服务与后台限制？</a>
-<a class="out-q" href="#15-broadcastreceiver-vs" data-target="15-broadcastreceiver-vs">1.5 BroadcastReceiver 静态注册 vs 动态注册？有序广播与粘性广播？</a>
-<a class="out-q" href="#16-contentprovider" data-target="16-contentprovider">1.6 ContentProvider 的作用与原理？为什么跨进程共享数据用它？</a>
-<a class="out-q" href="#17-intent-vs-intent-filter" data-target="17-intent-vs-intent-filter">1.7 Intent 显式 vs 隐式？intent-filter 匹配规则？</a>
-<a class="out-q" href="#18-context-activity-context-application-context" data-target="18-context-activity-context-application-context">1.8 Context 有几种？Activity Context 与 Application Context 的区别与误用？</a>
-<a class="out-q" href="#19-onsaveinstancestate-onrestoreinstancestate" data-target="19-onsaveinstancestate-onrestoreinstancestate">1.9 onSaveInstanceState 与 onRestoreInstanceState？旋转屏幕数据如何保存？</a>
-<a class="out-q" href="#110-activity-fragment-fragment" data-target="110-activity-fragment-fragment">1.10 Activity 与 Fragment 通信方式？Fragment 间通信？</a>
-<a class="out-q" href="#111-activity-startactivity-ams-4" data-target="111-activity-startactivity-ams-4">1.11 启动 Activity 的流程中，startActivity 之后发生了什么？（讲到 AMS 层面即可，深的留给第 4 章）</a>
-<a class="out-q" href="#112-taskaffinity-allowtaskreparenting-intent-flag" data-target="112-taskaffinity-allowtaskreparenting-intent-flag">1.12 taskAffinity 与 allowTaskReparenting？启动模式与 Intent Flag 的关系？</a>
-<a class="out-q" href="#113-uiviewrootimpl" data-target="113-uiviewrootimpl">1.13 为什么不能在子线程更新 UI？ViewRootImpl 的检查机制？</a>
-<a class="out-q" href="#114-application-oncreate-application" data-target="114-application-oncreate-application">1.14 Application 的作用与 onCreate 时机？多进程下 Application 会创建几次？</a>
-<a class="out-chapter" href="#2-ui">第 2 章 UI 与渲染机制</a>
-<a class="out-q" href="#21-view-measurelayoutdraw" data-target="21-view-measurelayoutdraw">2.1 View 绘制流程：measure/layout/draw 各自做了什么？</a>
-<a class="out-q" href="#22-measurespec-unspecifiedexactlyat_most" data-target="22-measurespec-unspecifiedexactlyat_most">2.2 MeasureSpec 三种模式（UNSPECIFIED/EXACTLY/AT_MOST）？</a>
-<a class="out-q" href="#23-view-onmeasureonlayoutondraw" data-target="23-view-onmeasureonlayoutondraw">2.3 自定义 View 的步骤？onMeasure/onLayout/onDraw 注意事项？</a>
-<a class="out-q" href="#24-dispatchtoucheventonintercepttoucheventontouchevent" data-target="24-dispatchtoucheventonintercepttoucheventontouchevent">2.4 事件分发机制：dispatchTouchEvent/onInterceptTouchEvent/onTouchEvent 返回值含义？</a>
-<a class="out-q" href="#25-view" data-target="25-view">2.5 View 的滑动冲突怎么解决？内外滑动冲突？</a>
-<a class="out-q" href="#26-recyclerview-listview" data-target="26-recyclerview-listview">2.6 RecyclerView 与 ListView 的区别？复用机制（四级缓存）？</a>
-<a class="out-q" href="#27-recyclerview-notifyitemchanged-vs-diffutil" data-target="27-recyclerview-notifyitemchanged-vs-diffutil">2.7 RecyclerView 局部刷新：notifyItemChanged vs DiffUtil？</a>
-<a class="out-q" href="#28-view-viewstubmergeinclude" data-target="28-view-viewstubmergeinclude">2.8 View 的绘制优化：过度绘制、布局层级、ViewStub、merge、include？</a>
-<a class="out-q" href="#29-surfaceviewtextureviewsurface-surfaceview" data-target="29-surfaceviewtextureviewsurface-surfaceview">2.9 SurfaceView/TextureView/Surface 的区别？视频播放为什么用 SurfaceView？</a>
-<a class="out-q" href="#210-windowwindowmanagerdecorviewviewrootimpl" data-target="210-windowwindowmanagerdecorviewviewrootimpl">2.10 窗口机制：Window、WindowManager、DecorView、ViewRootImpl 的关系？</a>
-<a class="out-q" href="#211-invalidatepostinvalidaterequestlayout" data-target="211-invalidatepostinvalidaterequestlayout">2.11 invalidate、postInvalidate、requestLayout 的区别？</a>
-<a class="out-q" href="#212-canvas" data-target="212-canvas">2.12 Canvas 与硬件加速？硬件加速的限制？</a>
-<a class="out-q" href="#213-view" data-target="213-view">2.13 View 的动画：补间动画、属性动画、帧动画的区别与原理？</a>
-<a class="out-q" href="#214-recyclerview" data-target="214-recyclerview">2.14 RecyclerView 滑动卡顿怎么定位与优化？</a>
-<a class="out-q" href="#215-viewgroup-onmeasure-onlayout" data-target="215-viewgroup-onmeasure-onlayout">2.15 自定义 ViewGroup 的 onMeasure 与 onLayout 实现要点？</a>
-<a class="out-q" href="#216-view-setvisibility-remove-viewgone-measure" data-target="216-view-setvisibility-remove-viewgone-measure">2.16 View 的 setVisibility 与 remove 的区别？View.GONE 还会 measure 吗？</a>
-<a class="out-chapter" href="#3">第 3 章 线程、进程与通信</a>
-<a class="out-q" href="#31-handlerloopermessagequeue" data-target="31-handlerloopermessagequeue">3.1 Handler/Looper/MessageQueue 的工作原理？</a>
-<a class="out-q" href="#32-looper" data-target="32-looper">3.2 主线程 Looper 为什么不会阻塞/卡死？（死循环问题）</a>
-<a class="out-q" href="#33-handler-weakreference" data-target="33-handler-weakreference">3.3 Handler 内存泄漏的原因与解决（静态内部类 + WeakReference）？</a>
-<a class="out-q" href="#34-messagemessagequeueidlehandlersyncbarrier" data-target="34-messagemessagequeueidlehandlersyncbarrier">3.4 Message、MessageQueue、IdleHandler、同步屏障（SyncBarrier）与异步消息？</a>
-<a class="out-q" href="#35-threadpoolexecutor" data-target="35-threadpoolexecutor">3.5 线程池四种类型与 ThreadPoolExecutor 核心参数？</a>
-<a class="out-q" href="#36-binder-android-binder-socket" data-target="36-binder-android-binder-socket">3.6 Binder 机制：为什么 Android 用 Binder 而不是 Socket/管道？</a>
-<a class="out-q" href="#37-binder-servicemanager" data-target="37-binder-servicemanager">3.7 Binder 通信流程：ServiceManager、驱动、一次拷贝？</a>
-<a class="out-q" href="#38-aidl" data-target="38-aidl">3.8 AIDL 的原理与使用？跨进程调用的注意事项？</a>
-<a class="out-q" href="#39-application-sp" data-target="39-application-sp">3.9 多进程：为什么用多进程？多进程的坑（静态变量、Application 多次创建、SP）？</a>
-<a class="out-q" href="#310-binderaidlmessengercontentprovidersocket" data-target="310-binderaidlmessengercontentprovidersocket">3.10 进程间通信方式对比：Binder、AIDL、Messenger、ContentProvider、Socket、文件？</a>
-<a class="out-q" href="#311" data-target="311">3.11 协程与线程的关系？协程挂起与线程阻塞的区别？</a>
-<a class="out-q" href="#312-threadlocal-looper" data-target="312-threadlocal-looper">3.12 ThreadLocal 的原理与用途？Looper 里怎么用？</a>
-<a class="out-q" href="#313-handlerrunonuithreadlivedatachannelflow" data-target="313-handlerrunonuithreadlivedatachannelflow">3.13 线程间通信：Handler、runOnUiThread、LiveData、Channel/Flow？</a>
-<a class="out-q" href="#314-intentserviceworkmanager" data-target="314-intentserviceworkmanager">3.14 IntentService/WorkManager 与后台任务？</a>
-<a class="out-chapter" href="#4">第 4 章 框架与系统原理</a>
-<a class="out-q" href="#41" data-target="41">4.1 应用启动流程：点击图标到首屏经历了什么？（冷启动）</a>
-<a class="out-q" href="#42-activity-amsactivitythreadinstrumentation" data-target="42-activity-amsactivitythreadinstrumentation">4.2 Activity 启动流程：AMS、ActivityThread、Instrumentation？</a>
-<a class="out-q" href="#43-amsactivitymanagerservice" data-target="43-amsactivitymanagerservice">4.3 AMS（ActivityManagerService）的作用？</a>
-<a class="out-q" href="#44-wmswindowmanagerservice" data-target="44-wmswindowmanagerservice">4.4 WMS（WindowManagerService）的作用？窗口如何添加？</a>
-<a class="out-q" href="#45-servicemanager" data-target="45-servicemanager">4.5 系统服务是怎么注册与获取的？ServiceManager？</a>
-<a class="out-q" href="#46-binder-mmap" data-target="46-binder-mmap">4.6 Binder 驱动层：mmap 一次拷贝的原理？</a>
-<a class="out-q" href="#47-zygote" data-target="47-zygote">4.7 Zygote 进程的作用？为什么孵化应用进程？</a>
-<a class="out-q" href="#48-systemserver" data-target="48-systemserver">4.8 SystemServer 启动了哪些服务？</a>
-<a class="out-q" href="#49-fork" data-target="49-fork">4.9 应用进程启动：fork 之后做了什么？</a>
-<a class="out-q" href="#410-16kb-page-size" data-target="410-16kb-page-size">4.10 16KB page size 是什么？为什么要适配？怎么适配与验证？</a>
-<a class="out-q" href="#411-windowsizeclassactivity-embedding" data-target="411-windowsizeclassactivity-embedding">4.11 折叠屏/大屏适配：WindowSizeClass、自适应布局、Activity Embedding？</a>
-<a class="out-q" href="#412-targetsdkversioncompilesdkversionminsdkversion" data-target="412-targetsdkversioncompilesdkversionminsdkversion">4.12 targetSdkVersion、compileSdkVersion、minSdkVersion 的区别与影响？</a>
-<a class="out-q" href="#413-android-15api-35edge-to-edge-16kb" data-target="413-android-15api-35edge-to-edge-16kb">4.13 Android 15（API 35）值得注意的变化？（edge-to-edge 强制、16KB、前台服务收紧）</a>
-<a class="out-q" href="#414-android-16api-36edge-to-edge" data-target="414-android-16api-36edge-to-edge">4.14 Android 16（API 36）值得注意的变化？（edge-to-edge 无退出、预测式返回、大屏方向限制）</a>
-<a class="out-q" href="#415" data-target="415">4.15 权限模型演变：运行时权限、分区存储、后台启动限制？</a>
-<a class="out-q" href="#416-apk" data-target="416-apk">4.16 应用签名与安装流程？APK 结构？</a>
-<a class="out-chapter" href="#5">第 5 章 性能优化与稳定性</a>
-<a class="out-q" href="#51" data-target="51">5.1 启动优化：冷启动耗时构成与优化手段（启动器、延迟初始化、异步、启动页）？</a>
-<a class="out-q" href="#52-adbsystraceperfettomacrobenchmark" data-target="52-adbsystraceperfettomacrobenchmark">5.2 启动耗时怎么测量？adb、Systrace、Perfetto、Macrobenchmark？</a>
-<a class="out-q" href="#53-leakcanarymathprof" data-target="53-leakcanarymathprof">5.3 内存泄漏常见场景与排查（LeakCanary、MAT、hprof）？</a>
-<a class="out-q" href="#54-bitmaplrucacheontrimmemorylow-memory-killer" data-target="54-bitmaplrucacheontrimmemorylow-memory-killer">5.4 内存优化：Bitmap、LruCache、onTrimMemory、low memory killer？</a>
-<a class="out-q" href="#55-choreographersystraceperfetto" data-target="55-choreographersystraceperfetto">5.5 卡顿/掉帧定位：Choreographer、Systrace/Perfetto、帧耗时分析？</a>
-<a class="out-q" href="#56-anr-anr-traces" data-target="56-anr-anr-traces">5.6 ANR 治理：ANR 原理、traces 文件怎么看、常见成因、治理与验证闭环？</a>
-<a class="out-q" href="#57-anr-traces" data-target="57-anr-traces">5.7 线上 ANR 定位：如何从 traces 定位到线程、类、方法？</a>
-<a class="out-q" href="#58-crash-buglytombstonenative" data-target="58-crash-buglytombstonenative">5.8 Crash 治理：崩溃率指标、Bugly、tombstone/native 崩溃定位？</a>
-<a class="out-q" href="#59-so-r8app-bundle" data-target="59-so-r8app-bundle">5.9 包体积优化：资源、so、代码混淆 R8、App Bundle？</a>
-<a class="out-q" href="#510-wakelockjobschedulerworkmanager" data-target="510-wakelockjobschedulerworkmanager">5.10 耗电优化：WakeLock、JobScheduler、WorkManager、后台限制？</a>
-<a class="out-q" href="#511" data-target="511">5.11 网络性能优化：请求合并、缓存、预加载、弱网？</a>
-<a class="out-q" href="#512-asynclayoutinflater" data-target="512-asynclayoutinflater">5.12 布局性能：层级、过度绘制、异步布局 AsyncLayoutInflater？</a>
-<a class="out-q" href="#513-gc-gc" data-target="513-gc-gc">5.13 GC 与内存抖动：频繁 GC 的原因与优化？</a>
-<a class="out-q" href="#514-anr" data-target="514-anr">5.14 性能监控体系：线上指标（启动、卡顿、ANR、崩溃）怎么建？</a>
-<a class="out-q" href="#515-cpu" data-target="515-cpu">5.15 低端机优化：内存、CPU、包体积的取舍？</a>
-<a class="out-q" href="#516" data-target="516">5.16 大图/长列表滑动卡顿专项：预加载、复用、解码、异步？</a>
-<a class="out-chapter" href="#6">第 6 章 新技术</a>
-<a class="out-q" href="#61-jetpack-compose-ui" data-target="61-jetpack-compose-ui">6.1 Jetpack Compose 的声明式 UI 与重组机制？</a>
-<a class="out-q" href="#62-compose-staterememberderivedstateofstateflow" data-target="62-compose-staterememberderivedstateofstateflow">6.2 Compose 状态管理：State、remember、derivedStateOf、StateFlow？</a>
-<a class="out-q" href="#63-compose-stableimmutablederivedstateofkey" data-target="63-compose-stableimmutablederivedstateofkey">6.3 Compose 性能优化：稳定性（stable/immutable）、重组范围、derivedStateOf、key？</a>
-<a class="out-q" href="#64-kmpcmp-expectactual-flutter" data-target="64-kmpcmp-expectactual-flutter">6.4 KMP/CMP 跨端：共享逻辑、expect/actual、与 Flutter 的对比？</a>
-<a class="out-q" href="#65-ai-agentagent-mcp" data-target="65-ai-agentagent-mcp">6.5 AI 端侧与 Agent：端侧推理、Agent 架构、MCP？</a>
-<a class="out-q" href="#66" data-target="66">6.6 隐私合规：分区存储、照片选择器、权限最小化、隐私合规检查点？</a>
-<a class="out-q" href="#67-perfetto-perfetto-vs-systracemacrobenchmarkbaseline-profiles" data-target="67-perfetto-perfetto-vs-systracemacrobenchmarkbaseline-profiles">6.7 Perfetto 与新版性能工具：Perfetto vs Systrace、Macrobenchmark、Baseline Profiles？</a>
-<a class="out-q" href="#68-baseline-profiles" data-target="68-baseline-profiles">6.8 Baseline Profiles 与启动优化？</a>
-<a class="out-q" href="#69-android-1516-api" data-target="69-android-1516-api">6.9 Android 15/16 新 API 与行为变化在面试里怎么讲？</a>
-<a class="out-q" href="#610-android-16" data-target="610-android-16">6.10 折叠屏与桌面模式（Android 16 桌面窗口）？</a>
-<a class="out-q" href="#611-onbackinvokedcallback" data-target="611-onbackinvokedcallback">6.11 预测式返回手势与 OnBackInvokedCallback？</a>
-<a class="out-q" href="#612-material-3-expressive" data-target="612-material-3-expressive">6.12 Material 3 Expressive 与新版设计语言？</a>
-<a class="out-q" href="#613-expectactual-source-set" data-target="613-expectactual-source-set">6.13 expect/actual 机制与 source set 结构？</a>
-<a class="out-q" href="#614-kotlinnative-ios" data-target="614-kotlinnative-ios">6.14 Kotlin/Native 内存模型与 iOS 互操作？</a>
-<a class="out-q" href="#615-kmp-flow-suspendflow-swift" data-target="615-kmp-flow-suspendflow-swift">6.15 KMP + 协程/Flow 跨端：suspend、Flow 在 Swift 侧怎么消费？</a>
-<a class="out-q" href="#616-kmp-ktorkotlinxserializationsqldelight" data-target="616-kmp-ktorkotlinxserializationsqldelight">6.16 KMP 网络与数据层：Ktor、kotlinx.serialization、SQLDelight？</a>
-<a class="out-q" href="#617-kmp-koinviewmodel" data-target="617-kmp-koinviewmodel">6.17 KMP 依赖注入与共享架构：Koin、ViewModel 归属？</a>
-<a class="out-q" href="#618-ios-frameworkxcframeworkcocoapodsspm" data-target="618-ios-frameworkxcframeworkcocoapodsspm">6.18 iOS 端集成与发布：Framework/XCFramework、CocoaPods/SPM、包体积？</a>
-<a class="out-q" href="#619-kmp-gradle-multiplatform-plugintargetscinterop" data-target="619-kmp-gradle-multiplatform-plugintargetscinterop">6.19 KMP 构建与 Gradle 配置：multiplatform plugin、targets、cinterop？</a>
-<a class="out-q" href="#620-cmp-ui" data-target="620-cmp-ui">6.20 CMP 共享 UI 的边界与实战差异？</a>
-<a class="out-q" href="#621-kmp" data-target="621-kmp">6.21 KMP 落地策略与常见踩坑？</a>
-<a class="out-q" href="#622-kmp" data-target="622-kmp">6.22 KMP 选型决策：什么时候该用、什么时候不该用？</a>
-<a class="out-q" href="#623-gradle" data-target="623-gradle">6.23 Gradle 构建生命周期三阶段：初始化、配置、执行？</a>
-<a class="out-q" href="#624-gradle-dependsonmustrunaftershouldrunafterfinalizedby" data-target="624-gradle-dependsonmustrunaftershouldrunafterfinalizedby">6.24 Gradle 任务依赖与执行顺序：dependsOn、mustRunAfter、shouldRunAfter、finalizedBy 的区别？</a>
-<a class="out-q" href="#625-gradle-plugin-extensiontask" data-target="625-gradle-plugin-extensiontask">6.25 Gradle 插件开发：Plugin 接口、Extension、Task 注册？</a>
-<a class="out-q" href="#626-gradle-up-to-date-build-cacheconfiguration-cache" data-target="626-gradle-up-to-date-build-cacheconfiguration-cache">6.26 Gradle 增量构建与缓存：up-to-date 检查、build cache、configuration cache？</a>
-<a class="out-q" href="#627-asm-classreader-classwriter-classvisitor" data-target="627-asm-classreader-classwriter-classvisitor">6.27 ASM 字节码插桩原理：ClassReader / ClassWriter / ClassVisitor？</a>
-<a class="out-q" href="#628-agp-transform-api-agp-instrumentation-api-asm-api-transform" data-target="628-agp-transform-api-agp-instrumentation-api-asm-api-transform">6.28 AGP 插桩方式演进：Transform API 为什么被废弃、AGP 的 Instrumentation API / ASM API 怎么接、与 Transform 的区别</a>
-<a class="out-q" href="#629-ksp-kapt-symbol-processing-kapt-ksp" data-target="629-ksp-kapt-symbol-processing-kapt-ksp">6.29 KSP 原理与 KAPT 对比：Symbol Processing 怎么工作、为什么比 KAPT 快、KSP 的局限</a>
-<a class="out-q" href="#630-kcpkotlin-compiler-pluginir-compose-ksp" data-target="630-kcpkotlin-compiler-pluginir-compose-ksp">6.30 KCP（Kotlin 编译器插件）原理与应用：compiler plugin、IR 阶段、Compose 编译器插件是最典型例子、与 KSP 的分工</a>
-<a class="out-q" href="#631-gradle-version-catalog-resolutionstrategy" data-target="631-gradle-version-catalog-resolutionstrategy">6.31 Gradle 依赖管理：version catalog、依赖冲突与 resolutionStrategy、依赖图怎么查</a>
-<a class="out-q" href="#632-configuration-cachebuild-scan" data-target="632-configuration-cachebuild-scan">6.32 构建速度优化实战：configuration cache、并行、按需配置、build scan 定位慢任务</a>
-<a class="out-q" href="#633-kmpcmp-compose-multiplatform-jetpack-compose" data-target="633-kmpcmp-compose-multiplatform-jetpack-compose">6.33 KMP/CMP 进阶：Compose Multiplatform 与 Jetpack Compose 的关系与差异？</a>
-<a class="out-q" href="#634-kmpcmp-expectactual-source-set" data-target="634-kmpcmp-expectactual-source-set">6.34 KMP/CMP 进阶：expect/actual 进阶与 source set 中间层设计？</a>
-<a class="out-q" href="#635-kmpcmp-ui" data-target="635-kmpcmp-ui">6.35 KMP/CMP 进阶：共享 UI 还是只共享逻辑？决策框架与渐进迁移？</a>
-<a class="out-q" href="#636-kmpcmp-kotlinnative-swift-skie-swift-export" data-target="636-kmpcmp-kotlinnative-swift-skie-swift-export">6.36 KMP/CMP 进阶：Kotlin/Native 与 Swift 互操作进阶（SKIE 与 Swift Export）？</a>
-<a class="out-q" href="#637-kmpcmp-ktor-enginesqldelightdatastore" data-target="637-kmpcmp-ktor-enginesqldelightdatastore">6.37 KMP/CMP 进阶：网络与存储选型进阶（Ktor engine、SQLDelight、DataStore）？</a>
-<a class="out-q" href="#638-kmpcmp-koindecomposevoyager-navigation" data-target="638-kmpcmp-koindecomposevoyager-navigation">6.38 KMP/CMP 进阶：依赖注入与导航选型（Koin、Decompose、Voyager、官方 Navigation）？</a>
-<a class="out-q" href="#639-kmpcmp-compose-resources" data-target="639-kmpcmp-compose-resources">6.39 KMP/CMP 进阶：compose resources 资源系统（图片、字体、字符串、多语言）？</a>
-<a class="out-q" href="#640-kmpcmp-cmp" data-target="640-kmpcmp-cmp">6.40 KMP/CMP 进阶：CMP 性能与包体积治理？</a>
-<a class="out-q" href="#641-kmpcmp-kmpcmp-vs-react-native-vs-flutter" data-target="641-kmpcmp-kmpcmp-vs-react-native-vs-flutter">6.41 KMP/CMP 进阶：KMP/CMP vs React Native vs Flutter 怎么对比选型？</a>
-<a class="out-q" href="#642-kmpcmp-cmp-ai-markdown" data-target="642-kmpcmp-cmp-ai-markdown">6.42 KMP/CMP 进阶：CMP 做 AI 流式消息与 Markdown 渲染的状态管理实战？</a>
-<a class="out-chapter" href="#7">第 7 章 常用开源库代码解读</a>
-<a class="out-q" href="#71-okhttp-dispatcher" data-target="71-okhttp-dispatcher">7.1 OkHttp 代码解读：拦截器链、连接池、Dispatcher？</a>
-<a class="out-q" href="#72-retrofit-calladapter-converter" data-target="72-retrofit-calladapter-converter">7.2 Retrofit 代码解读：动态代理、注解解析、CallAdapter 与 Converter？</a>
-<a class="out-q" href="#73-glide-engine" data-target="73-glide-engine">7.3 Glide 代码解读：生命周期绑定、Engine、解码与缓存？</a>
-<a class="out-q" href="#74-coil" data-target="74-coil">7.4 Coil 代码解读：拦截器链、协程、内存与磁盘缓存？</a>
-<a class="out-q" href="#75-leakcanary-shark" data-target="75-leakcanary-shark">7.5 LeakCanary 代码解读：对象监听、堆转储、Shark 分析？</a>
-<a class="out-q" href="#76-eventbus" data-target="76-eventbus">7.6 EventBus 代码解读：订阅方法查找、线程模式、粘性事件？</a>
-<a class="out-q" href="#77-room-dao" data-target="77-room-dao">7.7 Room 代码解读：注解处理、生成的 DAO 实现、数据库升级？</a>
-<a class="out-q" href="#78-mmkv-mmapprotobufcrc" data-target="78-mmkv-mmapprotobufcrc">7.8 MMKV 代码解读：mmap、protobuf、CRC 校验？</a>
-<a class="out-q" href="#79-daggerhilt-component" data-target="79-daggerhilt-component">7.9 Dagger/Hilt 代码解读：依赖图、生成的 Component、注入时机？</a>
-<a class="out-q" href="#710-rxjava" data-target="710-rxjava">7.10 RxJava 代码解读：观察者链、操作符、线程切换？</a>
-<a class="out-q" href="#711-lottie-json" data-target="711-lottie-json">7.11 Lottie 代码解读：JSON 解析、动画模型、渲染流程？</a>
-<a class="out-q" href="#712-xx" data-target="712-xx">7.12 面试官问“读过 XX 源码吗”怎么答：从入口类到核心链路的阅读方法？</a>
-<a class="out-chapter" href="#8">第 8 章 网络专题</a>
-<a class="out-q" href="#81-tcp-time_wait" data-target="81-tcp-time_wait">8.1 TCP 为什么三次握手、四次挥手，TIME_WAIT 又在等什么？</a>
-<a class="out-q" href="#82-tcp-udp-quic-udp" data-target="82-tcp-udp-quic-udp">8.2 TCP 和 UDP 怎么选，QUIC 为什么偏偏建在 UDP 之上？</a>
-<a class="out-q" href="#83-http-10-3" data-target="83-http-10-3">8.3 HTTP 从 1.0 到 3 解决了什么，队头阻塞为什么分两层？</a>
-<a class="out-q" href="#84-https-tls" data-target="84-https-tls">8.4 HTTPS 的 TLS 握手在谈什么，为什么数据不用非对称加密？</a>
-<a class="out-q" href="#85-dns" data-target="85-dns">8.5 DNS 解析流程是怎样的？递归查询与迭代查询有什么区别？</a>
-<a class="out-q" href="#86-url" data-target="86-url">8.6 从输入 URL 到页面显示，一次网络请求的完整链路是怎样的？</a>
-<a class="out-q" href="#87-websocketsse" data-target="87-websocketsse">8.7 WebSocket、长轮询、SSE 如何选型？心跳与断线重连怎么设计？</a>
-<a class="out-q" href="#88-tcp" data-target="88-tcp">8.8 TCP 为什么会粘包/拆包？如何解决？</a>
-<a class="out-q" href="#89" data-target="89">8.9 移动端网络优化有哪些抓手：连接复用、预连接、弱网重试、请求调度与断点续传怎么落地？</a>
-<a class="out-q" href="#810-charles-https-ssl-pinning-vpn-http" data-target="810-charles-https-ssl-pinning-vpn-http">8.10 Charles 抓 HTTPS 的原理是什么，SSL Pinning 怎么防抓包，VPN 与 HTTP 代理有什么区别？</a>
-<a class="out-q" href="#811-http-okhttp-cache" data-target="811-http-okhttp-cache">8.11 HTTP 缓存的强缓存与协商缓存有什么区别，OkHttp Cache 怎么接入、在拦截器链的什么位置？</a>
-<a class="out-q" href="#812-networksecurityconfig" data-target="812-networksecurityconfig">8.12 移动端网络安全怎么做：中间人攻击、证书校验失败、明文流量与 networkSecurityConfig？</a>
-<a class="out-q" href="#813-tailscale-nat-derp" data-target="813-tailscale-nat-derp">8.13 Tailscale 的原理是什么？控制平面与数据平面分离、NAT 穿透与 DERP 中继怎么配合？</a>
-<a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_448">资料来源</a>
-</nav>
 </div>
 <script>
 // mobile sidebar drawer: open/close, scrim tap, Esc, lock body scroll
@@ -8792,7 +8629,7 @@ document.getElementById('sidebar').addEventListener('click', function (e) {
     setSide(false);
   }
 });
-// scrollspy: highlight current question in both sidebars
+// scrollspy: highlight current question in the sidebar
 var links = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
 var heads = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
 function onScroll() {

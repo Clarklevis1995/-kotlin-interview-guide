@@ -16,7 +16,7 @@
   --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
   --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
   --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
-  --header-h:60px; --side-w:288px; --out-w:248px;
+  --header-h:60px; --side-w:288px;
 }
 /* manual light must also pin scrollbars/form controls to light */
 html[data-theme="light"]{color-scheme:light}
@@ -39,7 +39,7 @@ a:hover{text-decoration:underline}
 .book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
 .book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
 /* layout */
-/* layout: only .content is in normal flow (sidebar/outline are fixed),
+/* layout: only .content is in normal flow (the sidebar is fixed),
    so plain block layout; flex would let .content refuse to shrink below
    its widest unbreakable token (long source URLs) and push the whole
    page wider than the phone screen. */
@@ -59,14 +59,12 @@ a:hover{text-decoration:underline}
 .side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
 .side-q:hover{color:var(--brand-dark);text-decoration:none}
 .side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
-.outline{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--out-w);overflow-y:auto;padding:20px 16px 40px;font-size:13px}
-.outline-title{font-weight:700;font-size:13px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.out-chapter{display:block;font-weight:700;color:var(--text);margin-top:12px;font-size:13px}
-.out-q{display:block;color:var(--muted);padding:3px 0 3px 12px;line-height:1.55}
-.out-q:hover{color:var(--brand-dark);text-decoration:none}
-.out-q.active{color:var(--brand-dark);font-weight:600}
-/* content */
-.content{margin:var(--header-h) var(--out-w) 0 var(--side-w);padding:28px 48px 80px;max-width:860px}
+/* content: widened and centered in the space right of the sidebar now
+   that the duplicate right outline is gone. The calc() left margin adds
+   half the leftover width (never negative) on top of the sidebar width,
+   so the column centers instead of hugging the sidebar with a blank
+   strip on the right. Mobile (<=900px) resets margin-left to 0 below. */
+.content{margin:var(--header-h) auto 0 calc(var(--side-w) + max(0px,(100% - var(--side-w) - 1020px)/2));padding:28px 48px 80px;max-width:1020px}
 .content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px}
 .content h1:first-child{margin-top:0}
 .content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px}
@@ -95,7 +93,7 @@ a:hover{text-decoration:underline}
    unbreakable 53-char run, and on a phone it widens the whole page the same
    way the bare source URL did on the Kotlin page (fix round 3). */
 .content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
-.side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
+.side-q,.side-chapter{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:var(--th-bg);font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
@@ -109,10 +107,6 @@ strong{font-weight:700}
 .scrim{display:none}
 .sidebar{-webkit-overflow-scrolling:touch}
 /* narrow screens */
-@media (max-width:1240px){
-  .outline{display:none}
-  .content{margin-right:0}
-}
 @media (max-width:900px){
   .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
   .topbar{padding:0 12px}
@@ -6713,140 +6707,6 @@ G1 混合回收跟不上？ ─是──▶ 提前并发标记、调大堆、放
 <li>GitHub Java 面试题库与源码仓库（JDK 源码路径与集合/并发实现核对）——https://github.com/openjdk/jdk</li>
 </ol>
 </main>
-<nav class="outline" id="outline" aria-label="本页目录">
-<div class="outline-title">本页目录</div>
-<a class="out-chapter" href="#_1" data-target="_1">学习路线</a>
-<a class="out-chapter" href="#1-java">第 1 章 Java 基础与面向对象</a>
-<a class="out-q" href="#11-jdkjrejvm-java" data-target="11-jdkjrejvm-java">1.1 JDK、JRE、JVM 的区别？Java 跨平台原理是什么？</a>
-<a class="out-q" href="#12" data-target="12">1.2 基本类型与包装类？自动装箱拆箱与缓存池？</a>
-<a class="out-q" href="#13-equals" data-target="13-equals">1.3 == 与 equals 的区别？</a>
-<a class="out-q" href="#14-equals-hashcode-equals-hashcode" data-target="14-equals-hashcode-equals-hashcode">1.4 equals 与 hashCode 契约？重写 equals 为什么必须重写 hashCode？</a>
-<a class="out-q" href="#15-string-intern" data-target="15-string-intern">1.5 String 为什么不可变？字符串常量池与 intern？</a>
-<a class="out-q" href="#16-stringstringbuilderstringbuffer" data-target="16-stringstringbuilderstringbuffer">1.6 String、StringBuilder、StringBuffer 区别？字符串拼接的编译优化？</a>
-<a class="out-q" href="#17-java-8" data-target="17-java-8">1.7 接口与抽象类的区别？Java 8 后接口有什么变化？</a>
-<a class="out-q" href="#18" data-target="18">1.8 重载与重写的区别？返回值协变与访问权限规则？</a>
-<a class="out-q" href="#19-finalstaticthissuper" data-target="19-finalstaticthissuper">1.9 final、static、this、super 各自的作用？</a>
-<a class="out-q" href="#110" data-target="110">1.10 构造器与对象初始化顺序？静态块、实例块、构造器谁先谁后？</a>
-<a class="out-q" href="#111-effectively-final" data-target="111-effectively-final">1.11 内部类有哪几种？匿名内部类为什么只能访问 effectively final 变量？</a>
-<a class="out-q" href="#112" data-target="112">1.12 枚举的原理？为什么枚举实现单例最安全？</a>
-<a class="out-q" href="#113-extends-super-pecs" data-target="113-extends-super-pecs">1.13 泛型擦除是什么？通配符 extends 与 super 怎么选（PECS）？</a>
-<a class="out-q" href="#114" data-target="114">1.14 反射原理？反射为什么慢、怎么优化？</a>
-<a class="out-q" href="#115" data-target="115">1.15 注解的原理？元注解与运行时注解如何获取？</a>
-<a class="out-q" href="#116-try-with-resources" data-target="116-try-with-resources">1.16 异常体系？受检异常与非受检异常、try-with-resources 原理？</a>
-<a class="out-q" href="#117-clone" data-target="117-clone">1.17 深拷贝与浅拷贝？clone 的问题与替代方案？</a>
-<a class="out-q" href="#118-serialversionuid" data-target="118-serialversionuid">1.18 序列化原理？serialVersionUID 的作用与序列化安全问题？</a>
-<a class="out-q" href="#119-java" data-target="119-java">1.19 Java 是值传递还是引用传递？</a>
-<a class="out-q" href="#120-bigdecimal" data-target="120-bigdecimal">1.20 BigDecimal 为什么能精确表示小数？金额计算的正确姿势？</a>
-<a class="out-q" href="#121" data-target="121">1.21 多态的底层：静态分派与动态分派、虚方法表？</a>
-<a class="out-chapter" href="#2">第 2 章 集合框架</a>
-<a class="out-q" href="#21-collection-map" data-target="21-collection-map">2.1 集合框架总览：Collection 与 Map 两大体系怎么选？</a>
-<a class="out-q" href="#22-hashmap-put" data-target="22-hashmap-put">2.2 HashMap 底层原理：数组加链表加红黑树，put 流程？</a>
-<a class="out-q" href="#23-hashmap" data-target="23-hashmap">2.3 HashMap 扩容机制？树化与退化条件？</a>
-<a class="out-q" href="#24-hashmap-java-7" data-target="24-hashmap-java-7">2.4 HashMap 为什么线程不安全？Java 7 死循环与数据丢失？</a>
-<a class="out-q" href="#25-concurrenthashmap-java-7-java-8-cas-synchronized" data-target="25-concurrenthashmap-java-7-java-8-cas-synchronized">2.5 ConcurrentHashMap 原理：Java 7 分段锁与 Java 8 CAS 加 synchronized？</a>
-<a class="out-q" href="#26-arraylist-linkedlist" data-target="26-arraylist-linkedlist">2.6 ArrayList 原理与扩容？与 LinkedList 怎么选？</a>
-<a class="out-q" href="#27-fail-fast-fail-safe" data-target="27-fail-fast-fail-safe">2.7 fail-fast 与 fail-safe？迭代时删除元素的正确姿势？</a>
-<a class="out-q" href="#28-hashset" data-target="28-hashset">2.8 HashSet 原理？如何保证元素不重复？</a>
-<a class="out-q" href="#29-treemap" data-target="29-treemap">2.9 TreeMap 与红黑树？自然排序与定制排序？</a>
-<a class="out-q" href="#210-linkedhashmap-lru" data-target="210-linkedhashmap-lru">2.10 LinkedHashMap 原理？如何用它实现 LRU 缓存？</a>
-<a class="out-q" href="#211-arraydeque-deque-stack" data-target="211-arraydeque-deque-stack">2.11 ArrayDeque 与队列：为什么推荐用 Deque 代替 Stack？</a>
-<a class="out-q" href="#212-priorityqueue-topk" data-target="212-priorityqueue-topk">2.12 PriorityQueue 原理？堆的插入删除与 TopK 应用？</a>
-<a class="out-q" href="#213-comparable-comparator" data-target="213-comparable-comparator">2.13 Comparable 与 Comparator 的区别？</a>
-<a class="out-q" href="#214-weakhashmap" data-target="214-weakhashmap">2.14 WeakHashMap 与四种引用在集合中的应用？</a>
-<a class="out-q" href="#215-collections" data-target="215-collections">2.15 Collections 工具类常用方法？不可变集合怎么创建？</a>
-<a class="out-q" href="#216-java" data-target="216-java">2.16 哈希冲突的解决方法？Java 为什么选链地址法？</a>
-<a class="out-chapter" href="#3">第 3 章 并发编程</a>
-<a class="out-q" href="#31-new-thread" data-target="31-new-thread">3.1 线程的创建方式？为什么不推荐直接 new Thread？</a>
-<a class="out-q" href="#32" data-target="32">3.2 线程生命周期六状态？状态转换条件？</a>
-<a class="out-q" href="#33-start-run-start" data-target="33-start-run-start">3.3 start() 与 run() 的区别？线程为什么不能重复 start？</a>
-<a class="out-q" href="#34-java-jmm-happens-before" data-target="34-java-jmm-happens-before">3.4 Java 内存模型 JMM 与 happens-before 规则？</a>
-<a class="out-q" href="#35-volatile" data-target="35-volatile">3.5 volatile 原理：可见性、有序性、为什么不保证原子性？</a>
-<a class="out-q" href="#36-synchronized-monitor" data-target="36-synchronized-monitor">3.6 synchronized 原理：Monitor 与锁升级？</a>
-<a class="out-q" href="#37-synchronized" data-target="37-synchronized">3.7 synchronized 的锁优化：锁消除、锁粗化、自适应自旋？</a>
-<a class="out-q" href="#38-reentrantlock-synchronized" data-target="38-reentrantlock-synchronized">3.8 ReentrantLock 原理？与 synchronized 怎么选？</a>
-<a class="out-q" href="#39-aqs-stateclh" data-target="39-aqs-stateclh">3.9 AQS 原理：state、CLH 队列、独占与共享模式？</a>
-<a class="out-q" href="#310-cas-aba" data-target="310-cas-aba">3.10 CAS 原理与 ABA 问题？</a>
-<a class="out-q" href="#311-atomic-longadder-longadder" data-target="311-atomic-longadder-longadder">3.11 Atomic 类与 LongAdder：高并发计数为什么 LongAdder 更快？</a>
-<a class="out-q" href="#312-threadlocal" data-target="312-threadlocal">3.12 ThreadLocal 原理与内存泄漏？线程池中使用的坑？</a>
-<a class="out-q" href="#313" data-target="313">3.13 线程池核心参数与工作流程？</a>
-<a class="out-q" href="#314" data-target="314">3.14 线程池拒绝策略与阻塞队列怎么选？</a>
-<a class="out-q" href="#315-executors" data-target="315-executors">3.15 Executors 工厂方法的坑？为什么大厂禁用？</a>
-<a class="out-q" href="#316-cpu-io" data-target="316-cpu-io">3.16 线程池线程数怎么定？CPU 密集与 IO 密集？</a>
-<a class="out-q" href="#317-countdownlatchcyclicbarriersemaphore" data-target="317-countdownlatchcyclicbarriersemaphore">3.17 CountDownLatch、CyclicBarrier、Semaphore 区别？</a>
-<a class="out-q" href="#318-blockingqueue-arrayblockingqueue-linkedblockingqueue" data-target="318-blockingqueue-arrayblockingqueue-linkedblockingqueue">3.18 BlockingQueue 家族：ArrayBlockingQueue 与 LinkedBlockingQueue？</a>
-<a class="out-q" href="#319-copyonwritearraylistconcurrentlinkedqueueconcurrentskiplistmap" data-target="319-copyonwritearraylistconcurrentlinkedqueueconcurrentskiplistmap">3.19 并发容器总览：CopyOnWriteArrayList、ConcurrentLinkedQueue、ConcurrentSkipListMap？</a>
-<a class="out-q" href="#320-completablefuture" data-target="320-completablefuture">3.20 CompletableFuture：异步编排与异常处理？</a>
-<a class="out-q" href="#321-future-futuretask" data-target="321-future-futuretask">3.21 Future 与 FutureTask 原理？</a>
-<a class="out-q" href="#322-pinning" data-target="322-pinning">3.22 虚拟线程原理？适用场景与 pinning 问题？</a>
-<a class="out-q" href="#323" data-target="323">3.23 死锁：成因、排查与预防？</a>
-<a class="out-q" href="#324-interruptisinterruptedinterrupted" data-target="324-interruptisinterruptedinterrupted">3.24 线程中断机制？interrupt、isInterrupted、interrupted 区别？</a>
-<a class="out-q" href="#325-reentrantreadwritelock-stampedlock" data-target="325-reentrantreadwritelock-stampedlock">3.25 读写锁 ReentrantReadWriteLock 与 StampedLock？</a>
-<a class="out-chapter" href="#4-jvm">第 4 章 JVM</a>
-<a class="out-q" href="#41-jvm" data-target="41-jvm">4.1 JVM 运行时数据区域总览？</a>
-<a class="out-q" href="#42" data-target="42">4.2 程序计数器、虚拟机栈、本地方法栈？</a>
-<a class="out-q" href="#43" data-target="43">4.3 堆内存结构：分代与对象分配流程？</a>
-<a class="out-q" href="#44" data-target="44">4.4 对象创建流程：类加载检查、内存分配、初始化、对象头？</a>
-<a class="out-q" href="#45-mark-word" data-target="45-mark-word">4.5 对象内存布局：对象头、Mark Word、指针压缩？</a>
-<a class="out-q" href="#46" data-target="46">4.6 类加载五阶段？初始化的触发条件？</a>
-<a class="out-q" href="#47" data-target="47">4.7 双亲委派模型？为什么需要、如何打破？</a>
-<a class="out-q" href="#48" data-target="48">4.8 类加载器分类？自定义类加载器与热部署？</a>
-<a class="out-q" href="#49-gc-roots" data-target="49-gc-roots">4.9 对象存活判断：引用计数与可达性分析、GC Roots？</a>
-<a class="out-q" href="#410" data-target="410">4.10 四种引用：强、软、弱、虚的应用场景？</a>
-<a class="out-q" href="#411-gc" data-target="411-gc">4.11 GC 算法：标记清除、复制、标记整理？</a>
-<a class="out-q" href="#412" data-target="412">4.12 分代收集理论与弱分代假说？</a>
-<a class="out-q" href="#413-serialparallelcms" data-target="413-serialparallelcms">4.13 垃圾收集器总览：Serial、Parallel、CMS 的定位与淘汰？</a>
-<a class="out-q" href="#414-g1-regionremembered-setmixed-gc" data-target="414-g1-regionremembered-setmixed-gc">4.14 G1 收集器原理：Region、Remembered Set、Mixed GC？</a>
-<a class="out-q" href="#415-zgc-zgc" data-target="415-zgc-zgc">4.15 ZGC 原理：染色指针、读屏障、分代 ZGC？</a>
-<a class="out-q" href="#416-minor-gcmajor-gcfull-gc" data-target="416-minor-gcmajor-gcfull-gc">4.16 Minor GC、Major GC、Full GC 的触发条件？</a>
-<a class="out-q" href="#417-satb" data-target="417-satb">4.17 三色标记与漏标：增量更新与原始快照 SATB？</a>
-<a class="out-q" href="#418" data-target="418">4.18 方法区与元空间演进？字符串常量池位置演进？</a>
-<a class="out-q" href="#419-directbytebuffer" data-target="419-directbytebuffer">4.19 直接内存与堆外内存？DirectByteBuffer 如何释放？</a>
-<a class="out-q" href="#420-jvm-gc-oom" data-target="420-jvm-gc-oom">4.20 JVM 常用参数：堆大小、GC 日志、OOM 自动转储？</a>
-<a class="out-q" href="#421-oom" data-target="421-oom">4.21 OOM 类型与排查：堆溢出、元空间、栈溢出、直接内存？</a>
-<a class="out-q" href="#422-cpu" data-target="422-cpu">4.22 CPU 飙高排查流程？</a>
-<a class="out-q" href="#423-full-gc" data-target="423-full-gc">4.23 频繁 Full GC 排查与调优思路？</a>
-<a class="out-q" href="#424-jit" data-target="424-jit">4.24 JIT 编译：分层编译、逃逸分析、标量替换？</a>
-<a class="out-chapter" href="#5-java-8">第 5 章 Java 8+ 新特性</a>
-<a class="out-q" href="#51-lambda" data-target="51-lambda">5.1 Lambda 表达式与函数式接口？常用内置函数式接口？</a>
-<a class="out-q" href="#52" data-target="52">5.2 方法引用与构造器引用？</a>
-<a class="out-q" href="#53-stream" data-target="53-stream">5.3 Stream 流操作：中间操作、终端操作与惰性求值？</a>
-<a class="out-q" href="#54" data-target="54">5.4 并行流原理与坑？什么时候不该用？</a>
-<a class="out-q" href="#55-optional" data-target="55-optional">5.5 Optional 正确用法与误用？</a>
-<a class="out-q" href="#56" data-target="56">5.6 接口默认方法与多继承冲突解决？</a>
-<a class="out-q" href="#57-apilocaldatetime" data-target="57-apilocaldatetime">5.7 新日期时间 API：LocalDateTime 与线程安全？</a>
-<a class="out-q" href="#58-var" data-target="58-var">5.8 var 局部变量类型推断的边界？</a>
-<a class="out-q" href="#59-record" data-target="59-record">5.9 record 记录类的原理与适用场景？</a>
-<a class="out-q" href="#510-sealed" data-target="510-sealed">5.10 sealed 密封类与模式匹配？</a>
-<a class="out-q" href="#511-switch" data-target="511-switch">5.11 switch 表达式与模式匹配？</a>
-<a class="out-q" href="#512-apijava-lts" data-target="512-apijava-lts">5.12 文本块与字符串新 API？Java 版本演进与 LTS 选择？</a>
-<a class="out-chapter" href="#6-io">第 6 章 IO 与网络基础</a>
-<a class="out-q" href="#61-inputstreamoutputstream-readerwriter" data-target="61-inputstreamoutputstream-readerwriter">6.1 字节流与字符流？InputStream、OutputStream 与 Reader、Writer？</a>
-<a class="out-q" href="#62-java-io" data-target="62-java-io">6.2 装饰器模式在 Java IO 中的应用？</a>
-<a class="out-q" href="#63-bionioaio" data-target="63-bionioaio">6.3 BIO、NIO、AIO 的区别？</a>
-<a class="out-q" href="#64-nio-bufferchannelselector" data-target="64-nio-bufferchannelselector">6.4 NIO 三大组件：Buffer、Channel、Selector？</a>
-<a class="out-q" href="#65-reactor" data-target="65-reactor">6.5 Reactor 模型：单线程、多线程、主从多线程？</a>
-<a class="out-q" href="#66-mmap-sendfile" data-target="66-mmap-sendfile">6.6 零拷贝：mmap 与 sendfile 原理？</a>
-<a class="out-q" href="#67-socket-tcp" data-target="67-socket-tcp">6.7 Socket 通信基础：TCP 服务端与客户端编程模型？</a>
-<a class="out-q" href="#68-ioniofiles" data-target="68-ioniofiles">6.8 文件读写方式对比：传统 IO、NIO、Files 工具类？</a>
-<a class="out-q" href="#69-utf-8-utf-16" data-target="69-utf-8-utf-16">6.9 字符编码：UTF-8 与 UTF-16、乱码成因与解决？</a>
-<a class="out-q" href="#610-nio-netty-netty" data-target="610-nio-netty-netty">6.10 NIO 与 Netty 的关系？Netty 解决了什么问题？</a>
-<a class="out-chapter" href="#7">第 7 章 设计模式与工程实践</a>
-<a class="out-q" href="#71-volatile" data-target="71-volatile">7.1 单例模式：七种写法与双重检查锁为什么要 volatile？</a>
-<a class="out-q" href="#72" data-target="72">7.2 单例的破坏与防御：反射、序列化、克隆？</a>
-<a class="out-q" href="#73" data-target="73">7.3 工厂方法与抽象工厂？简单工厂为什么不算模式？</a>
-<a class="out-q" href="#74-setter" data-target="74-setter">7.4 建造者模式：与构造器、Setter 注入的对比？</a>
-<a class="out-q" href="#75-jdk" data-target="75-jdk">7.5 静态代理与 JDK 动态代理原理？</a>
-<a class="out-q" href="#76-cglib-jdk" data-target="76-cglib-jdk">7.6 CGLIB 代理原理？与 JDK 动态代理怎么选？</a>
-<a class="out-q" href="#77" data-target="77">7.7 观察者模式与发布订阅的区别？</a>
-<a class="out-q" href="#78-if-else" data-target="78-if-else">7.8 策略模式：消除 if-else 的工程实践？</a>
-<a class="out-q" href="#79" data-target="79">7.9 模板方法模式？</a>
-<a class="out-q" href="#710" data-target="710">7.10 责任链模式：过滤器链与拦截器链？</a>
-<a class="out-q" href="#711" data-target="711">7.11 装饰器与适配器模式的区别？</a>
-<a class="out-q" href="#712-spi-serviceloader" data-target="712-spi-serviceloader">7.12 SPI 机制与 ServiceLoader 原理？</a>
-<a class="out-q" href="#713-solid" data-target="713-solid">7.13 六大设计原则：SOLID 与迪米特法则？</a>
-<a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_373">资料来源</a>
-</nav>
 </div>
 <script>
 // mobile sidebar drawer: open/close, scrim tap, Esc, lock body scroll
@@ -6868,7 +6728,7 @@ document.getElementById('sidebar').addEventListener('click', function (e) {
     setSide(false);
   }
 });
-// scrollspy: highlight current question in both sidebars
+// scrollspy: highlight current question in the sidebar
 var links = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
 var heads = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
 function onScroll() {

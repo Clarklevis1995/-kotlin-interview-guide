@@ -16,7 +16,7 @@
   --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
   --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
   --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
-  --header-h:60px; --side-w:288px; --out-w:248px;
+  --header-h:60px; --side-w:288px;
 }
 /* manual light must also pin scrollbars/form controls to light */
 html[data-theme="light"]{color-scheme:light}
@@ -39,7 +39,7 @@ a:hover{text-decoration:underline}
 .book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
 .book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
 /* layout */
-/* layout: only .content is in normal flow (sidebar/outline are fixed),
+/* layout: only .content is in normal flow (the sidebar is fixed),
    so plain block layout; flex would let .content refuse to shrink below
    its widest unbreakable token (long source URLs) and push the whole
    page wider than the phone screen. */
@@ -59,14 +59,12 @@ a:hover{text-decoration:underline}
 .side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
 .side-q:hover{color:var(--brand-dark);text-decoration:none}
 .side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
-.outline{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--out-w);overflow-y:auto;padding:20px 16px 40px;font-size:13px}
-.outline-title{font-weight:700;font-size:13px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.out-chapter{display:block;font-weight:700;color:var(--text);margin-top:12px;font-size:13px}
-.out-q{display:block;color:var(--muted);padding:3px 0 3px 12px;line-height:1.55}
-.out-q:hover{color:var(--brand-dark);text-decoration:none}
-.out-q.active{color:var(--brand-dark);font-weight:600}
-/* content */
-.content{margin:var(--header-h) var(--out-w) 0 var(--side-w);padding:28px 48px 80px;max-width:860px}
+/* content: widened and centered in the space right of the sidebar now
+   that the duplicate right outline is gone. The calc() left margin adds
+   half the leftover width (never negative) on top of the sidebar width,
+   so the column centers instead of hugging the sidebar with a blank
+   strip on the right. Mobile (<=900px) resets margin-left to 0 below. */
+.content{margin:var(--header-h) auto 0 calc(var(--side-w) + max(0px,(100% - var(--side-w) - 1020px)/2));padding:28px 48px 80px;max-width:1020px}
 .content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px}
 .content h1:first-child{margin-top:0}
 .content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px}
@@ -95,7 +93,7 @@ a:hover{text-decoration:underline}
    unbreakable 53-char run, and on a phone it widens the whole page the same
    way the bare source URL did on the Kotlin page (fix round 3). */
 .content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
-.side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
+.side-q,.side-chapter{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:var(--th-bg);font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
@@ -109,10 +107,6 @@ strong{font-weight:700}
 .scrim{display:none}
 .sidebar{-webkit-overflow-scrolling:touch}
 /* narrow screens */
-@media (max-width:1240px){
-  .outline{display:none}
-  .content{margin-right:0}
-}
 @media (max-width:900px){
   .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
   .topbar{padding:0 12px}
@@ -4596,119 +4590,6 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <li>kotlinx-coroutines 官方指南：结构化并发、异常处理、Flow、Channel、Dispatchers</li>
 </ol>
 </main>
-<nav class="outline" id="outline" aria-label="本页目录">
-<div class="outline-title">本页目录</div>
-<a class="out-chapter" href="#_1" data-target="_1">学习路线</a>
-<a class="out-chapter" href="#1-kotlin">第 1 章 Kotlin 基础与语法</a>
-<a class="out-q" href="#11-valvarconst-val" data-target="11-valvarconst-val">1.1 val、var、const val 有什么区别？</a>
-<a class="out-q" href="#12-kotlin-as" data-target="12-kotlin-as">1.2 Kotlin 的空安全是怎么实现的？?.、?:、!!、as? 各自的语义和坑？</a>
-<a class="out-q" href="#13" data-target="13">1.3 == 和 === 有什么区别？</a>
-<a class="out-q" href="#14" data-target="14">1.4 字符串模板和原始字符串怎么用？$ 转义注意什么？</a>
-<a class="out-q" href="#15-when" data-target="15-when">1.5 when 表达式和语句的区别？穷举检查什么时候生效？</a>
-<a class="out-q" href="#16-if-kotlin" data-target="16-if-kotlin">1.6 if 是表达式意味着什么？Kotlin 为什么没有三元运算符？</a>
-<a class="out-q" href="#17-range-inuntildowntostep" data-target="17-range-inuntildowntostep">1.7 区间（Range）与 in、..、until、downTo、step 的用法和边界？</a>
-<a class="out-q" href="#18-destructuring" data-target="18-destructuring">1.8 解构声明（Destructuring）是怎么工作的？能用在哪些地方？</a>
-<a class="out-q" href="#19-smart-cast" data-target="19-smart-cast">1.9 智能转换（Smart Cast）什么时候生效、什么时候失效？</a>
-<a class="out-q" href="#110-isas" data-target="110-isas">1.10 is、as 与泛型擦除的关系？</a>
-<a class="out-q" href="#111-kotlin-java" data-target="111-kotlin-java">1.11 Kotlin 的异常机制与 Java 有什么不同？</a>
-<a class="out-q" href="#112-main" data-target="112-main">1.12 顶层函数、顶层属性是什么？main 函数怎么写？</a>
-<a class="out-chapter" href="#2">第 2 章 面向对象</a>
-<a class="out-q" href="#21-kotlin-final-openabstractfinal" data-target="21-kotlin-final-openabstractfinal">2.1 Kotlin 的类默认是 final 的，为什么？open、abstract、final 怎么用？</a>
-<a class="out-q" href="#22-init" data-target="22-init">2.2 主构造器、次构造器、init 块的执行顺序？</a>
-<a class="out-q" href="#23-kotlin" data-target="23-kotlin">2.3 继承与接口：Kotlin 接口能带默认实现和属性吗？</a>
-<a class="out-q" href="#24-public-internal-protected-private" data-target="24-public-internal-protected-private">2.4 可见性修饰符：public / internal / protected / private 各自的范围？</a>
-<a class="out-q" href="#25-data-class" data-target="25-data-class">2.5 数据类（data class）自动生成了什么？有哪些限制？</a>
-<a class="out-q" href="#26-sealed-class-sealed-interface-enum" data-target="26-sealed-class-sealed-interface-enum">2.6 sealed class 与 sealed interface 的区别？什么时候用 enum？</a>
-<a class="out-q" href="#27-object" data-target="27-object">2.7 object 有哪三种用法？单例是怎么保证线程安全的？</a>
-<a class="out-q" href="#28-companion-object-java-static" data-target="28-companion-object-java-static">2.8 companion object 与 Java 的 static 有什么不同？</a>
-<a class="out-q" href="#29-data-object-kotlin-19" data-target="29-data-object-kotlin-19">2.9 data object 是什么？（Kotlin 1.9+）</a>
-<a class="out-q" href="#210-by" data-target="210-by">2.10 类委托（by）是怎么实现的？解决了什么问题？</a>
-<a class="out-q" href="#211-by-lazylateinitobservablevetoable" data-target="211-by-lazylateinitobservablevetoable">2.11 属性委托：by lazy、lateinit、observable、vetoable 的区别与适用场景？</a>
-<a class="out-q" href="#212-getvalue-setvalue" data-target="212-getvalue-setvalue">2.12 自定义属性委托：getValue / setValue 的约定？</a>
-<a class="out-q" href="#213-backing-field" data-target="213-backing-field">2.13 扩展函数与扩展属性：静态解析、不能重写、没有 backing field？</a>
-<a class="out-q" href="#214-openoverridefinal-java-finaloverride" data-target="214-openoverridefinal-java-finaloverride">2.14 open/override/final 与 Java 的 final/override 对应关系？</a>
-<a class="out-chapter" href="#3">第 3 章 集合与函数式</a>
-<a class="out-q" href="#31-letrunapplyalsowith" data-target="31-letrunapplyalsowith">3.1 let、run、apply、also、with 的区别？一张表讲清</a>
-<a class="out-q" href="#32-mapfilterflatmapfoldgroupby" data-target="32-mapfilterflatmapfoldgroupby">3.2 集合操作符：map、filter、flatMap、fold、groupBy 的用法？</a>
-<a class="out-q" href="#33-listof-vs-mutablelistof" data-target="33-listof-vs-mutablelistof">3.3 不可变集合与可变集合：listOf vs mutableListOf 的本质？</a>
-<a class="out-q" href="#34-sequence-list" data-target="34-sequence-list">3.4 Sequence 与 List 的链式操作有什么区别？什么时候用序列？</a>
-<a class="out-q" href="#35-lambda" data-target="35-lambda">3.5 高阶函数与 lambda：函数类型怎么写？</a>
-<a class="out-q" href="#36-lambda-sam" data-target="36-lambda-sam">3.6 尾随 lambda 与 SAM 转换？</a>
-<a class="out-q" href="#37-takedropfirstfindanyallnone" data-target="37-takedropfirstfindanyallnone">3.7 take、drop、first、find、any、all、none 的短路行为？</a>
-<a class="out-q" href="#38-zipcombine-partitionchunkedwindowed" data-target="38-zipcombine-partitionchunkedwindowed">3.8 zip、combine（集合版）与 partition、chunked、windowed？</a>
-<a class="out-q" href="#39-plusminus" data-target="39-plusminus">3.9 集合的 +、- 操作符与 plus/minus 的复制语义？</a>
-<a class="out-q" href="#310-kfunction" data-target="310-kfunction">3.10 函数引用（::）与反射 KFunction？</a>
-<a class="out-q" href="#311-lambda" data-target="311-lambda">3.11 闭包与变量捕获：lambda 捕获的是引用还是值？</a>
-<a class="out-q" href="#312-runcatchingresult" data-target="312-runcatchingresult">3.12 runCatching、Result 与异常处理？</a>
-<a class="out-chapter" href="#4">第 4 章 类型系统与泛型</a>
-<a class="out-q" href="#41-kotlin" data-target="41-kotlin">4.1 Kotlin 泛型的基本写法与类型擦除？</a>
-<a class="out-q" href="#42-out-in" data-target="42-out-in">4.2 协变 out 与逆变 in：生产者与消费者原则？</a>
-<a class="out-q" href="#43-star-projectionlist" data-target="43-star-projectionlist">4.3 星投影（Star Projection）List&lt;*&gt; 是什么？</a>
-<a class="out-q" href="#44-t-number-where" data-target="44-t-number-where">4.4 泛型约束：上界 T : Number、多重约束 where 怎么用？</a>
-<a class="out-q" href="#45-anyunitnothing" data-target="45-anyunitnothing">4.5 Any、Unit、Nothing 三者的关系？</a>
-<a class="out-q" href="#46-nothing" data-target="46-nothing">4.6 Nothing 类型有什么用？</a>
-<a class="out-q" href="#47-reified-inline" data-target="47-reified-inline">4.7 reified 是什么？为什么只能用在 inline 函数里？</a>
-<a class="out-q" href="#48-inlinenoinlinecrossinline" data-target="48-inlinenoinlinecrossinline">4.8 inline、noinline、crossinline 分别解决什么问题？</a>
-<a class="out-q" href="#49-inline-non-local-return" data-target="49-inline-non-local-return">4.9 inline 的非局部返回（non-local return）是什么？</a>
-<a class="out-q" href="#410-android" data-target="410-android">4.10 类型擦除在 Android 开发里最常踩的坑有哪些？</a>
-<a class="out-q" href="#411-inner-class" data-target="411-inner-class">4.11 嵌套类与内部类：inner class 的持有引用问题？</a>
-<a class="out-q" href="#412-value-classjvminline" data-target="412-value-classjvminline">4.12 value class（@JvmInline）是什么？解决了什么问题？</a>
-<a class="out-chapter" href="#5-flow">第 5 章 并发：协程与 Flow</a>
-<a class="out-q" href="#51" data-target="51">5.1 协程是什么？为什么说它比线程“轻”？</a>
-<a class="out-q" href="#52-suspend-cps" data-target="52-suspend-cps">5.2 suspend 函数底层是怎么实现的？CPS 变换与状态机？</a>
-<a class="out-q" href="#53-launch-async" data-target="53-launch-async">5.3 launch 与 async 的区别？什么时候用哪个？</a>
-<a class="out-q" href="#54-structured-concurrency" data-target="54-structured-concurrency">5.4 结构化并发（Structured Concurrency）是什么？有什么好处？</a>
-<a class="out-q" href="#55-coroutinescopecoroutinecontext" data-target="55-coroutinescopecoroutinecontext">5.5 CoroutineScope、CoroutineContext 由哪些元素组成？</a>
-<a class="out-q" href="#56-dispatchersmainiodefaultunconfined" data-target="56-dispatchersmainiodefaultunconfined">5.6 Dispatchers.Main、IO、Default、Unconfined 的区别？选错了会怎样？</a>
-<a class="out-q" href="#57-globalscope" data-target="57-globalscope">5.7 为什么不推荐 GlobalScope？协程泄漏怎么防？</a>
-<a class="out-q" href="#58-cancel" data-target="58-cancel">5.8 协程的取消是协作式的：cancel() 后发生了什么？</a>
-<a class="out-q" href="#59-catch-e-exception-runcatching" data-target="59-catch-e-exception-runcatching">5.9 为什么 catch (e: Exception) 吞掉取消是大坑？runCatching 呢？</a>
-<a class="out-q" href="#510-supervisorjob-job-supervisorscope" data-target="510-supervisorjob-job-supervisorscope">5.10 SupervisorJob 与普通 Job 的区别？supervisorScope 什么时候用？</a>
-<a class="out-q" href="#511-coroutineexceptionhandler" data-target="511-coroutineexceptionhandler">5.11 CoroutineExceptionHandler 的生效规则？</a>
-<a class="out-q" href="#512-withcontext-asyncawait" data-target="512-withcontext-asyncawait">5.12 withContext 与 async/await 切换线程的区别？</a>
-<a class="out-q" href="#513-withtimeout-withtimeoutornull" data-target="513-withtimeout-withtimeoutornull">5.13 withTimeout 与 withTimeoutOrNull 的区别？超时后会怎样？</a>
-<a class="out-q" href="#514-delay-threadsleep" data-target="514-delay-threadsleep">5.14 delay 与 Thread.sleep 的区别？</a>
-<a class="out-q" href="#515-runblocking" data-target="515-runblocking">5.15 runBlocking 是什么？生产代码里能用吗？</a>
-<a class="out-q" href="#516-suspend" data-target="516-suspend">5.16 suspend 函数的调用规则与重入问题？</a>
-<a class="out-q" href="#517-mutexsemaphorelimitedparallelism" data-target="517-mutexsemaphorelimitedparallelism">5.17 协程里怎么做并发限流与互斥？Mutex、Semaphore、limitedParallelism？</a>
-<a class="out-q" href="#518-launch" data-target="518-launch">5.18 协程面试高频辨析：launch 启动模式、异常、取消一张表</a>
-<a class="out-q" href="#519-cold-flowflow" data-target="519-cold-flowflow">5.19 什么是冷流（Cold Flow）？flow {} 的生产逻辑什么时候执行？</a>
-<a class="out-q" href="#520-flowstateflowsharedflow" data-target="520-flowstateflowsharedflow">5.20 Flow、StateFlow、SharedFlow 的区别与选型？</a>
-<a class="out-q" href="#521-sharedflow-replayextrabuffercapacityonbufferoverflow" data-target="521-sharedflow-replayextrabuffercapacityonbufferoverflow">5.21 SharedFlow 的 replay、extraBufferCapacity、onBufferOverflow 怎么配？</a>
-<a class="out-q" href="#522-sharein-statein" data-target="522-sharein-statein">5.22 shareIn 与 stateIn：冷流转热流的三种启动策略？</a>
-<a class="out-q" href="#523-flowon-catch" data-target="523-flowon-catch">5.23 flowOn 影响的是上游还是下游？catch 能抓到哪里的异常？</a>
-<a class="out-q" href="#524-flow-mapfiltercombinezipflatmaplatest" data-target="524-flow-mapfiltercombinezipflatmaplatest">5.24 Flow 的操作符：map、filter、combine、zip、flatMapLatest 的区别？</a>
-<a class="out-q" href="#525-flow-backpressurebufferconflatecollectlatest" data-target="525-flow-backpressurebufferconflatecollectlatest">5.25 Flow 的背压（Backpressure）是怎么处理的？buffer、conflate、collectLatest？</a>
-<a class="out-q" href="#526-channel-sharedflow" data-target="526-channel-sharedflow">5.26 Channel 是什么？与 SharedFlow 的区别？</a>
-<a class="out-q" href="#527-repeatonlifecycle-flowwithlifecyclelaunchwhenstarted" data-target="527-repeatonlifecycle-flowwithlifecyclelaunchwhenstarted">5.27 repeatOnLifecycle 与 flowWithLifecycle、launchWhenStarted 的区别？</a>
-<a class="out-q" href="#528-stateflow-updatecompareandset" data-target="528-stateflow-updatecompareandset">5.28 StateFlow 的去重与线程安全：update、compareAndSet？</a>
-<a class="out-q" href="#529-flow-flow-emit-collect" data-target="529-flow-flow-emit-collect">5.29 Flow 面试题：flow {} 里能调 emit 之外的挂起函数吗？collect 是挂起函数吗？</a>
-<a class="out-q" href="#530-flow-collect" data-target="530-flow-collect">5.30 Flow 取消与异常：collect 的协程取消后上游会怎样？</a>
-<a class="out-chapter" href="#6-kotlin-java">第 6 章 Kotlin 与 Java 互操作</a>
-<a class="out-q" href="#61-platform-typestring-npe" data-target="61-platform-typestring-npe">6.1 平台类型（Platform Type）String! 是什么？怎么防 NPE？</a>
-<a class="out-q" href="#62-kotlin-javagettersettersam" data-target="62-kotlin-javagettersettersam">6.2 Kotlin 调用 Java：getter/setter、SAM、静态方法怎么映射？</a>
-<a class="out-q" href="#63-java-kotlin" data-target="63-java-kotlin">6.3 Java 调用 Kotlin：顶层函数、伴生对象、默认参数、扩展函数分别长什么样？</a>
-<a class="out-q" href="#64-jvmstaticjvmfieldjvmoverloads" data-target="64-jvmstaticjvmfieldjvmoverloads">6.4 @JvmStatic、@JvmField、@JvmOverloads 分别解决什么问题？</a>
-<a class="out-q" href="#65-filejvmnamejvmnamethrows" data-target="65-filejvmnamejvmnamethrows">6.5 @file:JvmName、@JvmName、@Throws 的作用？</a>
-<a class="out-q" href="#66-kotlin-java-functionn" data-target="66-kotlin-java-functionn">6.6 Kotlin 函数类型在 Java 侧是什么？FunctionN 接口？</a>
-<a class="out-q" href="#67-java-suspend" data-target="67-java-suspend">6.7 Java 能直接调用 suspend 函数吗？</a>
-<a class="out-q" href="#68-kotlin-class-metadata" data-target="68-kotlin-class-metadata">6.8 Kotlin 的编译产物：.class 文件里有什么？@Metadata 注解的作用？</a>
-<a class="out-q" href="#69-kotlin-java" data-target="69-kotlin-java">6.9 Kotlin 相比 Java 的优势？（牛客/美团高频题）</a>
-<a class="out-q" href="#610-java-kotlin" data-target="610-java-kotlin">6.10 Java 转 Kotlin 的常见坑有哪些？</a>
-<a class="out-chapter" href="#7-android-kotlin">第 7 章 Android 实战中的 Kotlin</a>
-<a class="out-q" href="#71-viewmodel-viewmodelscope" data-target="71-viewmodel-viewmodelscope">7.1 ViewModel + 协程的最佳实践：viewModelScope 该怎么写？</a>
-<a class="out-q" href="#72-kotlin-repository" data-target="72-kotlin-repository">7.2 Kotlin 协程在 Repository / 数据层的典型结构？</a>
-<a class="out-q" href="#73-compose-kotlin-rememberderivedstateofsnapshotflow" data-target="73-compose-kotlin-rememberderivedstateofsnapshotflow">7.3 Compose 里 Kotlin 的哪些特性最常用？remember、derivedStateOf、snapshotFlow？</a>
-<a class="out-q" href="#74-compose-kotlin-stableimmutable" data-target="74-compose-kotlin-stableimmutable">7.4 Compose 重组与 Kotlin 的稳定性：@Stable、@Immutable 是什么？</a>
-<a class="out-q" href="#75-collectasstatecollectasstatewithlifecycle" data-target="75-collectasstatecollectasstatewithlifecycle">7.5 collectAsState、collectAsStateWithLifecycle 的区别？</a>
-<a class="out-q" href="#76-by-lazylateinit-android" data-target="76-by-lazylateinit-android">7.6 by lazy、lateinit 在 Android 生命周期里的典型用法与坑？</a>
-<a class="out-q" href="#77-kotlin-lambda" data-target="77-kotlin-lambda">7.7 Kotlin 在性能上的注意点：内联、装箱、lambda 分配？</a>
-<a class="out-q" href="#78-kotlin-r8-stdlib" data-target="78-kotlin-r8-stdlib">7.8 Kotlin 对包体积的影响？R8 / stdlib 怎么处理？</a>
-<a class="out-q" href="#79-kotlin-2x-k2" data-target="79-kotlin-2x-k2">7.9 Kotlin 2.x 的 K2 编译器带来了什么变化？面试里怎么讲？</a>
-<a class="out-q" href="#710-kotlin-debouncethrottle" data-target="710-kotlin-debouncethrottle">7.10 用 Kotlin 写一个防抖搜索（debounce）与节流（throttle）？</a>
-<a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_313">资料来源</a>
-</nav>
 </div>
 <script>
 // mobile sidebar drawer: open/close, scrim tap, Esc, lock body scroll
@@ -4730,7 +4611,7 @@ document.getElementById('sidebar').addEventListener('click', function (e) {
     setSide(false);
   }
 });
-// scrollspy: highlight current question in both sidebars
+// scrollspy: highlight current question in the sidebar
 var links = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
 var heads = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
 function onScroll() {

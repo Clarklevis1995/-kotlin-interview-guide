@@ -16,7 +16,7 @@
   --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
   --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
   --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
-  --header-h:60px; --side-w:288px; --out-w:248px;
+  --header-h:60px; --side-w:288px;
 }
 /* manual light must also pin scrollbars/form controls to light */
 html[data-theme="light"]{color-scheme:light}
@@ -39,7 +39,7 @@ a:hover{text-decoration:underline}
 .book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
 .book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
 /* layout */
-/* layout: only .content is in normal flow (sidebar/outline are fixed),
+/* layout: only .content is in normal flow (the sidebar is fixed),
    so plain block layout; flex would let .content refuse to shrink below
    its widest unbreakable token (long source URLs) and push the whole
    page wider than the phone screen. */
@@ -59,14 +59,12 @@ a:hover{text-decoration:underline}
 .side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
 .side-q:hover{color:var(--brand-dark);text-decoration:none}
 .side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
-.outline{position:fixed;top:var(--header-h);right:0;bottom:0;width:var(--out-w);overflow-y:auto;padding:20px 16px 40px;font-size:13px}
-.outline-title{font-weight:700;font-size:13px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.out-chapter{display:block;font-weight:700;color:var(--text);margin-top:12px;font-size:13px}
-.out-q{display:block;color:var(--muted);padding:3px 0 3px 12px;line-height:1.55}
-.out-q:hover{color:var(--brand-dark);text-decoration:none}
-.out-q.active{color:var(--brand-dark);font-weight:600}
-/* content */
-.content{margin:var(--header-h) var(--out-w) 0 var(--side-w);padding:28px 48px 80px;max-width:860px}
+/* content: widened and centered in the space right of the sidebar now
+   that the duplicate right outline is gone. The calc() left margin adds
+   half the leftover width (never negative) on top of the sidebar width,
+   so the column centers instead of hugging the sidebar with a blank
+   strip on the right. Mobile (<=900px) resets margin-left to 0 below. */
+.content{margin:var(--header-h) auto 0 calc(var(--side-w) + max(0px,(100% - var(--side-w) - 1020px)/2));padding:28px 48px 80px;max-width:1020px}
 .content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px}
 .content h1:first-child{margin-top:0}
 .content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px}
@@ -95,7 +93,7 @@ a:hover{text-decoration:underline}
    unbreakable 53-char run, and on a phone it widens the whole page the same
    way the bare source URL did on the Kotlin page (fix round 3). */
 .content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
-.side-q,.side-chapter,.out-q,.out-chapter{overflow-wrap:anywhere}
+.side-q,.side-chapter{overflow-wrap:anywhere}
 .content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
 .content th{background:var(--th-bg);font-weight:700}
 .content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
@@ -109,10 +107,6 @@ strong{font-weight:700}
 .scrim{display:none}
 .sidebar{-webkit-overflow-scrolling:touch}
 /* narrow screens */
-@media (max-width:1240px){
-  .outline{display:none}
-  .content{margin-right:0}
-}
 @media (max-width:900px){
   .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
   .topbar{padding:0 12px}
@@ -4417,106 +4411,6 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <li>GitHub 开源题库与库文档：FlashList、Reanimated、Zustand、React Navigation 官方仓库——https://github.com</li>
 </ol>
 </main>
-<nav class="outline" id="outline" aria-label="本页目录">
-<div class="outline-title">本页目录</div>
-<a class="out-chapter" href="#_1" data-target="_1">学习路线</a>
-<a class="out-chapter" href="#1-typescript">第 1 章 TypeScript 基础与类型系统</a>
-<a class="out-q" href="#11-typescript-javascript" data-target="11-typescript-javascript">1.1 TypeScript 是什么？与 JavaScript 的关系？类型擦除是什么意思？</a>
-<a class="out-q" href="#12-anyunknownnevervoid" data-target="12-anyunknownnevervoid">1.2 any、unknown、never、void 的区别？</a>
-<a class="out-q" href="#13-interface-type" data-target="13-interface-type">1.3 interface 和 type 的区别？怎么选？</a>
-<a class="out-q" href="#14" data-target="14">1.4 联合类型、交叉类型、字面量类型分别是什么？</a>
-<a class="out-q" href="#15" data-target="15">1.5 类型推断是怎么工作的？什么时候必须写标注？</a>
-<a class="out-q" href="#16-extends" data-target="16-extends">1.6 泛型是什么？约束 extends 怎么用？</a>
-<a class="out-q" href="#17-const" data-target="17-const">1.7 泛型默认值、多泛型参数、const 类型参数是什么？</a>
-<a class="out-q" href="#18-infer" data-target="18-infer">1.8 条件类型与 infer 是什么？</a>
-<a class="out-q" href="#19-readonly" data-target="19-readonly">1.9 映射类型是什么？修饰符 ? 和 readonly 怎么增删？</a>
-<a class="out-q" href="#110-partialrequiredreadonlypickomit" data-target="110-partialrequiredreadonlypickomit">1.10 工具类型 Partial、Required、Readonly、Pick、Omit 怎么用？</a>
-<a class="out-q" href="#111-recordexcludeextractnonnullable" data-target="111-recordexcludeextractnonnullable">1.11 工具类型 Record、Exclude、Extract、NonNullable 怎么用？</a>
-<a class="out-q" href="#112-returntypeparametersinstancetypeawaited" data-target="112-returntypeparametersinstancetypeawaited">1.12 ReturnType、Parameters、InstanceType、Awaited 怎么用？</a>
-<a class="out-q" href="#113" data-target="113">1.13 类型收窄有哪些方式？</a>
-<a class="out-q" href="#114" data-target="114">1.14 自定义类型守卫与断言函数怎么写？</a>
-<a class="out-q" href="#115" data-target="115">1.15 判别联合是什么？为什么适合建模状态？</a>
-<a class="out-q" href="#116-enumconst-enum" data-target="116-enumconst-enum">1.16 enum、const enum 与联合字面量怎么选？</a>
-<a class="out-q" href="#117-as-const-readonly" data-target="117-as-const-readonly">1.17 as const 是什么？readonly 数组和元组怎么用？</a>
-<a class="out-q" href="#118-satisfies-as" data-target="118-satisfies-as">1.18 satisfies 与 as 断言有什么区别？</a>
-<a class="out-q" href="#119" data-target="119">1.19 元组类型怎么用？与数组有什么区别？</a>
-<a class="out-q" href="#120-this-void" data-target="120-this-void">1.20 函数类型：重载、this 参数、void 返回有什么讲究？</a>
-<a class="out-q" href="#121-abstractimplements" data-target="121-abstractimplements">1.21 类的访问修饰符、参数属性、abstract、implements 怎么用？</a>
-<a class="out-q" href="#122-import-type-dts" data-target="122-import-type-dts">1.22 模块系统、import type、声明文件 .d.ts 是什么？</a>
-<a class="out-q" href="#123-tsconfig-strict" data-target="123-tsconfig-strict">1.23 tsconfig 关键项有哪些？strict 包含什么？</a>
-<a class="out-q" href="#124-experimentaldecorators" data-target="124-experimentaldecorators">1.24 装饰器是什么？标准装饰器与 experimentalDecorators 区别？</a>
-<a class="out-q" href="#125" data-target="125">1.25 结构化类型是什么？多余属性检查是怎么回事？</a>
-<a class="out-q" href="#126-strictfunctiontypes" data-target="126-strictfunctiontypes">1.26 协变、逆变、双变是什么？strictFunctionTypes 管什么？</a>
-<a class="out-q" href="#127-keyoftypeof-tk" data-target="127-keyoftypeof-tk">1.27 keyof、typeof、索引访问类型 T[K] 怎么配合？</a>
-<a class="out-q" href="#128" data-target="128">1.28 模板字面量类型是什么？有什么用？</a>
-<a class="out-chapter" href="#2-react">第 2 章 React 核心</a>
-<a class="out-q" href="#21-jsx" data-target="21-jsx">2.1 JSX 是什么？编译后变成什么？</a>
-<a class="out-q" href="#22-propschildren" data-target="22-propschildren">2.2 组件、Props、children 与单向数据流是什么？</a>
-<a class="out-q" href="#23-usestate" data-target="23-usestate">2.3 useState 怎么用？批量更新与函数式更新是什么？</a>
-<a class="out-q" href="#24-useeffect" data-target="24-useeffect">2.4 useEffect 的依赖、清理函数、执行时机是什么？</a>
-<a class="out-q" href="#25-userefforwardrefuseimperativehandle" data-target="25-userefforwardrefuseimperativehandle">2.5 useRef、forwardRef、useImperativeHandle 怎么用？</a>
-<a class="out-q" href="#26-reactmemousememousecallback" data-target="26-reactmemousememousecallback">2.6 React.memo、useMemo、useCallback 分别优化什么？</a>
-<a class="out-q" href="#27-usereducer-usestate" data-target="27-usereducer-usestate">2.7 useReducer 适合什么场景？与 useState 怎么选？</a>
-<a class="out-q" href="#28-usecontext" data-target="28-usecontext">2.8 useContext 怎么用？有什么性能坑？</a>
-<a class="out-q" href="#29-hook" data-target="29-hook">2.9 自定义 Hook 怎么写？有什么规范？</a>
-<a class="out-q" href="#210-hooks" data-target="210-hooks">2.10 Hooks 规则是什么？为什么不能在条件里调用？</a>
-<a class="out-q" href="#211-stale-closure" data-target="211-stale-closure">2.11 闭包陷阱（stale closure）是什么？怎么避免？</a>
-<a class="out-q" href="#212-key-diff" data-target="212-key-diff">2.12 key 的作用是什么？diff 算法怎么工作？</a>
-<a class="out-q" href="#213" data-target="213">2.13 受控组件与非受控组件区别？</a>
-<a class="out-q" href="#214-contextreduxzustand" data-target="214-contextreduxzustand">2.14 状态管理方案怎么选？Context、Redux、Zustand 对比？</a>
-<a class="out-q" href="#215" data-target="215">2.15 什么触发重渲染？重渲染范围怎么控制？</a>
-<a class="out-q" href="#216-react-rn" data-target="216-react-rn">2.16 React 事件系统与原生事件有什么区别？RN 里呢？</a>
-<a class="out-q" href="#217-usetransitionusedeferredvaluesuspense" data-target="217-usetransitionusedeferredvaluesuspense">2.17 并发特性：useTransition、useDeferredValue、Suspense 是什么？</a>
-<a class="out-q" href="#218" data-target="218">2.18 错误边界是什么？能捕获哪些错误？</a>
-<a class="out-q" href="#219-react-19" data-target="219-react-19">2.19 React 19 有什么新特性？</a>
-<a class="out-q" href="#220" data-target="220">2.20 列表渲染与虚拟化是什么？为什么长列表要虚拟化？</a>
-<a class="out-chapter" href="#3-react-native">第 3 章 React Native 核心</a>
-<a class="out-q" href="#31-react-native-webview-flutter" data-target="31-react-native-webview-flutter">3.1 React Native 是什么？与 WebView 套壳、Flutter 有什么区别？</a>
-<a class="out-q" href="#32-bridge" data-target="32-bridge">3.2 旧架构 Bridge 的原理与瓶颈是什么？</a>
-<a class="out-q" href="#33-jsi" data-target="33-jsi">3.3 JSI 是什么？解决了什么问题？</a>
-<a class="out-q" href="#34-fabricturbomodulescodegen" data-target="34-fabricturbomodulescodegen">3.4 新架构总览：Fabric、TurboModules、Codegen 各是什么？</a>
-<a class="out-q" href="#35-hermes" data-target="35-hermes">3.5 Hermes 引擎是什么？有什么优势？</a>
-<a class="out-q" href="#36-metro-fast-refresh" data-target="36-metro-fast-refresh">3.6 Metro 是什么？Fast Refresh 原理是什么？</a>
-<a class="out-q" href="#37-rn-flexbox-web" data-target="37-rn-flexbox-web">3.7 RN 布局：Flexbox 与 Web 有什么不同？</a>
-<a class="out-q" href="#38-stylesheet" data-target="38-stylesheet">3.8 StyleSheet 与平台差异怎么处理？</a>
-<a class="out-q" href="#39-flatlist" data-target="39-flatlist">3.9 FlatList 长列表怎么优化？</a>
-<a class="out-q" href="#310-flashlist-flatlist" data-target="310-flashlist-flatlist">3.10 FlashList 原理是什么？为什么比 FlatList 快？</a>
-<a class="out-q" href="#311-rn" data-target="311-rn">3.11 RN 图片加载与缓存怎么做？</a>
-<a class="out-q" href="#312-react-navigation" data-target="312-react-navigation">3.12 React Navigation 导航模型是什么？</a>
-<a class="out-q" href="#313-turbomodule" data-target="313-turbomodule">3.13 原生模块（TurboModule）开发流程是什么？</a>
-<a class="out-q" href="#314-ui-fabric" data-target="314-ui-fabric">3.14 原生 UI 组件（Fabric 组件）怎么接入？</a>
-<a class="out-q" href="#315" data-target="315">3.15 权限处理双端有什么差异？</a>
-<a class="out-q" href="#316-keyboardavoidingview" data-target="316-keyboardavoidingview">3.16 键盘处理：KeyboardAvoidingView 与输入体验？</a>
-<a class="out-q" href="#317-animated-reanimated-worklet" data-target="317-animated-reanimated-worklet">3.17 动画：Animated 与 Reanimated 的区别？worklet 是什么？</a>
-<a class="out-q" href="#318-gesture-handler-responder" data-target="318-gesture-handler-responder">3.18 手势处理：Gesture Handler 与 responder 系统？</a>
-<a class="out-q" href="#319-codepush" data-target="319-codepush">3.19 热更新原理是什么？CodePush 与合规边界？</a>
-<a class="out-q" href="#320" data-target="320">3.20 双端构建、签名、上架流程是什么？</a>
-<a class="out-q" href="#321-rn" data-target="321-rn">3.21 RN 调试工具链有哪些？</a>
-<a class="out-q" href="#322-rn-js" data-target="322-rn-js">3.22 RN 性能优化清单：启动、列表、JS 线程？</a>
-<a class="out-q" href="#323-js" data-target="323-js">3.23 崩溃排查：JS 崩溃与原生崩溃怎么分？</a>
-<a class="out-q" href="#324-expo-rn" data-target="324-expo-rn">3.24 Expo 与裸 RN 怎么选？</a>
-<a class="out-chapter" href="#4-ai">第 4 章 AI 产品实战专题</a>
-<a class="out-q" href="#41-sse-websocket-ai-sse" data-target="41-sse-websocket-ai-sse">4.1 SSE 与 WebSocket 怎么选？AI 流式输出为什么常用 SSE？</a>
-<a class="out-q" href="#42-rn-sse" data-target="42-rn-sse">4.2 RN 端怎么实现 SSE 流式接收？有什么坑？</a>
-<a class="out-q" href="#43" data-target="43">4.3 流式消息渲染怎么做？为什么要节流/批量更新？</a>
-<a class="out-q" href="#44-markdown" data-target="44-markdown">4.4 Markdown 渲染方案怎么选？性能怎么保证？</a>
-<a class="out-q" href="#45" data-target="45">4.5 代码块渲染与语法高亮怎么做？</a>
-<a class="out-q" href="#46-agent" data-target="46-agent">4.6 Agent 任务状态机怎么设计？</a>
-<a class="out-q" href="#47" data-target="47">4.7 工具调用状态怎么展示？</a>
-<a class="out-q" href="#48" data-target="48">4.8 弱网与断线重连策略怎么设计？</a>
-<a class="out-q" href="#49" data-target="49">4.9 消息去重、顺序与幂等怎么保证？</a>
-<a class="out-q" href="#410" data-target="410">4.10 任务取消与恢复怎么做？</a>
-<a class="out-q" href="#411" data-target="411">4.11 前后台切换时状态怎么保存？</a>
-<a class="out-q" href="#412" data-target="412">4.12 历史会话列表与消息分页怎么做？</a>
-<a class="out-q" href="#413" data-target="413">4.13 输入框与键盘体验怎么打磨？</a>
-<a class="out-q" href="#414" data-target="414">4.14 文件与图片上传怎么做？</a>
-<a class="out-q" href="#415" data-target="415">4.15 语音输入与播放怎么做？</a>
-<a class="out-q" href="#416" data-target="416">4.16 长会话内存与消息窗口化怎么做？</a>
-<a class="out-q" href="#417-ux" data-target="417-ux">4.17 错误处理与重试 UX 怎么设计？</a>
-<a class="out-q" href="#418-ai" data-target="418-ai">4.18 AI 产品客户端架构怎么分层？</a>
-<a class="out-chapter" href="#30">附录：高频速记 30 题</a>
-<a class="out-chapter" href="#_276">资料来源</a>
-</nav>
 </div>
 <script>
 // mobile sidebar drawer: open/close, scrim tap, Esc, lock body scroll
@@ -4538,7 +4432,7 @@ document.getElementById('sidebar').addEventListener('click', function (e) {
     setSide(false);
   }
 });
-// scrollspy: highlight current question in both sidebars
+// scrollspy: highlight current question in the sidebar
 var links = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
 var heads = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
 function onScroll() {
