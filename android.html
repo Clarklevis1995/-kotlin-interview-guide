@@ -5335,6 +5335,9 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 <li>升级后最容易出什么问题？——自定义主题与自定义样式和新版组件冲突，需要回归检查；动效要尊重系统的减弱动效设置。</li>
 </ul>
 <h2 id="613-expectactual-source-set">6.13 expect/actual 机制与 source set 结构？</h2>
+<blockquote>
+<p><strong>项目速览（whaleness / dsh-mobile）</strong>：我做的开源项目 whaleness 是 DeepSeek Harness 的手机远程客户端，手机连回电脑上的 Agent 会话继续对话、审批工具调用。架构上 KMP <code>shared</code> 模块是业务状态与纯逻辑的唯一来源——网关协议、会话/对话状态机、Reducer、投影、历史同步与聊天缓存都在 commonMain；UI 两端原生，Android 用 Jetpack Compose、iOS 用 SwiftUI；WebSocket、Keychain、后台保活这类平台能力不进 commonMain，由各端原生实现。一句话：我共享的是「状态与协议」，没共享 UI 和传输层。</p>
+</blockquote>
 <h3 id="_279">简要回答</h3>
 <ol>
 <li><strong>expect/actual 是 KMP 的平台分界机制</strong>：<code>commonMain</code> 里用 <code>expect</code> 声明“需要一个平台实现”，各平台 source set 里用 <code>actual</code> 提供实现，编译期强制每个目标平台都有实现。</li>
@@ -5367,6 +5370,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>commonMain 里不能引用平台 API</strong>：引用了只有 <code>androidMain</code> 才有的类，编译 common 代码就失败。
 ③ <strong>中间层 source set 的名字由 targets 决定</strong>：只配了 <code>iosArm64</code>/<code>iosSimulatorArm64</code> 时才有 <code>appleMain</code> 层；不要凭空写不存在的 source set 名。
 ④ <strong>actual 的签名必须与 expect 完全一致</strong>：参数、返回值、可见性对不上就编译失败；改 <code>expect</code> 要同步改所有平台的 <code>actual</code>。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 的 shared 模块只有 commonMain / androidMain / iosMain 三层，没建中间层——只有双端时中间层收益不大。expect/actual 全项目只用了两处：一处是聊天缓存日志的平台输出，一处是 Room KMP 要求的数据库构造器 expect object。其余平台差异一律走接口注入：commonMain 定义 GatewayTransport 接口（连接状态与帧事件都是 Flow），Android 用 OkHttp WebSocket 实现。原则就是这题说的：expect/actual 留给编译期必须分叉的平台能力，业务与传输差异用接口，好测也好换。</p>
 <h3 id="_281">面试官常追问</h3>
 <ul>
 <li>source set 是怎么分层的？——<code>commonMain</code> 全平台共享，中间层（如 <code>appleMain</code>）给一组平台共享，平台 source set 只对自己可见；依赖也按层级声明。</li>
@@ -5510,6 +5515,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>Debug 包不要提审</strong>：体积大、没优化，发布必须用 Release 配置编出的 Framework。
 ③ <strong>CocoaPods 与 SPM 不要混着配</strong>：选一种接入方式，两种混用容易出现重复链接与版本冲突。
 ④ <strong>包体积不要报绝对数字</strong>：它随 Kotlin 版本与共享代码量变化，讲清“运行时 + 标准库 + 业务代码”的构成与分摊逻辑。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 的 shared 模块对三个 iOS target（x64 / arm64 / simulatorArm64）各产一个静态 framework（DeepSeekHarnessShared），Xcode 工程直接链接，没走 CocoaPods / SPM 分发——单仓单 App 时静态 framework 最简单，少一层版本对齐。iOS 版通过 TestFlight 公测分发。包体积上 shared 是纯逻辑加 Room，没有 UI 资源，增量主要来自 Kotlin/Native 运行时与 bundled SQLite；这部分我接受，因为换来的是双端状态逻辑只写一份、行为严格一致。</p>
 <h3 id="_296">面试官常追问</h3>
 <ul>
 <li>共享模块到 iOS 侧的产物是什么？——Framework，多架构聚合为 XCFramework。</li>
@@ -5989,6 +5996,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>commonMain 里出现 androidx 专属类就是埋雷</strong>：Android 编译能过、iOS 编译爆，问题拖到联调期才暴露。
 ③ <strong>不要只升 CMP 不看 Kotlin</strong>：版本不匹配的典型症状是编译器插件报错或运行时 NoSuchMethod，升级前先查对应表。
 ④ <strong>成熟度不要一锅烩</strong>：iOS Stable 不等于 Web Stable，选型汇报时分平台说。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 没用 CMP：Android 是 Jetpack Compose，iOS 是 SwiftUI，共享的只有 KMP 逻辑层。没选 CMP 的原因是这个 App 的 UI 恰恰是最平台化的部分——iOS 要 Live Activity、分享扩展、后台保活，Android 要前台 Service 常驻通知，聊天列表的滚动与键盘体验两端预期也不同；共享 UI 省下的代码抵不过抹平平台差异的成本。反过来状态与协议是纯逻辑、双端必须严格一致，这部分共享收益最大。所以我的取舍是「逻辑全共享、UI 全原生」，CMP 留给 UI 同质化程度高的产品再评估。</p>
 <h3 id="_341">面试官常追问</h3>
 <ul>
 <li>CMP 和 Jetpack Compose 什么关系？——同源：CMP 是 JetBrains 把 Compose 移植到多平台的发行版，Android 端用的就是 Jetpack Compose 本身。</li>
@@ -6033,6 +6042,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>中间层名字不是随便起的</strong>：自建 source set 必须 dependsOn 挂进层级树，否则代码不参与任何平台编译，写了等于没写。
 ③ <strong>只编译 Android 就宣布改完</strong>：expect 改动要全平台验证，iOS 目标漏 actual 是最常见的联调事故。
 ④ <strong>把业务差异也塞进 expect</strong>：每个平台一份 actual 业务代码，等于把重复代码搬了个家，还丢了可测性。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 没建 mobileMain 这类中间层：只有 Android / iOS 双端，中间层省不下什么，反而多一层依赖关系要维护。结果是 androidMain 和 iosMain 各只有一个文件（聊天缓存的平台工厂），commonMain 近百个文件——平台层薄到这个程度，说明分界划对了。expect/actual 也只剩两处（缓存日志输出、Room 数据库构造器），其余平台差异全部收敛在接口后面，由平台层注入实现。</p>
 <h3 id="_344">面试官常追问</h3>
 <ul>
 <li>expect 能声明什么？——函数、属性、类、接口、枚举等；actual 可用 typealias 对接平台类型。</li>
@@ -6067,6 +6078,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>不要一上来全量共享 UI</strong>：先逻辑、后状态、再新页面，每步可回滚。
 ③ <strong>共享 UI 不等于双端体验自动达标</strong>：iOS 手势、输入法、无障碍要单独验收，排期里要留这部分。
 ④ <strong>桥接层不要长胖</strong>：参数与回调之外不传状态，否则双端导航状态会打架。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 就是「只共享逻辑」的典型案例：shared 模块是业务状态的唯一来源，SessionList / Question / SessionControl 的 Reducer、对话投影、历史同步状态机都在 commonMain；UI 向 KMP 发 Intent，KMP 回有序 Event，同一事务里带增量 state patch 和一次性 effect。UI 两端原生写，Swift 侧的 @Published 只是 KMP 状态的可重建镜像，不许自己改业务状态。用决策框架套：这个 App 平台特性密度高（后台保活、Live Activity、前台 Service）、UI 体验预期双端不同、开发就我一个人——共享逻辑收益最大、风险最小，共享 UI 反而要为抹平平台差异买单。</p>
 <h3 id="_347">面试官常追问</h3>
 <ul>
 <li>共享 UI 还是只共享逻辑怎么选？——看一致性要求、iOS 存量与团队、平台差异密度、长期维护四件事；拿不准先共享逻辑，可逆性更好。</li>
@@ -6113,6 +6126,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>SKIE 不是免费午餐</strong>：生成代码体积与 Kotlin 版本耦合，升级 Kotlin 前先确认 SKIE 支持。
 ③ <strong>Swift Export 有硬门槛</strong>：iOS 18+ 部署目标，存量 App 最低版本不够就用不了，别只讲好处。
 ④ <strong>泛型在两条路线上都打折</strong>：共享层对外 API 少暴露自定义泛型，必要时包非泛型门面。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>iOS 侧我刻意把桥做粗：Swift 不直接碰细粒度 Kotlin 对象，而是经一层适配器（KMPSharedAdapter）只收有序 Event、只发 Intent；Event 的 schema、序号、patch/effect 语义在发布到 UI 之前先校验，不一致就 fail-closed，宁可丢弃也不让 UI 进入不一致状态。传输层 iOS 干脆原生写：GatewayClient 用 URLSessionWebSocketTask 自己管连接与重连，没接共享层的 GatewayRuntime——因为 iOS 后台保活、系统挂起后 socket 变 stale、回前台重连这一整套是平台生命周期语义，硬塞进 commonMain 只会两边都别扭。Android 侧则用了共享 GatewayRuntime 加 OkHttp，因为前台 Service 模型和它更合拍。同一个项目里两种接法并存，恰好说明互操作没有银弹，按平台语义选。</p>
 <h3 id="_350">面试官常追问</h3>
 <ul>
 <li>Swift 调共享 Kotlin 代码有哪几条路线？——ObjC Framework 桥、SKIE 包装层、官方 Swift Export（2.5.0 起 Beta）。</li>
@@ -6153,6 +6168,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>SQLDelight 不是 ORM</strong>：写的是真 SQL，生成的是类型安全调用层；指望它自动建模会失望。
 ③ <strong>迁移脚本不能事后补</strong>：schema 每次变更都要 .sqm 迁移文件并在 CI 校验，老版本升级路径要测。
 ④ <strong>KV 存储不要当数据库用</strong>：有查询与关系需求就上 SQLDelight，KV 硬凑迟早重构。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>网络层我没用 Ktor：协议与状态机共享（GatewayProtocol 定义 wire 格式与解码、GatewayRuntime 管连接代次与事件队列），真正的 socket 各端原生——Android OkHttp WebSocket、iOS URLSessionWebSocketTask。原因是长连接的难点不在发请求，而在重连、代次隔离（旧连接迟到的帧不能污染新连接）、前后台切换，这些全是平台生命周期语义。存储则用了 Room KMP 加 bundled SQLite 做聊天历史缓存，commonMain 一份 DAO 双端跑，KSP 按每个 target 分别生成——这块是纯数据逻辑，共享收益实打实。选型口径：能共享的是「规则」，不能共享的是「生命周期」。</p>
 <h3 id="_353">面试官常追问</h3>
 <ul>
 <li>Ktor Client 怎么分层？——core 进 common 写逻辑，engine 按平台选（Android OkHttp、iOS Darwin），依赖只进平台 source set。</li>
@@ -6192,6 +6209,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>Koin 缺依赖是运行时爆</strong>：必须配模块自检或测试覆盖，别等线上崩。
 ③ <strong>导航选型不要只比功能</strong>：状态恢复、深链、嵌套栈、团队心智模型一起看。
 ④ <strong>ViewModel 里不要碰平台 UI 对象</strong>：Context、UIViewController 这类引用进共享状态层，跨端与泄漏一起出问题。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 没引 Koin 这类 DI 框架，依赖手动构造注入：shared 层的 Store 由平台层组装时把 transport、缓存工厂传进去。单人项目、模块边界就一层，手动注入足够，还少一层框架的编译与运行时开销；真到多模块多人协作再上 Koin 也不迟。导航同理各端原生：Android 用 Navigation Compose，iOS 用 SwiftUI NavigationStack——导航栈是平台体验的一部分，没必要为共享而共享。</p>
 <h3 id="_356">面试官常追问</h3>
 <ul>
 <li>KMP 里 DI 怎么选？——Koin 简单运行时、kotlin-inject 编译期、小项目手动组装；Hilt 是 Android 专属不能进 common。</li>
@@ -6373,6 +6392,8 @@ ndk-stack<span class="w"> </span>-sym<span class="w"> </span>./app/build/interme
 ② <strong>累积文本用字符串拼接</strong>：每 token <code>text += token</code> 是 O(n²)，用 StringBuilder 或分段。
 ③ <strong>自动滚动不看用户位置</strong>：用户上滑看历史还被拽到底，是 AI 对话的经典差评点。
 ④ <strong>取消只停 UI 不停网络</strong>：停止生成要取消协程与连接，状态落 Cancelled 并保留已生成部分。</p>
+<p><strong>我的项目里怎么做的</strong></p>
+<p>whaleness 的对话流就是 Agent 流式消息：服务端经 WebSocket 推增量帧，commonMain 的投影层（ConversationProjection）把帧归并成对话状态，UI 侧不逐 token 刷新——iOS 经 display-link / FIFO 批处理合并高频更新，Android 侧靠 StateFlow 只收最新状态。断线重连靠连接代次（generation）隔离：每帧带代次，旧连接迟到的帧直接丢弃；历史分页与 live tail 在同步状态机里去重合并。前后台处理两端不同：iOS 有 turn 时靠后台定位/静音音频保活，空闲被系统挂起、socket 变 stale 后回前台立即重连；Android 有 turn 时前台 Service 加常驻通知保活，无 turn 切后台主动断开省电。状态机与投影共享、保活与渲染节奏原生，这就是我这套分工的实际落点。</p>
 <h3 id="_368">面试官常追问</h3>
 <ul>
 <li>流式消息状态怎么建模？——sealed 状态机：Pending/Streaming/Done/Failed/Cancelled，状态在共享层、UI 只渲染。</li>
