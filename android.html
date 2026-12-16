@@ -102,6 +102,21 @@ a:hover{text-decoration:underline}
 .content .highlight pre{background:var(--code-bg);border:1px solid var(--code-border);padding:14px 16px;margin:12px 0;border-radius:8px;overflow-x:auto}
 .content .highlight pre code{background:none;padding:0}
 .content img{max-width:100%}
+/* inline SVG flowcharts in the text (Android ch.2): theme-aware via the
+   same CSS variables as the page, so light/dark both stay readable.
+   viewBox width is 400 units so text stays legible scaled to phone width. */
+.figwrap{margin:16px 0;text-align:center}
+.fig{width:100%;max-width:560px;height:auto}
+.fig text{fill:var(--text);font-family:inherit}
+.fig .t{font-size:16px;font-weight:700}
+.fig .m{font-size:13.5px}
+.fig .s{font-size:12.5px;fill:var(--muted)}
+.fig .lbl{font-size:12.5px;fill:var(--brand-dark);font-weight:700}
+.fig .box{fill:var(--surface);stroke:var(--border);stroke-width:1.5}
+.fig .accent{fill:var(--accent-bg);stroke:var(--accent-border);stroke-width:1.5}
+.fig .note{fill:var(--quote-bg);stroke:var(--brand);stroke-width:1.2}
+.fig .arr{stroke:var(--muted);stroke-width:1.8;fill:none}
+.fig .arrh{fill:var(--muted)}
 strong{font-weight:700}
 /* drawer backdrop (mobile only, shown when the sidebar is open) */
 .scrim{display:none}
@@ -1825,6 +1840,34 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 ② <strong>layout 只定位置，不改尺寸</strong>：<code>View.layout()</code> 也是 final 方法，它保存四个坐标并调 <code>onLayout()</code>；<code>ViewGroup</code> 的 <code>onLayout()</code> 决定每个子 View 的具体位置（如 LinearLayout 按方向依次排布）。layout 完成后 <code>getWidth()</code> / <code>getHeight()</code> 与 <code>getLeft()</code> / <code>getTop()</code> 等才有最终值——measure 宽高与 layout 后的宽高通常相等，但不等同，前者是“想要的尺寸”，后者是“最终占的尺寸”。
 ③ <strong>draw 的顺序固定</strong>：<code>View.draw()</code> 的步骤大致是：画背景 → 保存画布并调 <code>onDraw()</code> 画自身内容 → 调 <code>dispatchDraw()</code> 画子 View → 画前景、滚动条等。<code>ViewGroup</code> 默认不调 <code>onDraw()</code>，因为它一般没有自身内容；如果自定义 ViewGroup 需要自己画内容，要先调 <code>setWillNotDraw(false)</code>。
 ④ <strong>三步的触发是异步的</strong>：调用 <code>requestLayout()</code> 或 <code>invalidate()</code> 不会立刻执行 measure/layout/draw，而是向 <code>ViewRootImpl</code> 发一个遍历请求，由 <code>Choreographer</code> 在下一帧 VSync 信号到来时统一执行 <code>performTraversals()</code>。所以一帧内多次调用 <code>requestLayout()</code> 只会触发一次遍历，这是框架层面的合并优化。</p>
+<p>下图把触发链与三阶段画成一条流程：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 458" role="img" aria-label="View 绘制流程：VSync 触发 performTraversals，依次 measure、layout、draw">
+<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="16" y="8" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="32" text-anchor="middle">requestLayout() / invalidate()</text>
+<text class="s" x="200.0" y="54" text-anchor="middle">只发请求，不立刻执行；一帧多次调用合并为一次</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="85" marker-end="url(#ah1)"/>
+<rect class="accent" x="16" y="85" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="109" text-anchor="middle">Choreographer 等下一帧 VSync</text>
+<text class="s" x="200.0" y="131" text-anchor="middle">VSync 到来 → ViewRootImpl.performTraversals()</text>
+<line class="arr" x1="200" y1="138" x2="200" y2="162" marker-end="url(#ah1)"/>
+<rect class="box" x="16" y="162" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="186" text-anchor="middle">① measure 量尺寸</text>
+<text class="s" x="200.0" y="208" text-anchor="middle">父发 MeasureSpec 给子，子算宽高</text>
+<text class="s" x="200.0" y="227" text-anchor="middle">setMeasuredDimension() 定稿</text>
+<line class="arr" x1="200" y1="234" x2="200" y2="258" marker-end="url(#ah1)"/>
+<rect class="box" x="16" y="258" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="282" text-anchor="middle">② layout 定位置</text>
+<text class="s" x="200.0" y="304" text-anchor="middle">父调子的 layout() 定左/上/右/下</text>
+<text class="s" x="200.0" y="323" text-anchor="middle">只定位置，不改尺寸</text>
+<line class="arr" x1="200" y1="330" x2="200" y2="354" marker-end="url(#ah1)"/>
+<rect class="box" x="16" y="354" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="378" text-anchor="middle">③ draw 画内容</text>
+<text class="s" x="200.0" y="400" text-anchor="middle">背景 → onDraw() 自身 → dispatchDraw() 子 View</text>
+<text class="s" x="200.0" y="419" text-anchor="middle">→ 前景与滚动条</text>
+<text class="s" x="200" y="448" text-anchor="middle">三步都自顶向下递归整棵 View 树，根是 DecorView</text>
+</svg></figure>
+
 <div class="highlight"><pre><span></span><code><span class="c1">// 在自定义 View 里，三步的落点各不相同：量尺寸只在 onMeasure，</span>
 <span class="c1">// 定位置只在 ViewGroup 的 onLayout，画内容只在 onDraw。</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">SimpleView</span><span class="w"> </span><span class="nd">@JvmOverloads</span><span class="w"> </span><span class="k">constructor</span><span class="p">(</span>
@@ -1961,6 +2004,42 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 ② <strong>拦截只发生在 ViewGroup，且只对 DOWN 之后的事件有“一次决定、后续沿用”的效果</strong>：<code>onInterceptTouchEvent()</code> 对每个事件都会被调用，但一旦某次对 MOVE 返回 true 拦截，后续事件就不再发给子 View，直接由本 ViewGroup 的 <code>onTouchEvent()</code> 处理；子 View 收到的会是一个 ACTION_CANCEL，告诉它“事件被抢走了”。这个机制就是滑动冲突解决的基础。
 ③ <strong>onTouchEvent 的默认行为</strong>：View 的默认 <code>onTouchEvent()</code> 里，如果 View 是可点击的（clickable）或设置了点击监听，DOWN 时会返回 true（表示愿意消费），UP 时如果手指还在 View 内会触发点击；如果 View 不可点击，默认返回 false。<code>OnClickListener</code> 是在 <code>onTouchEvent()</code> 处理 UP 时触发的，不是独立的事件通道。
 ④ <strong>事件没有被消费时的兜底</strong>：如果整条链都没人消费 DOWN，事件会沿 <code>onTouchEvent()</code> 返回 false 的路径逐级向上传，最终到 Activity 的 <code>onTouchEvent()</code>，再没人消费就丢弃。MOVE 与 UP 只会发给消费了 DOWN 的那条链上的 View，不会重新找目标。</p>
+<p>下图是事件从 Activity 到子 View 的传递、拦截与回传路径：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 537" role="img" aria-label="事件分发：Activity 到子 View 的传递、拦截与回传">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="56" y="8" width="288" height="40" rx="8"/>
+<text class="t" x="200.0" y="34" text-anchor="middle">Activity.dispatchTouchEvent()</text>
+<line class="arr" x1="200" y1="48" x2="200" y2="70" marker-end="url(#ah2)"/>
+<rect class="box" x="56" y="70" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="94" text-anchor="middle">DecorView → ViewGroup</text>
+<text class="s" x="200.0" y="116" text-anchor="middle">dispatchTouchEvent() 分发</text>
+<line class="arr" x1="200" y1="123" x2="200" y2="145" marker-end="url(#ah2)"/>
+<polygon class="note" points="200,145 350.0,187.0 200,229 50.0,187.0"/>
+<text class="m" x="200" y="182.5" text-anchor="middle">onInterceptTouchEvent()</text>
+<text class="m" x="200" y="201.5" text-anchor="middle">拦截吗？（只有 ViewGroup 有）</text>
+<path class="arr" d="M350,187 H372 V273" marker-end="url(#ah2)"/>
+<text class="lbl" x="362" y="175" text-anchor="middle">true 拦截</text>
+<rect class="box" x="248" y="273" width="144" height="72" rx="8"/>
+<text class="m" x="320.0" y="297" text-anchor="middle">ViewGroup 自己</text>
+<text class="s" x="320.0" y="319" text-anchor="middle">onTouchEvent() 处理</text>
+<text class="s" x="320.0" y="338" text-anchor="middle">子收 ACTION_CANCEL</text>
+<line class="arr" x1="200" y1="229" x2="200" y2="263" marker-end="url(#ah2)"/>
+<text class="lbl" x="200" y="249" text-anchor="middle">false 不拦截</text>
+<rect class="box" x="56" y="263" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="287" text-anchor="middle">子 View.dispatchTouchEvent()</text>
+<text class="s" x="200.0" y="309" text-anchor="middle">先问 OnTouchListener，返回 true 就消费</text>
+<line class="arr" x1="200" y1="316" x2="200" y2="338" marker-end="url(#ah2)"/>
+<rect class="accent" x="56" y="338" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="362" text-anchor="middle">子 View.onTouchEvent()</text>
+<text class="s" x="200.0" y="384" text-anchor="middle">返回 true 消费 / false 不消费</text>
+<text class="s" x="200" y="411" text-anchor="middle">没人消费（false）→ 逐级上交父 onTouchEvent()</text>
+<text class="s" x="200" y="431" text-anchor="middle">→ Activity.onTouchEvent()，再没人消费就丢弃</text>
+<rect class="note" x="16" y="457" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="481" text-anchor="middle">ACTION_DOWN 决定目标</text>
+<text class="s" x="200.0" y="503" text-anchor="middle">只有消费了 DOWN 的 View 才能收到 MOVE / UP</text>
+<text class="s" x="200.0" y="522" text-anchor="middle">MOVE 中途被拦截，子 View 收到 ACTION_CANCEL</text>
+</svg></figure>
+
 <div class="highlight"><pre><span></span><code><span class="c1">// 自定义 ViewGroup 拦截横向滑动的典型写法：</span>
 <span class="c1">// 横向位移超过阈值就拦截，交给自己处理；否则放给子 View。</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">HorizontalInterceptLayout</span><span class="w"> </span><span class="nd">@JvmOverloads</span><span class="w"> </span><span class="k">constructor</span><span class="p">(</span>
@@ -2015,6 +2094,46 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 ② <strong>方向相同时要靠“业务规则”分流</strong>：例如外层是纵向 ScrollView、内层是纵向 RecyclerView，位移方向分不出来，就要定一条规则：子 View 滑到顶部继续上滑、或滑到底部继续下滑时，把事件交给父 View；子 View 还能滑时，自己处理。实现上一般是子 View 在 MOVE 里判断自己是否已到边界，到边界就 <code>requestDisallowInterceptTouchEvent(false)</code>，否则保持 true。
 ③ <strong>外层拦截法与内层干预法各有适用场景</strong>：外层拦截法写在父 ViewGroup 里，逻辑集中，适合父 View 是自己写的自定义容器；内层干预法写在子 View 里，适合父 View 是系统控件（如 ViewPager、ScrollView）改不动、只能改子 View 的情况。两种方法不要同时用，否则判断会互相打架。
 ④ <strong>嵌套滚动是官方推荐的解法</strong>：较新版本的支持库提供了嵌套滚动机制（<code>NestedScrollingParent</code> / <code>NestedScrollingChild</code>，如 <code>NestedScrollView</code> + <code>RecyclerView</code> 的组合），子 View 先消费自己能消费的滑动距离，剩下的通过 <code>dispatchNestedPreScroll()</code> / <code>dispatchNestedScroll()</code> 交给父 View；用官方嵌套滚动控件代替手写拦截，能少踩很多边界情况。</p>
+<p>下图对比两种解法的判定流程，左边父决定、右边子决定：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 443" role="img" aria-label="滑动冲突：外部拦截法与内部拦截法">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="t" x="102" y="24" text-anchor="middle">外部拦截法（父决定）</text>
+<text class="t" x="298" y="24" text-anchor="middle">内部拦截法（子决定）</text>
+<rect class="box" x="8" y="36" width="188" height="53" rx="8"/>
+<text class="m" x="102.0" y="60" text-anchor="middle">父 onIntercept</text>
+<text class="s" x="102.0" y="82" text-anchor="middle">TouchEvent(MOVE)</text>
+<rect class="box" x="204" y="36" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="60" text-anchor="middle">子 DOWN 时先抢权</text>
+<text class="s" x="298.0" y="82" text-anchor="middle">requestDisallow</text>
+<text class="s" x="298.0" y="101" text-anchor="middle">InterceptTouchEvent(true)</text>
+<line class="arr" x1="102" y1="108" x2="102" y2="130" marker-end="url(#ah3)"/>
+<line class="arr" x1="298" y1="108" x2="298" y2="130" marker-end="url(#ah3)"/>
+<polygon class="note" points="102,130 196.0,174.0 102,218 8.0,174.0"/>
+<text class="m" x="102" y="169.5" text-anchor="middle">方向/意图</text>
+<text class="m" x="102" y="188.5" text-anchor="middle">符合父的滑动？</text>
+<polygon class="note" points="298,130 392.0,174.0 298,218 204.0,174.0"/>
+<text class="m" x="298" y="169.5" text-anchor="middle">MOVE 判断</text>
+<text class="m" x="298" y="188.5" text-anchor="middle">还是自己的方向？</text>
+<line class="arr" x1="102" y1="218" x2="102" y2="248" marker-end="url(#ah3)"/>
+<text class="lbl" x="118" y="238" text-anchor="middle">true</text>
+<line class="arr" x1="298" y1="218" x2="298" y2="248" marker-end="url(#ah3)"/>
+<text class="lbl" x="314" y="238" text-anchor="middle">是</text>
+<rect class="accent" x="8" y="248" width="188" height="53" rx="8"/>
+<text class="m" x="102.0" y="272" text-anchor="middle">父拦截，自己处理</text>
+<text class="s" x="102.0" y="294" text-anchor="middle">子收 ACTION_CANCEL</text>
+<rect class="accent" x="204" y="248" width="188" height="53" rx="8"/>
+<text class="m" x="298.0" y="272" text-anchor="middle">保持禁止拦截</text>
+<text class="s" x="298.0" y="294" text-anchor="middle">子继续自己滑</text>
+<text class="s" x="102" y="319" text-anchor="middle">false → 放给子 View</text>
+<text class="s" x="298" y="319" text-anchor="middle">否/到边界 → 传 false</text>
+<text class="s" x="102" y="339" text-anchor="middle">（DOWN 不拦截，保点击）</text>
+<text class="s" x="298" y="339" text-anchor="middle">把事件还给父 View</text>
+<rect class="note" x="16" y="363" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="387" text-anchor="middle">同向冲突靠边界规则分流</text>
+<text class="s" x="200.0" y="409" text-anchor="middle">子滑到顶/到底才交还；官方解法是嵌套滚动</text>
+<text class="s" x="200.0" y="428" text-anchor="middle">NestedScrollingParent / Child</text>
+</svg></figure>
+
 <div class="highlight"><pre><span></span><code><span class="c1">// 内层干预法示例：纵向子 View，滑到顶/底时把事件还给父 View。</span>
 <span class="c1">// 假设这是一个纵向滚动的子 View（伪代码骨架，重点在判断逻辑）。</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">InnerScrollView</span><span class="w"> </span><span class="nd">@JvmOverloads</span><span class="w"> </span><span class="k">constructor</span><span class="p">(</span>
@@ -2065,9 +2184,84 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_65">详细回答</h3>
 <p><strong>核心特性</strong></p>
+<p>先看 RecyclerView 的代码结构图，各组件与监听器各管一摊：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 369" role="img" aria-label="RecyclerView 代码结构：各组件职责与监听器">
+<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="accent" x="106" y="8" width="188" height="53" rx="8"/>
+<text class="t" x="200.0" y="32" text-anchor="middle">RecyclerView</text>
+<text class="s" x="200.0" y="54" text-anchor="middle">只管回收与分发</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="79"/>
+<line class="arr" x1="102" y1="79" x2="298" y2="79"/>
+<line class="arr" x1="102" y1="79" x2="102" y2="95" marker-end="url(#ah5)"/>
+<line class="arr" x1="298" y1="79" x2="298" y2="95" marker-end="url(#ah5)"/>
+<rect class="box" x="8" y="95" width="188" height="72" rx="8"/>
+<text class="m" x="102.0" y="119" text-anchor="middle">Adapter</text>
+<text class="s" x="102.0" y="141" text-anchor="middle">数据、创建与绑定</text>
+<text class="s" x="102.0" y="160" text-anchor="middle">ViewHolder</text>
+<rect class="box" x="204" y="95" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="119" text-anchor="middle">LayoutManager</text>
+<text class="s" x="298.0" y="141" text-anchor="middle">布局排布、滚动</text>
+<text class="s" x="298.0" y="160" text-anchor="middle">决定回收时机</text>
+<rect class="box" x="8" y="181" width="188" height="72" rx="8"/>
+<text class="m" x="102.0" y="205" text-anchor="middle">ItemAnimator</text>
+<text class="s" x="102.0" y="227" text-anchor="middle">增/删/移的</text>
+<text class="s" x="102.0" y="246" text-anchor="middle">入场离场动画</text>
+<rect class="box" x="204" y="181" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="205" text-anchor="middle">ItemDecoration</text>
+<text class="s" x="298.0" y="227" text-anchor="middle">分隔线、item</text>
+<text class="s" x="298.0" y="246" text-anchor="middle">间距偏移</text>
+<rect class="box" x="8" y="267" width="188" height="72" rx="8"/>
+<text class="m" x="102.0" y="291" text-anchor="middle">OnScrollListener</text>
+<text class="s" x="102.0" y="313" text-anchor="middle">监听滚动状态与距离</text>
+<text class="s" x="102.0" y="332" text-anchor="middle">如滑动停图、加载更多</text>
+<rect class="box" x="204" y="267" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="291" text-anchor="middle">OnItemTouchListener</text>
+<text class="s" x="298.0" y="313" text-anchor="middle">拦截 item 触摸</text>
+<text class="s" x="298.0" y="332" text-anchor="middle">如侧滑删除、拖拽</text>
+<text class="s" x="200" y="357" text-anchor="middle">ListView 把这些都包在一个类里，RecyclerView 拆开各管一摊</text>
+</svg></figure>
+
 <p>① <strong>四级缓存的查找顺序是固定的</strong>：LayoutManager 向 Recycler 要 ViewHolder 时，按顺序查：① Scrap（<code>mAttachedScrap</code> / <code>mChangedScrap</code>，布局过程中的临时存放处，位置未变或数据刚变但还在做动画的 ViewHolder 在这里）；② Cache（<code>mCachedViews</code>，刚滑出屏幕的 ViewHolder，默认保留 2 个，按位置匹配）；③ ViewCacheExtension（开发者自定义的扩展缓存，一般不用）；④ RecycledViewPool（按 viewType 分桶存放的 ViewHolder，每种类型默认保留 5 个）。四级都 miss 才调 <code>onCreateViewHolder()</code> 新建。
-② <strong>前两级命中不用重新绑定</strong>：Scrap 与 Cache 按位置匹配，ViewHolder 里的数据还是对的，直接复用，不调 <code>onBindViewHolder()</code>；RecycledViewPool 按 viewType 匹配，ViewHolder 的数据是旧的，必须调 <code>onBindViewHolder()</code> 重新绑定。理解这一点就理解了为什么“滑回去很快、一直滑要绑定”——滑回去命中的是 Cache，不用绑定；一直滑命中的是 Pool，每次都要绑定。
-③ <strong>RecycledViewPool 可以跨 RecyclerView 共享</strong>：多个 RecyclerView（例如首页多个横向列表）可以共用一个 <code>RecycledViewPool</code>，<code>setRecycledViewPool()</code> 传同一个实例即可；同一种 viewType 的 ViewHolder 可以在不同列表间复用，减少创建开销。嵌套 RecyclerView（外层纵向、内层横向）时，给内层列表共用 Pool 是常见优化。
+② <strong>前两级命中不用重新绑定</strong>：Scrap 与 Cache 按位置匹配，ViewHolder 里的数据还是对的，直接复用，不调 <code>onBindViewHolder()</code>；RecycledViewPool 按 viewType 匹配，ViewHolder 的数据是旧的，必须调 <code>onBindViewHolder()</code> 重新绑定。理解这一点就理解了为什么“滑回去很快、一直滑要绑定”——滑回去命中的是 Cache，不用绑定；一直滑命中的是 Pool，每次都要绑定。</p>
+<p>下图是四级缓存的查找顺序、命中代价与回流路径：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 545" role="img" aria-label="RecyclerView 四级缓存查找顺序与回流">
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="accent" x="56" y="8" width="288" height="40" rx="8"/>
+<text class="t" x="200.0" y="34" text-anchor="middle">LayoutManager 要一个 ViewHolder</text>
+<line class="arr" x1="200" y1="48" x2="200" y2="70" marker-end="url(#ah4)"/>
+<text class="lbl" x="222" y="64" text-anchor="middle">miss</text>
+<rect class="box" x="56" y="70" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="94" text-anchor="middle">① mAttachedScrap</text>
+<text class="s" x="200.0" y="116" text-anchor="middle">布局中的临时存放，按位置匹配</text>
+<text class="lbl" x="200" y="139" text-anchor="middle">命中免重绑</text>
+<line class="arr" x1="200" y1="129" x2="200" y2="151" marker-end="url(#ah4)"/>
+<text class="lbl" x="222" y="145" text-anchor="middle">miss</text>
+<rect class="box" x="56" y="151" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="175" text-anchor="middle">② mCachedViews</text>
+<text class="s" x="200.0" y="197" text-anchor="middle">刚滑出屏幕，默认 2 个，按位置匹配</text>
+<text class="lbl" x="200" y="220" text-anchor="middle">命中免重绑</text>
+<line class="arr" x1="200" y1="210" x2="200" y2="232" marker-end="url(#ah4)"/>
+<text class="lbl" x="222" y="226" text-anchor="middle">miss</text>
+<rect class="box" x="56" y="232" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="256" text-anchor="middle">③ ViewCacheExtension</text>
+<text class="s" x="200.0" y="278" text-anchor="middle">开发者自定义扩展，一般不用</text>
+<line class="arr" x1="200" y1="285" x2="200" y2="307" marker-end="url(#ah4)"/>
+<text class="lbl" x="222" y="301" text-anchor="middle">miss</text>
+<rect class="box" x="56" y="307" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="331" text-anchor="middle">④ RecycledViewPool</text>
+<text class="s" x="200.0" y="353" text-anchor="middle">按 viewType 分桶，每种默认 5 个</text>
+<text class="lbl" x="200" y="376" text-anchor="middle">命中必须重绑</text>
+<line class="arr" x1="200" y1="366" x2="200" y2="388" marker-end="url(#ah4)"/>
+<text class="lbl" x="230" y="382" text-anchor="middle">全 miss</text>
+<rect class="box" x="56" y="388" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="412" text-anchor="middle">onCreateViewHolder() 新建</text>
+<text class="s" x="200.0" y="434" text-anchor="middle">再 onBindViewHolder() 绑定数据</text>
+<rect class="note" x="16" y="465" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="489" text-anchor="middle">回流：滑出屏幕 → 进 mCachedViews</text>
+<text class="s" x="200.0" y="511" text-anchor="middle">Cache 满了溢出的 → 进 RecycledViewPool</text>
+<text class="s" x="200.0" y="530" text-anchor="middle">所以滑回去快（命中 Cache），一直滑要绑定（命中 Pool）</text>
+</svg></figure>
+<p>③ <strong>RecycledViewPool 可以跨 RecyclerView 共享</strong>：多个 RecyclerView（例如首页多个横向列表）可以共用一个 <code>RecycledViewPool</code>，<code>setRecycledViewPool()</code> 传同一个实例即可；同一种 viewType 的 ViewHolder 可以在不同列表间复用，减少创建开销。嵌套 RecyclerView（外层纵向、内层横向）时，给内层列表共用 Pool 是常见优化。
 ④ <strong>ListView 的复用为什么慢</strong>：ListView 的 <code>convertView</code> 复用只复用 View 本身，不缓存子 View 引用；不用 ViewHolder 模式时每次绑定都要 <code>findViewById()</code> 遍历查找。RecyclerView 强制 ViewHolder 模式，把查找成本从每次绑定降到只在创建时付一次。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// RecyclerView 的标准写法：创建时找引用，绑定时只赋值。</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">MyAdapter</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">items</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">:</span>
@@ -2267,8 +2461,34 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <h3 id="_77">详细回答</h3>
 <p><strong>底层原理</strong></p>
 <p>① <strong>Activity 的窗口链</strong>：Activity 创建时创建一个 <code>PhoneWindow</code>（Window 的实现类），<code>setContentView()</code> 把布局加到 PhoneWindow 的 DecorView 的 content 区域；Activity 可见时（<code>onResume()</code> 之后），通过 <code>WindowManager.addView(decorView, layoutParams)</code> 把 DecorView 交给窗口系统。<code>WindowManagerImpl.addView()</code> 转给 <code>WindowManagerGlobal.addView()</code>，后者创建一个 ViewRootImpl 并调 <code>root.setView(decorView, layoutParams)</code>，把 DecorView 挂到 ViewRootImpl 上。
-② <strong>ViewRootImpl 的三件事</strong>：一是驱动绘制——<code>scheduleTraversals()</code> 在 VSync 到来时调 <code>performTraversals()</code>，依次执行 measure/layout/draw；二是收发事件——触摸与按键事件由系统侧经 ViewRootImpl 分发到 DecorView，再走 View 树的事件分发流程；三是与系统侧通信——窗口尺寸变化、焦点变化、Surface 变化都经 ViewRootImpl 与 WindowManagerService 交互。
-③ <strong>Window 与 View 的分工</strong>：Window 不直接画东西，它只提供窗口的抽象与 DecorView 的容器；真正画东西的是 View 树，真正把像素送上屏的是 Surface（经 SurfaceFlinger 合成）。Dialog、PopupWindow、Toast 各自有自己的 Window（或依附于宿主窗口），所以它们能浮在 Activity 界面之上；同一个 Activity 的多个 View 共用一个 Window、一个 DecorView、一个 ViewRootImpl。
+② <strong>ViewRootImpl 的三件事</strong>：一是驱动绘制——<code>scheduleTraversals()</code> 在 VSync 到来时调 <code>performTraversals()</code>，依次执行 measure/layout/draw；二是收发事件——触摸与按键事件由系统侧经 ViewRootImpl 分发到 DecorView，再走 View 树的事件分发流程；三是与系统侧通信——窗口尺寸变化、焦点变化、Surface 变化都经 ViewRootImpl 与 WindowManagerService 交互。</p>
+<p>下图把窗口链上的关键对象画成一条链：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 424" role="img" aria-label="窗口机制：Activity、PhoneWindow、DecorView、ViewRootImpl 的关系">
+<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="56" y="8" width="288" height="53" rx="8"/>
+<text class="t" x="200.0" y="32" text-anchor="middle">Activity</text>
+<text class="s" x="200.0" y="54" text-anchor="middle">创建 PhoneWindow（Window 的实现）</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="83" marker-end="url(#ah6)"/>
+<rect class="box" x="56" y="83" width="288" height="72" rx="8"/>
+<text class="t" x="200.0" y="107" text-anchor="middle">PhoneWindow</text>
+<text class="s" x="200.0" y="129" text-anchor="middle">管窗口属性，不画东西</text>
+<text class="s" x="200.0" y="148" text-anchor="middle">setContentView() 加到 content 区</text>
+<line class="arr" x1="200" y1="155" x2="200" y2="177" marker-end="url(#ah6)"/>
+<rect class="accent" x="56" y="177" width="288" height="72" rx="8"/>
+<text class="t" x="200.0" y="201" text-anchor="middle">DecorView（View 树的根）</text>
+<text class="s" x="200.0" y="223" text-anchor="middle">标题栏区 + 内容区 android.R.id.content</text>
+<text class="s" x="200.0" y="242" text-anchor="middle">业务布局在内容区里</text>
+<line class="arr" x1="200" y1="249" x2="200" y2="279" marker-end="url(#ah6)"/>
+<text class="lbl" x="200" y="269" text-anchor="middle">WindowManager.addView()</text>
+<rect class="box" x="16" y="279" width="368" height="91" rx="8"/>
+<text class="t" x="200.0" y="303" text-anchor="middle">ViewRootImpl（每窗口一个）</text>
+<text class="s" x="200.0" y="325" text-anchor="middle">驱动 measure/layout/draw 遍历</text>
+<text class="s" x="200.0" y="344" text-anchor="middle">收发触摸/按键事件，对接 VSync</text>
+<text class="s" x="200.0" y="363" text-anchor="middle">与系统侧 WindowManagerService 通信</text>
+<text class="s" x="200" y="392" text-anchor="middle">像素经 Surface 交给 SurfaceFlinger 合成上屏</text>
+<text class="s" x="200" y="412" text-anchor="middle">Dialog / PopupWindow 各有自己的 Window 与 ViewRootImpl</text>
+</svg></figure>
+<p>③ <strong>Window 与 View 的分工</strong>：Window 不直接画东西，它只提供窗口的抽象与 DecorView 的容器；真正画东西的是 View 树，真正把像素送上屏的是 Surface（经 SurfaceFlinger 合成）。Dialog、PopupWindow、Toast 各自有自己的 Window（或依附于宿主窗口），所以它们能浮在 Activity 界面之上；同一个 Activity 的多个 View 共用一个 Window、一个 DecorView、一个 ViewRootImpl。
 ④ <strong>DecorView 的结构</strong>：DecorView 是一个 FrameLayout，里面一般分两部分：标题栏区域（ActionBar / Title）与内容区（id 为 <code>android.R.id.content</code> 的 FrameLayout）。<code>findViewById(android.R.id.content)</code> 拿到的就是内容区，<code>setContentView()</code> 的布局就是加在这个内容区里的。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 从 Activity 里拿到窗口链上的关键对象（仅用于理解结构，日常开发很少直接操作）：</span>
 <span class="c1">// window           -&gt; PhoneWindow，Activity 的窗口</span>
@@ -2356,8 +2576,40 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_83">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <strong>软件绘制与硬件加速的区别</strong>：软件绘制是 CPU 在 <code>onDraw()</code> 里逐条执行绘制命令、直接写像素；硬件加速是 <code>onDraw()</code> 的命令先被录制成 DisplayList（记录“画什么、用什么 Paint、在哪画”，不真正画像素），View 内容不变时下次直接复用 DisplayList、不再执行 <code>onDraw()</code>，内容变了才重新录制；回放时由 RenderThread 把 DisplayList 交给 GPU 执行。DisplayList 的复用是硬件加速省 CPU 的关键，也是“<code>onDraw()</code> 被调用不等于像素立刻上屏”的原因（见 2.1）。
-② <strong>开关分四级</strong>：应用级（Application 的 <code>android:hardwareAccelerated</code>）、Activity 级、Window 级（<code>Window.setFlags()</code>）、View 级（<code>View.setLayerType()</code>）。View 级的 <code>setLayerType()</code> 有三个值：<code>LAYER_TYPE_NONE</code>（默认，跟随窗口）、<code>LAYER_TYPE_HARDWARE</code>（强制本 View 用硬件层）、<code>LAYER_TYPE_SOFTWARE</code>（强制本 View 用软件绘制）。某个自定义 View 用了不支持的操作时，最小代价的修法是只对这个 View 调 <code>setLayerType(View.LAYER_TYPE_SOFTWARE, null)</code>，不要全局关硬件加速。
+<p>① <strong>软件绘制与硬件加速的区别</strong>：软件绘制是 CPU 在 <code>onDraw()</code> 里逐条执行绘制命令、直接写像素；硬件加速是 <code>onDraw()</code> 的命令先被录制成 DisplayList（记录“画什么、用什么 Paint、在哪画”，不真正画像素），View 内容不变时下次直接复用 DisplayList、不再执行 <code>onDraw()</code>，内容变了才重新录制；回放时由 RenderThread 把 DisplayList 交给 GPU 执行。DisplayList 的复用是硬件加速省 CPU 的关键，也是“<code>onDraw()</code> 被调用不等于像素立刻上屏”的原因（见 2.1）。</p>
+<p>下图对比软件绘制与硬件加速两条执行路径：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 381" role="img" aria-label="软件绘制与硬件加速两条执行路径">
+<defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="t" x="102" y="24" text-anchor="middle">软件绘制</text>
+<text class="t" x="298" y="24" text-anchor="middle">硬件加速</text>
+<rect class="box" x="8" y="36" width="188" height="72" rx="8"/>
+<text class="m" x="102.0" y="60" text-anchor="middle">onDraw() 执行</text>
+<text class="s" x="102.0" y="82" text-anchor="middle">CPU 逐条执行</text>
+<text class="s" x="102.0" y="101" text-anchor="middle">绘制命令</text>
+<rect class="box" x="204" y="36" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="60" text-anchor="middle">onDraw() 录制</text>
+<text class="s" x="298.0" y="82" text-anchor="middle">命令录进</text>
+<text class="s" x="298.0" y="101" text-anchor="middle">DisplayList</text>
+<line class="arr" x1="102" y1="108" x2="102" y2="130" marker-end="url(#ah7)"/>
+<line class="arr" x1="298" y1="108" x2="298" y2="130" marker-end="url(#ah7)"/>
+<rect class="box" x="8" y="130" width="188" height="72" rx="8"/>
+<text class="m" x="102.0" y="154" text-anchor="middle">直接写像素</text>
+<text class="s" x="102.0" y="176" text-anchor="middle">每次重绘</text>
+<text class="s" x="102.0" y="195" text-anchor="middle">都要重走</text>
+<rect class="accent" x="204" y="130" width="188" height="72" rx="8"/>
+<text class="m" x="298.0" y="154" text-anchor="middle">内容不变就复用</text>
+<text class="s" x="298.0" y="176" text-anchor="middle">不再执行 onDraw()</text>
+<text class="s" x="298.0" y="195" text-anchor="middle">变了才重新录制</text>
+<line class="arr" x1="298" y1="202" x2="298" y2="224" marker-end="url(#ah7)"/>
+<rect class="box" x="204" y="224" width="188" height="53" rx="8"/>
+<text class="m" x="298.0" y="248" text-anchor="middle">RenderThread 回放</text>
+<text class="s" x="298.0" y="270" text-anchor="middle">交给 GPU 执行</text>
+<rect class="note" x="16" y="301" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="325" text-anchor="middle">代价与限制</text>
+<text class="s" x="200.0" y="347" text-anchor="middle">DisplayList 与 GPU 纹理占额外内存</text>
+<text class="s" x="200.0" y="366" text-anchor="middle">少数操作不支持，如 setMaskFilter()</text>
+</svg></figure>
+<p>② <strong>开关分四级</strong>：应用级（Application 的 <code>android:hardwareAccelerated</code>）、Activity 级、Window 级（<code>Window.setFlags()</code>）、View 级（<code>View.setLayerType()</code>）。View 级的 <code>setLayerType()</code> 有三个值：<code>LAYER_TYPE_NONE</code>（默认，跟随窗口）、<code>LAYER_TYPE_HARDWARE</code>（强制本 View 用硬件层）、<code>LAYER_TYPE_SOFTWARE</code>（强制本 View 用软件绘制）。某个自定义 View 用了不支持的操作时，最小代价的修法是只对这个 View 调 <code>setLayerType(View.LAYER_TYPE_SOFTWARE, null)</code>，不要全局关硬件加速。
 ③ <strong>不支持的操作要查官方文档的对照表</strong>：官方文档有一张“各绘制操作在不同 API 级别下的支持情况”表，常见的不支持项包括 <code>Paint.setMaskFilter()</code>、<code>Paint.setLinearText()</code>；<code>Canvas.clipPath()</code>、<code>Canvas.drawPicture()</code> 等在较早版本不支持、在较新 API 才支持；<code>Paint.setShadowLayer()</code> 对文字一直支持，对非文字图形的支持是较新 API 才补上的。具体以官方文档为准，不同版本行为不同，不要凭记忆写死版本号。</p>
 <!-- 待核实：drawVertices() 在当前官方文档不同版本页面中的支持状态表述不一致（有页面标为较新 API 支持，有页面标为不支持），正文未写死其支持情况，如需引用请以最新官方文档为准 -->
 <p>④ <strong>硬件加速的代价</strong>：DisplayList 与 GPU 纹理要占额外内存，开启后应用内存占用会上升；View 层级越深、DisplayList 越多，内存开销越大。所以硬件加速不是“开了就一定更快”，它适合绘制命令多、内容变化少的场景；对绘制简单、频繁变化的 View，软件绘制有时反而更轻。</p>
