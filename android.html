@@ -2005,7 +2005,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 ③ <strong>onTouchEvent 的默认行为</strong>：View 的默认 <code>onTouchEvent()</code> 里，如果 View 是可点击的（clickable）或设置了点击监听，DOWN 时会返回 true（表示愿意消费），UP 时如果手指还在 View 内会触发点击；如果 View 不可点击，默认返回 false。<code>OnClickListener</code> 是在 <code>onTouchEvent()</code> 处理 UP 时触发的，不是独立的事件通道。
 ④ <strong>事件没有被消费时的兜底</strong>：如果整条链都没人消费 DOWN，事件会沿 <code>onTouchEvent()</code> 返回 false 的路径逐级向上传，最终到 Activity 的 <code>onTouchEvent()</code>，再没人消费就丢弃。MOVE 与 UP 只会发给消费了 DOWN 的那条链上的 View，不会重新找目标。</p>
 <p>下图是事件从 Activity 到子 View 的传递、拦截与回传路径：</p>
-<figure class="figwrap"><svg class="fig" viewBox="0 0 400 537" role="img" aria-label="事件分发：Activity 到子 View 的传递、拦截与回传">
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 612" role="img" aria-label="事件分发：Activity 到子 View 的传递、拦截与回传">
 <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <rect class="box" x="56" y="8" width="288" height="40" rx="8"/>
 <text class="t" x="200.0" y="34" text-anchor="middle">Activity.dispatchTouchEvent()</text>
@@ -2017,27 +2017,33 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <polygon class="note" points="200,145 350.0,187.0 200,229 50.0,187.0"/>
 <text class="m" x="200" y="182.5" text-anchor="middle">onInterceptTouchEvent()</text>
 <text class="m" x="200" y="201.5" text-anchor="middle">拦截吗？（只有 ViewGroup 有）</text>
-<path class="arr" d="M350,187 H372 V273" marker-end="url(#ah2)"/>
-<text class="lbl" x="362" y="175" text-anchor="middle">true 拦截</text>
-<rect class="box" x="248" y="273" width="144" height="72" rx="8"/>
-<text class="m" x="320.0" y="297" text-anchor="middle">ViewGroup 自己</text>
-<text class="s" x="320.0" y="319" text-anchor="middle">onTouchEvent() 处理</text>
-<text class="s" x="320.0" y="338" text-anchor="middle">子收 ACTION_CANCEL</text>
-<line class="arr" x1="200" y1="229" x2="200" y2="263" marker-end="url(#ah2)"/>
-<text class="lbl" x="200" y="249" text-anchor="middle">false 不拦截</text>
-<rect class="box" x="56" y="263" width="288" height="53" rx="8"/>
-<text class="t" x="200.0" y="287" text-anchor="middle">子 View.dispatchTouchEvent()</text>
-<text class="s" x="200.0" y="309" text-anchor="middle">先问 OnTouchListener，返回 true 就消费</text>
-<line class="arr" x1="200" y1="316" x2="200" y2="338" marker-end="url(#ah2)"/>
-<rect class="accent" x="56" y="338" width="288" height="53" rx="8"/>
-<text class="t" x="200.0" y="362" text-anchor="middle">子 View.onTouchEvent()</text>
-<text class="s" x="200.0" y="384" text-anchor="middle">返回 true 消费 / false 不消费</text>
-<text class="s" x="200" y="411" text-anchor="middle">没人消费（false）→ 逐级上交父 onTouchEvent()</text>
-<text class="s" x="200" y="431" text-anchor="middle">→ Activity.onTouchEvent()，再没人消费就丢弃</text>
-<rect class="note" x="16" y="457" width="368" height="72" rx="8"/>
-<text class="t" x="200.0" y="481" text-anchor="middle">ACTION_DOWN 决定目标</text>
-<text class="s" x="200.0" y="503" text-anchor="middle">只有消费了 DOWN 的 View 才能收到 MOVE / UP</text>
-<text class="s" x="200.0" y="522" text-anchor="middle">MOVE 中途被拦截，子 View 收到 ACTION_CANCEL</text>
+<line class="arr" x1="200" y1="229" x2="200" y2="250"/>
+<line class="arr" x1="102" y1="250" x2="298" y2="250"/>
+<line class="arr" x1="102" y1="250" x2="102" y2="268" marker-end="url(#ah2)"/>
+<line class="arr" x1="298" y1="250" x2="298" y2="268" marker-end="url(#ah2)"/>
+<text class="lbl" x="102" y="244" text-anchor="middle">false 不拦截</text>
+<text class="lbl" x="298" y="244" text-anchor="middle">true 拦截</text>
+<rect class="box" x="8" y="268" width="188" height="91" rx="8"/>
+<text class="m" x="102.0" y="292" text-anchor="middle">子 View</text>
+<text class="m" x="102.0" y="311" text-anchor="middle">dispatchTouchEvent()</text>
+<text class="s" x="102.0" y="330" text-anchor="middle">先问 OnTouchListener</text>
+<text class="s" x="102.0" y="349" text-anchor="middle">返回 true 就消费</text>
+<rect class="box" x="204" y="268" width="188" height="91" rx="8"/>
+<text class="m" x="298.0" y="300" text-anchor="middle">ViewGroup 自己</text>
+<text class="s" x="298.0" y="324" text-anchor="middle">onTouchEvent() 处理</text>
+<text class="s" x="298.0" y="348" text-anchor="middle">子收 ACTION_CANCEL</text>
+<line class="arr" x1="102" y1="359" x2="102" y2="381" marker-end="url(#ah2)"/>
+<rect class="accent" x="8" y="381" width="188" height="91" rx="8"/>
+<text class="m" x="102.0" y="405" text-anchor="middle">子 View</text>
+<text class="m" x="102.0" y="424" text-anchor="middle">onTouchEvent()</text>
+<text class="s" x="102.0" y="443" text-anchor="middle">返回 true 消费</text>
+<text class="s" x="102.0" y="462" text-anchor="middle">false 不消费</text>
+<text class="s" x="200" y="496" text-anchor="middle">没人消费（false）→ 逐级上交父 onTouchEvent()</text>
+<text class="s" x="200" y="516" text-anchor="middle">→ Activity.onTouchEvent()，再没人消费就丢弃</text>
+<rect class="note" x="16" y="532" width="368" height="72" rx="8"/>
+<text class="t" x="200.0" y="556" text-anchor="middle">ACTION_DOWN 决定目标</text>
+<text class="s" x="200.0" y="578" text-anchor="middle">只有消费了 DOWN 的 View 才能收到 MOVE / UP</text>
+<text class="s" x="200.0" y="597" text-anchor="middle">MOVE 中途被拦截，子 View 收到 ACTION_CANCEL</text>
 </svg></figure>
 
 <div class="highlight"><pre><span></span><code><span class="c1">// 自定义 ViewGroup 拦截横向滑动的典型写法：</span>
@@ -2106,7 +2112,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <text class="m" x="298.0" y="60" text-anchor="middle">子 DOWN 时先抢权</text>
 <text class="s" x="298.0" y="82" text-anchor="middle">requestDisallow</text>
 <text class="s" x="298.0" y="101" text-anchor="middle">InterceptTouchEvent(true)</text>
-<line class="arr" x1="102" y1="108" x2="102" y2="130" marker-end="url(#ah3)"/>
+<line class="arr" x1="102" y1="89" x2="102" y2="130" marker-end="url(#ah3)"/>
 <line class="arr" x1="298" y1="108" x2="298" y2="130" marker-end="url(#ah3)"/>
 <polygon class="note" points="102,130 196.0,174.0 102,218 8.0,174.0"/>
 <text class="m" x="102" y="169.5" text-anchor="middle">方向/意图</text>
@@ -2233,13 +2239,13 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <rect class="box" x="56" y="70" width="288" height="53" rx="8"/>
 <text class="t" x="200.0" y="94" text-anchor="middle">① mAttachedScrap</text>
 <text class="s" x="200.0" y="116" text-anchor="middle">布局中的临时存放，按位置匹配</text>
-<text class="lbl" x="200" y="139" text-anchor="middle">命中免重绑</text>
+<text class="lbl" x="148" y="139" text-anchor="middle">命中免重绑</text>
 <line class="arr" x1="200" y1="129" x2="200" y2="151" marker-end="url(#ah4)"/>
 <text class="lbl" x="222" y="145" text-anchor="middle">miss</text>
 <rect class="box" x="56" y="151" width="288" height="53" rx="8"/>
 <text class="t" x="200.0" y="175" text-anchor="middle">② mCachedViews</text>
 <text class="s" x="200.0" y="197" text-anchor="middle">刚滑出屏幕，默认 2 个，按位置匹配</text>
-<text class="lbl" x="200" y="220" text-anchor="middle">命中免重绑</text>
+<text class="lbl" x="148" y="220" text-anchor="middle">命中免重绑</text>
 <line class="arr" x1="200" y1="210" x2="200" y2="232" marker-end="url(#ah4)"/>
 <text class="lbl" x="222" y="226" text-anchor="middle">miss</text>
 <rect class="box" x="56" y="232" width="288" height="53" rx="8"/>
@@ -2250,7 +2256,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <rect class="box" x="56" y="307" width="288" height="53" rx="8"/>
 <text class="t" x="200.0" y="331" text-anchor="middle">④ RecycledViewPool</text>
 <text class="s" x="200.0" y="353" text-anchor="middle">按 viewType 分桶，每种默认 5 个</text>
-<text class="lbl" x="200" y="376" text-anchor="middle">命中必须重绑</text>
+<text class="lbl" x="148" y="376" text-anchor="middle">命中必须重绑</text>
 <line class="arr" x1="200" y1="366" x2="200" y2="388" marker-end="url(#ah4)"/>
 <text class="lbl" x="230" y="382" text-anchor="middle">全 miss</text>
 <rect class="box" x="56" y="388" width="288" height="53" rx="8"/>
@@ -2479,7 +2485,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 <text class="s" x="200.0" y="223" text-anchor="middle">标题栏区 + 内容区 android.R.id.content</text>
 <text class="s" x="200.0" y="242" text-anchor="middle">业务布局在内容区里</text>
 <line class="arr" x1="200" y1="249" x2="200" y2="279" marker-end="url(#ah6)"/>
-<text class="lbl" x="200" y="269" text-anchor="middle">WindowManager.addView()</text>
+<text class="lbl" x="295" y="269" text-anchor="middle">WindowManager.addView()</text>
 <rect class="box" x="16" y="279" width="368" height="91" rx="8"/>
 <text class="t" x="200.0" y="303" text-anchor="middle">ViewRootImpl（每窗口一个）</text>
 <text class="s" x="200.0" y="325" text-anchor="middle">驱动 measure/layout/draw 遍历</text>
