@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="color-scheme" content="light dark">
+<title>音视频选择题自测</title>
+<script>try{var m=localStorage.getItem('theme-mode');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);}catch(e){}</script>
+<style>
+:root{
+  color-scheme:light dark;
+  --brand:#3eaf7c; --brand-dark:#2c8a61; --text:#213547; --muted:#6b7280;
+  --border:#e5e7eb; --bg:#ffffff; --code-bg:#f6f8fa; --side-bg:#fbfcfd;
+  --link:#2563eb; --surface:#ffffff; --hover-bg:#f3f4f6;
+  --accent-bg:#eef7f2; --side-q:#4b5563;
+  --quote-bg:#f4faf7; --quote-text:#374151;
+  --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
+  --header-h:60px; --side-w:288px;
+  --ok:#15803d; --ok-bg:#f0fdf4; --bad:#b91c1c; --bad-bg:#fef2f2;
+  --tag-order-bg:#eff6ff; --tag-order:#1d4ed8;
+  --tag-tf-bg:#fef9c3; --tag-tf:#854d0e;
+  --locked-border:#d1d5db; --grip:#9ca3af; --ord-num-bg:#f3f4f6;
+  --gap-bg:#bfdbfe; --disabled-bg:#9ca3af; --on-brand:#ffffff;
+}
+/* manual light must also pin scrollbars/form controls to light */
+html[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.75;overflow-x:hidden;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:100}
+.topbar .brand{font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
+.topbar .brand b{color:var(--brand-dark)}
+.topbar .ver{font-size:12px;color:var(--muted);white-space:nowrap}
+.topbar .spacer{flex:1}
+.topbar .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;font-size:18px;line-height:1;padding:6px 10px;cursor:pointer;color:var(--text)}
+.book-nav{display:flex;gap:4px;margin-left:4px}
+.book-nav a{font-size:13px;color:var(--muted);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
+.book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
+.layout{display:block}
+.sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:var(--side-w);background:var(--side-bg);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0 40px;z-index:90;-webkit-overflow-scrolling:touch}
+.side-title{font-size:17px;font-weight:700;padding:0 20px}
+.side-sub{font-size:12px;color:var(--muted);line-height:1.6;padding:6px 20px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.side-nav{display:none;flex-direction:column;gap:4px;padding:0 20px 12px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.side-nav a{font-size:13.5px;color:var(--muted);padding:6px 10px;border-radius:6px}
+.side-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
+.side-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
+.side-chapter{display:block;font-size:13.5px;font-weight:700;color:var(--text);padding:8px 20px 4px;overflow-wrap:anywhere}
+.side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55;overflow-wrap:anywhere}
+.side-q:hover{color:var(--brand-dark);text-decoration:none}
+.content{margin:var(--header-h) 0 0 var(--side-w);padding:0 48px 80px;max-width:860px}
+.content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px;overflow-wrap:anywhere}
+.content h1:first-child{margin-top:0}
+.content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px;overflow-wrap:anywhere}
+.content p,.content li{overflow-wrap:anywhere}
+.content a,.content code{overflow-wrap:anywhere}
+.scrim{display:none}
+/* score bar */
+.scorebar{position:sticky;top:var(--header-h);z-index:60;background:var(--surface);border-bottom:1px solid var(--border);margin:0 -48px;padding:12px 48px;display:flex;align-items:center;gap:12px;font-size:14px}
+.scorebar .spacer{flex:1}
+#reset-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--text)}
+#reset-btn:hover{border-color:var(--brand)}
+/* question card */
+.q{border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:18px 0;background:var(--surface)}
+.q.locked{border-color:var(--locked-border)}
+.q-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.q-no{font-weight:700;font-size:15px}
+.q-tag{font-size:12px;color:var(--brand-dark);background:var(--accent-bg);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.q-tag.order{background:var(--tag-order-bg);color:var(--tag-order)}
+.q-tag.tf{background:var(--tag-tf-bg);color:var(--tag-tf)}
+.q-result{font-size:13px;font-weight:700;margin-left:auto;white-space:nowrap}
+.q-result.ok{color:var(--ok)}
+.q-result.bad{color:var(--bad)}
+.q-stem{margin:6px 0 12px;font-size:16px}
+.q-problem{margin:6px 0 10px;border-left:3px solid var(--brand);background:var(--quote-bg);padding:9px 13px;font-size:14.5px;line-height:1.65;color:var(--quote-text);overflow-wrap:anywhere}
+.q-problem .q-problem-label{font-weight:700;color:var(--brand-dark);margin-right:6px;white-space:nowrap}
+.q-code{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:13px;line-height:1.6;margin:0 0 12px;white-space:pre}
+.q-hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:15px;line-height:1.6;cursor:pointer;color:var(--text);overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt:disabled{cursor:default}
+.opt .opt-key{display:inline-block;font-weight:700;margin-right:8px;color:var(--muted)}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.correct .opt-key{color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt.wrong .opt-key{color:var(--bad)}
+.explain{display:none;margin-top:12px;border-left:3px solid var(--brand);background:var(--quote-bg);padding:10px 14px;font-size:14px;color:var(--quote-text)}
+.explain.show{display:block}
+.explain ol{margin:6px 0;padding-left:22px}
+.redo-btn{margin-top:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13.5px;cursor:pointer;color:var(--text)}
+.redo-btn:hover{border-color:var(--brand)}
+/* ordering blocks */
+.ord-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ord-block{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:15px;line-height:1.6;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;overflow-wrap:anywhere}
+.ord-block .ord-num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:var(--ord-num-bg);color:var(--muted);font-size:13px;font-weight:700;flex:none}
+.ord-block .ord-grip{color:var(--grip);flex:none}
+.ord-block.selected{border-color:var(--brand);background:var(--accent-bg)}
+.ord-block.dragging{opacity:.85;box-shadow:0 8px 24px var(--shadow);cursor:grabbing;z-index:5}
+.ord-block.pos-ok{border-color:var(--ok);background:var(--ok-bg)}
+.ord-block.pos-bad{border-color:var(--bad);background:var(--bad-bg)}
+.ord-gap{height:10px;border-radius:6px;background:var(--gap-bg);margin:2px 0}
+.check-btn{background:var(--brand);color:var(--on-brand);border:none;border-radius:8px;padding:10px 20px;font-size:15px;cursor:pointer}
+.check-btn:hover{background:var(--brand-dark)}
+.check-btn:disabled{background:var(--disabled-bg);cursor:default}
+.q.locked .check-btn{display:none}
+.q.locked .ord-block{cursor:default}
+@media (max-width:900px){
+  .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
+  .topbar{padding:0 12px}
+  .topbar .meta{display:none}
+  .topbar .ver{display:none}
+  .book-nav a.quiz-switch{display:none}
+  .side-nav{display:flex}
+  .sidebar{transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 24px var(--shadow);width:300px;max-width:85vw}
+  body.side-open .sidebar{transform:translateX(0)}
+  .scrim{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;background:var(--scrim);z-index:80}
+  body.side-open .scrim{display:block}
+  .content{margin-left:0;padding:0 16px 64px}
+  .scorebar{margin:0 -16px;padding:10px 16px}
+  .content h1{font-size:22px}
+  .q{padding:14px 16px}
+}
+/* phones: menu + brand + theme button only; quiz switching and 回宝典 live
+   in the drawer (.side-nav), otherwise the topbar clips the button */
+@media (max-width:640px){
+  .topbar{gap:8px}
+  .topbar .brand{font-size:16px}
+  .book-nav{display:none}
+}
+
+/* manual theme toggle button (topbar right) */
+.theme-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);border-radius:6px;font-size:13px;line-height:1;padding:7px 10px;cursor:pointer;color:var(--muted);white-space:nowrap;flex:none;font-family:inherit}
+.theme-btn:hover{color:var(--text);background:var(--hover-bg)}
+.theme-btn .theme-ico{font-size:14px;line-height:1}
+.theme-ico::after{content:"◐"}
+html[data-theme="light"] .theme-ico::after{content:"○"}
+html[data-theme="dark"] .theme-ico::after{content:"●"}
+.theme-label::after{content:"跟随系统"}
+html[data-theme="light"] .theme-label::after{content:"亮色"}
+html[data-theme="dark"] .theme-label::after{content:"暗色"}
+html[data-theme="dark"]{
+    color-scheme:dark;
+    --brand:#3eaf7c; --brand-dark:#63d6a4; --text:#e2e8f0; --muted:#9aa7b4;
+    --border:#2c333d; --bg:#15181d; --code-bg:#1e242e; --side-bg:#181c22;
+    --link:#7ab8ff; --surface:#1b1f26; --hover-bg:#242a33;
+    --accent-bg:#1a2f26; --accent-bg-hover:#213b2f; --accent-border:#2c5c44;
+    --side-q:#b6c0cc; --quote-bg:#1a2420; --quote-text:#cbd5e1;
+    --table-border:#39424e; --th-bg:#1f252e; --inline-code-bg:#262d38;
+    --code-border:#2c333d; --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6);
+    --ok:#4ade80; --ok-bg:#12291a; --bad:#f87171; --bad-bg:#33191b;
+    --tag-order-bg:#1c2b45; --tag-order:#93c5fd;
+    --tag-tf-bg:#3a3212; --tag-tf:#fde68a;
+    --locked-border:#39424e; --grip:#6b7684; --ord-num-bg:#262d38;
+    --gap-bg:#2f4a73; --disabled-bg:#4b5563; --on-brand:#08130d;
+}
+@media (prefers-color-scheme: dark){
+html:not([data-theme="light"]){
+    color-scheme:dark;
+    --brand:#3eaf7c; --brand-dark:#63d6a4; --text:#e2e8f0; --muted:#9aa7b4;
+    --border:#2c333d; --bg:#15181d; --code-bg:#1e242e; --side-bg:#181c22;
+    --link:#7ab8ff; --surface:#1b1f26; --hover-bg:#242a33;
+    --accent-bg:#1a2f26; --accent-bg-hover:#213b2f; --accent-border:#2c5c44;
+    --side-q:#b6c0cc; --quote-bg:#1a2420; --quote-text:#cbd5e1;
+    --table-border:#39424e; --th-bg:#1f252e; --inline-code-bg:#262d38;
+    --code-border:#2c333d; --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6);
+    --ok:#4ade80; --ok-bg:#12291a; --bad:#f87171; --bad-bg:#33191b;
+    --tag-order-bg:#1c2b45; --tag-order:#93c5fd;
+    --tag-tf-bg:#3a3212; --tag-tf:#fde68a;
+    --locked-border:#39424e; --grip:#6b7684; --ord-num-bg:#262d38;
+    --gap-bg:#2f4a73; --disabled-bg:#4b5563; --on-brand:#08130d;
+}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
+  <span class="brand">音视频 <b>选择题</b></span>
+  <span class="ver">90 道 · 选择 / 排序 / 判断</span>
+  <nav class="book-nav" aria-label="切换">
+    <a href="kotlin-quiz.html" class="quiz-switch">Kotlin 选择题</a>
+    <a href="android-quiz.html" class="quiz-switch">Android 选择题</a>
+    <a href="java-quiz.html" class="quiz-switch">Java 选择题</a>
+    <a href="rn-quiz.html" class="quiz-switch">RN+TS 选择题</a>
+    <a href="av-quiz.html" class="quiz-switch active">音视频选择题</a>
+    <a href="hot100-quiz.html" class="quiz-switch">Hot 100 考验</a>
+    <a href="av.html">回宝典</a>
+  </nav>
+  <span class="spacer"></span>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="切换亮暗模式：当前跟随系统" title="亮暗模式：跟随系统（点击切换）"><span class="theme-ico" aria-hidden="true"></span><span class="theme-label"></span></button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="章节导航">
+<div class="side-title">音视频选择题自测</div>
+<div class="side-sub">共 90 道 · 选择 41 / 排序 17 / 判断 32<br>点选项马上出结果，排序题拖动方块</div>
+<div class="side-nav">
+<a href="kotlin-quiz.html">Kotlin 选择题</a>
+<a href="android-quiz.html">Android 选择题</a>
+<a href="java-quiz.html">Java 选择题</a>
+<a href="rn-quiz.html">RN+TS 选择题</a>
+<a href="av-quiz.html" class="active">音视频选择题</a>
+<a href="hot100-quiz.html">Hot 100 考验</a>
+<a href="av.html">回宝典</a>
+</div>
+<a class="side-chapter" href="#ch-1">第 1 章 总览与基础概念</a>
+<a class="side-chapter" href="#ch-2">第 2 章 音频采集</a>
+<a class="side-chapter" href="#ch-3">第 3 章 视频采集</a>
+<a class="side-chapter" href="#ch-4">第 4 章 编解码</a>
+<a class="side-chapter" href="#ch-5">第 5 章 传输与 RTC</a>
+<a class="side-chapter" href="#ch-6">第 6 章 渲染与实时生成实战</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content">
+<div class="scorebar"><span id="score-text">已答 0 / 90</span><span class="spacer"></span><button id="reset-btn">重新做一遍</button></div>
+<h1 id="ch-1">第 1 章 总览与基础概念</h1>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">1.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">实时生成场景里，服务端推理（比如把你的画面实时生成新画面）发生在哪一步？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>编码并传输到服务端之后，生成结果再编码回传</button><button class="opt" data-idx="1"><span class="opt-key">B</span>只在本地渲染时顺带完成</button><button class="opt" data-idx="2"><span class="opt-key">C</span>解码之后在屏幕驱动里完成</button><button class="opt" data-idx="3"><span class="opt-key">D</span>采集之前，先推理再采集</button></div><div class="explain">解析：链路是采集→预处理→编码→传输→服务端推理→回传→解码→渲染，推理在服务端，所以要多跑一趟网络。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">1.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">降噪、美颜、裁剪这类预处理放在编码之前做，可以避免把无用数据编码传出去。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。先处理再编码，传的是处理后的有效画面，省码率也省服务端算力。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">1.1c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">把实时生成的端到端链路按先后排好：</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>摄像头/麦克风采集</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>预处理（降噪、裁剪、美颜）</span></div><div class="ord-block" data-idx="5"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>解码后渲染上屏</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>网络传输到服务端</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>编码压缩</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>服务端推理生成并回传</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>摄像头/麦克风采集</li><li>预处理（降噪、裁剪、美颜）</li><li>编码压缩</li><li>网络传输到服务端</li><li>服务端推理生成并回传</li><li>解码后渲染上屏</li></ol>解析：记住这条主链，面试任何环节出问题都先定位是链上哪一环。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">1.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">码率固定不变，同时把分辨率和帧率都拉高，会发生什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>画质必然更好</button><button class="opt" data-idx="1"><span class="opt-key">B</span>每帧、每个像素分到的比特变少，画面更容易糊和出块</button><button class="opt" data-idx="2"><span class="opt-key">C</span>延迟必然降低</button><button class="opt" data-idx="3"><span class="opt-key">D</span>编码器会自动变出更多带宽</button></div><div class="explain">解析：码率是总预算，分辨率和帧率是花钱的地方，预算不变花得越多，每处分得越少。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">1.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">帧率越高，端到端延迟一定越低。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。帧率太高会加重编码和传输负担，排队反而拉高延迟；流畅和低延迟要平衡。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">1.2c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">带宽有限的实时互动，720p/30fps 和 1080p/15fps 通常优先选哪个？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>先开 1080p/60fps 试试</button><button class="opt" data-idx="1"><span class="opt-key">B</span>1080p/15fps，分辨率大就是好</button><button class="opt" data-idx="2"><span class="opt-key">C</span>720p/30fps，流畅和低延迟优先</button><button class="opt" data-idx="3"><span class="opt-key">D</span>哪个都一样</button></div><div class="explain">解析：实时互动先保流畅和延迟，15fps 明显卡顿感；分辨率可以随带宽再升。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">1.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">48kHz 采样率、16bit 位深、双声道的 PCM 原始码率是多少？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>384 kbps</button><button class="opt" data-idx="1"><span class="opt-key">B</span>3.072 Mbps</button><button class="opt" data-idx="2"><span class="opt-key">C</span>768 kbps</button><button class="opt" data-idx="3"><span class="opt-key">D</span>1.536 Mbps</button></div><div class="explain">解析：48000×16×2=1,536,000 bps，即 1.536 Mbps，所以语音才需要 Opus 这类编码压缩。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">1.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">16kHz 采样率最高大约能还原 8kHz 的声音频率。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。奈奎斯特定理：最高可还原频率约为采样率的一半，16kHz 对应约 8kHz。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">1.3c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">位深从 16bit 提到 24bit，主要影响什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>每个采样点的量化精度和动态范围，数据量也变大</button><button class="opt" data-idx="1"><span class="opt-key">B</span>声音的传播速度</button><button class="opt" data-idx="2"><span class="opt-key">C</span>采样的时间间隔</button><button class="opt" data-idx="3"><span class="opt-key">D</span>声道数量</button></div><div class="explain">解析：位深是每个采样点用多少比特表示，越大越精细、动态范围越大，原始数据也越多。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">1.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">NV12 和 NV21 的区别是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>一个是 RGB，一个是 YUV</button><button class="opt" data-idx="1"><span class="opt-key">B</span>亮度 Y 平面之后，色度分量交织的顺序不同：NV12 是 UV，NV21 是 VU</button><button class="opt" data-idx="2"><span class="opt-key">C</span>NV21 分辨率更高</button><button class="opt" data-idx="3"><span class="opt-key">D</span>NV12 没有亮度分量</button></div><div class="explain">解析：两者都是 Y 平面 + UV 交织平面，只差 U/V 先后，搞反了画面颜色会偏。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">1.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">YUV 4:2:0 做色度下采样，是因为人眼对亮度比对颜色更敏感。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。亮度保留全分辨率、色度减半，人眼几乎看不出，却能省一半数据。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">1.4c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">1920×1080 的一帧 YUV420 图像大约占多少字节？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>约 2.07 MB</button><button class="opt" data-idx="1"><span class="opt-key">B</span>约 6.22 MB</button><button class="opt" data-idx="2"><span class="opt-key">C</span>约 3.11 MB</button><button class="opt" data-idx="3"><span class="opt-key">D</span>约 8.29 MB</button></div><div class="explain">解析：YUV420 每像素平均 1.5 字节：1920×1080×1.5=3,110,400 字节，约 3.11 MB。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">1.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">PTS 和 DTS 分别表示什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>两者永远相同</button><button class="opt" data-idx="1"><span class="opt-key">B</span>PTS 是网络到达时间</button><button class="opt" data-idx="2"><span class="opt-key">C</span>PTS 是解码时间，DTS 是显示时间</button><button class="opt" data-idx="3"><span class="opt-key">D</span>PTS 是显示时间，DTS 是解码时间，有 B 帧时两者不同</button></div><div class="explain">解析：B 帧要参考后面的帧，解码顺序和显示顺序不一致，所以 PTS（显示）和 DTS（解码）分开记。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">1.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">端到端延迟只看网络 RTT 就够了。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。采集、预处理、编码、jitter buffer、解码、渲染每一环都吃延迟，RTT 只是其中一块。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">1.5c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">把一帧画面从采集到上屏的延迟构成按链路顺序排好：</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>预处理与编码</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>网络传输</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>渲染上屏</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收端 jitter buffer 等待与解码</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>采集与帧积累（曝光、凑一帧音频）</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>采集与帧积累（曝光、凑一帧音频）</li><li>预处理与编码</li><li>网络传输</li><li>接收端 jitter buffer 等待与解码</li><li>渲染上屏</li></ol>解析：拆延迟就按这条链逐环量，优化也逐环下手，别只盯网络。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<h1 id="ch-2">第 2 章 音频采集</h1>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">2.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">AudioRecord 里 getMinBufferSize 的作用是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>拿到该采样率/声道/位深组合下系统要求的最小缓冲区大小</button><button class="opt" data-idx="1"><span class="opt-key">B</span>设置编码码率</button><button class="opt" data-idx="2"><span class="opt-key">C</span>申请录音权限</button><button class="opt" data-idx="3"><span class="opt-key">D</span>查麦克风最大音量</button></div><div class="explain">解析：缓冲区不能小于这个值，实际常取它的几倍，太小会丢数据、太大会加延迟。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">2.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">AudioRecord 的缓冲区越大，采集延迟越低。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。缓冲区越大攒得越久，延迟越高；太小又容易溢出丢数据，要取平衡。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">2.1c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">用 AudioRecord 采集音频的正确流程是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>startRecording 开始采集</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>循环 read 读取 PCM 数据</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>stop 并 release 释放资源</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>创建 AudioRecord 并检查初始化状态</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>用 getMinBufferSize 算最小缓冲区</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>用 getMinBufferSize 算最小缓冲区</li><li>创建 AudioRecord 并检查初始化状态</li><li>startRecording 开始采集</li><li>循环 read 读取 PCM 数据</li><li>stop 并 release 释放资源</li></ol>解析：先算缓冲、再建对象、开录、循环读、最后释放，顺序错了容易崩或泄漏。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">2.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">做实时通话类场景，AudioSource 通常优先选哪个？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>CAMCORDER</button><button class="opt" data-idx="1"><span class="opt-key">B</span>VOICE_COMMUNICATION</button><button class="opt" data-idx="2"><span class="opt-key">C</span>VOICE_RECOGNITION</button><button class="opt" data-idx="3"><span class="opt-key">D</span>DEFAULT 且不做任何处理</button></div><div class="explain">解析：VOICE_COMMUNICATION 会走系统为通话优化的处理链（回声消除、降噪等），通话场景首选。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">2.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">CAMCORDER 是为录像场景优化的音频源，适合边录视频边录音。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。录像时用 CAMCORDER，麦克风指向和处理策略按拍视频的场景调。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">2.2c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">想录到尽量原始、少被系统加工的声音（如音乐录制），设备支持时优先选？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>VOICE_CALL</button><button class="opt" data-idx="1"><span class="opt-key">B</span>VOICE_COMMUNICATION</button><button class="opt" data-idx="2"><span class="opt-key">C</span>UNPROCESSED</button><button class="opt" data-idx="3"><span class="opt-key">D</span>CAMCORDER</button></div><div class="explain">解析：UNPROCESSED 表示尽量不做系统处理，适合要原始信号的场景；不支持时再退回 MIC。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">2.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">AEC（回声消除）工作时必须拿到什么参考信号？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>当前网络带宽</button><button class="opt" data-idx="1"><span class="opt-key">B</span>摄像头画面</button><button class="opt" data-idx="2"><span class="opt-key">C</span>对方的 IP 地址</button><button class="opt" data-idx="3"><span class="opt-key">D</span>本机扬声器正在播放的远端音频</button></div><div class="explain">解析：回声就是扬声器播出的声音被麦克风收回去，AEC 拿播放信号当参考，把它从采集里减掉。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">2.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">ANS（噪声抑制）可以把背景噪声完全去掉且不损伤人声。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。降噪太狠会伤人声、产生水声感，工程上都是在干净和自然之间取舍。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">2.3c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">通话音频的典型处理顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>AEC 用参考信号消除回声</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>麦克风采到人声加回声的混合信号</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>保存扬声器播放的远端音频作参考</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>ANS 降噪、AGC 调整音量</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>送编码器压缩发送</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>保存扬声器播放的远端音频作参考</li><li>麦克风采到人声加回声的混合信号</li><li>AEC 用参考信号消除回声</li><li>ANS 降噪、AGC 调整音量</li><li>送编码器压缩发送</li></ol>解析：先消回声再降噪调音量，最后编码，这是通话链路的典型顺序。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">2.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">AAudio/Oboe 能做到低延迟，关键靠什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>回调驱动、小缓冲区，支持时走独占/MMAP 路径减少系统混音环节</button><button class="opt" data-idx="1"><span class="opt-key">B</span>用 TCP 传输</button><button class="opt" data-idx="2"><span class="opt-key">C</span>把音频存文件再播</button><button class="opt" data-idx="3"><span class="opt-key">D</span>把采样率降到最低</button></div><div class="explain">解析：少排队、少混音环节、回调及时取数据，延迟自然降下来，Oboe 是对 AAudio/OpenSL ES 的封装。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">2.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">Oboe 是 Google 的音频库，在 AAudio 和 OpenSL ES 之上做统一封装。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。写一份 Oboe 代码，它按设备能力选 AAudio 或 OpenSL ES，省去自己适配。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">2.4c</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">缓冲区调得越小延迟越低，所以应该调到最小。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。太小会欠载爆音（underrun），低延迟是在不爆音前提下尽量小。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">2.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">实时语音为什么普遍用 Opus 而不是 MP3/AAC？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>Opus 文件图标更好看</button><button class="opt" data-idx="1"><span class="opt-key">B</span>Opus 延迟低、码率可调、抗丢包能力强，为实时通信设计</button><button class="opt" data-idx="2"><span class="opt-key">C</span>Opus 不需要编码</button><button class="opt" data-idx="3"><span class="opt-key">D</span>MP3 不能传人声</button></div><div class="explain">解析：Opus 帧长短、能动态调码率、丢包还能做补偿，MP3/AAC 是为播放存档设计的。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">2.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">Opus 帧长越长，编码延迟越低。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。帧长越长要攒的数据越多，延迟越高；实时语音常用 20ms 左右的帧长。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">2.5c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">单声道语音用 Opus 编码，清晰可懂的码率量级大约是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>1.5 Mbps</button><button class="opt" data-idx="1"><span class="opt-key">B</span>1–2 kbps</button><button class="opt" data-idx="2"><span class="opt-key">C</span>16–32 kbps</button><button class="opt" data-idx="3"><span class="opt-key">D</span>320 kbps</button></div><div class="explain">解析：16kHz 单声道 PCM 要 256kbps，Opus 压到 16–32kbps 就能听清，这就是编码的价值。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<h1 id="ch-3">第 3 章 视频采集</h1>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">3.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">CameraX 和 Camera2 的关系与定位是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>两者互不相关</button><button class="opt" data-idx="1"><span class="opt-key">B</span>Camera2 已被删除不能用</button><button class="opt" data-idx="2"><span class="opt-key">C</span>CameraX 是底层驱动，Camera2 是封装</button><button class="opt" data-idx="3"><span class="opt-key">D</span>CameraX 在 Camera2 之上封装 UseCase 和生命周期，Camera2 提供细粒度控制</button></div><div class="explain">解析：常规预览拍照用 CameraX 省事；要精细控制帧参数、多路输出时下沉 Camera2。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">3.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">CameraX 底层是基于 Camera2 实现的。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。CameraX 是 Jetpack 封装层，底下跑的还是 Camera2。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">3.1c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">用 Camera2 打开相机并开始出帧的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>setRepeatingRequest 开始连续出帧</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>打开相机设备</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>在回调里接收每一帧结果</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>构建 CaptureRequest 并设置参数</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>用目标 Surface 创建 CaptureSession</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>打开相机设备</li><li>用目标 Surface 创建 CaptureSession</li><li>构建 CaptureRequest 并设置参数</li><li>setRepeatingRequest 开始连续出帧</li><li>在回调里接收每一帧结果</li></ol>解析：先开设备、建会话、配请求、发起重复请求，帧就源源不断来了。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">3.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">预览、编码、算法分析为什么要做成三路独立输出？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>三路的分辨率、帧率、格式需求不同，分离后互不拖慢</button><button class="opt" data-idx="1"><span class="opt-key">B</span>系统强制必须三路</button><button class="opt" data-idx="2"><span class="opt-key">C</span>一路输出只能显示不能编码</button><button class="opt" data-idx="3"><span class="opt-key">D</span>为了多耗电</button></div><div class="explain">解析：预览要流畅、编码要合适分辨率、分析常要小图，混一路只能互相迁就。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">3.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">把预览画面截图再送去编码，是最高效的采集方式。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。截图要走 CPU 拷贝和格式转换，又慢又费电；正确做法是相机直接输出到编码器 Surface。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">3.2c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">三路输出分发的典型流程是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>把三路 Surface 一起配进 CaptureSession</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>发起 repeating request 连续出帧</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>给预览、编码、分析各准备一个 Surface</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>分析路取帧处理后及时释放</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>预览路直接上屏、编码路进编码器</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>给预览、编码、分析各准备一个 Surface</li><li>把三路 Surface 一起配进 CaptureSession</li><li>发起 repeating request 连续出帧</li><li>预览路直接上屏、编码路进编码器</li><li>分析路取帧处理后及时释放</li></ol>解析：一次配置、多路分发，每路各干各的，分析路记得及时释放帧。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">3.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">ImageReader 的 Image 用完不 close，会发生什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>什么都不会</button><button class="opt" data-idx="1"><span class="opt-key">B</span>缓冲区被占满，新帧进不来，采集卡住或丢帧</button><button class="opt" data-idx="2"><span class="opt-key">C</span>画面自动变清晰</button><button class="opt" data-idx="3"><span class="opt-key">D</span>帧率自动翻倍</button></div><div class="explain">解析：ImageReader 缓冲区数量有限（maxImages），不释放就背压堵死，这是最常见的采集卡死原因。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">3.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">YUV_420_888 的每个 plane 可能带 stride 填充，不能假设数据是紧凑排列的。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。行宽可能大于图像宽度，拷贝时必须按 rowStride/pixelStride 处理，否则画面错位。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">3.3c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">从 ImageReader 取一帧 YUV 并处理完的正确顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>acquireLatestImage 取最新一帧</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>close 释放这帧 Image</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>按各 plane 的 stride 读取数据</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>等待并取下一帧</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>做需要的处理或拷贝</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>acquireLatestImage 取最新一帧</li><li>按各 plane 的 stride 读取数据</li><li>做需要的处理或拷贝</li><li>close 释放这帧 Image</li><li>等待并取下一帧</li></ol>解析：取帧、按 stride 读、处理、释放，释放这步漏了就会堵。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">3.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">采集到的画面方向不对（横竖颠倒），根源通常是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>采样率不对</button><button class="opt" data-idx="1"><span class="opt-key">B</span>码率太低</button><button class="opt" data-idx="2"><span class="opt-key">C</span>传感器安装方向与屏幕方向不一致，需要按 rotation 计算旋转</button><button class="opt" data-idx="3"><span class="opt-key">D</span>网络丢包</button></div><div class="explain">解析：相机传感器有固定安装角度，要结合设备方向算出旋转量，预览和编码都要处理。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">3.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">采集分辨率越高，编码和算法处理的耗时通常越大。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。像素越多要算的东西越多，实时场景要在清晰度和耗时、发热之间取舍。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">3.4c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">需要旋转画面时，优先推荐的做法是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>把手机转过来</button><button class="opt" data-idx="1"><span class="opt-key">B</span>降低帧率到 1fps</button><button class="opt" data-idx="2"><span class="opt-key">C</span>CPU 逐像素旋转每一帧</button><button class="opt" data-idx="3"><span class="opt-key">D</span>用旋转标记/metadata 或 GPU 旋转，避免 CPU 逐像素搬运</button></div><div class="explain">解析：能用标记就别真转像素，必须转也交给 GPU，CPU 逐像素又慢又费电。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">3.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">App 切到后台还要持续用相机/麦克风，Android 上需要什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>运行时权限加带相机/麦克风类型的前台服务</button><button class="opt" data-idx="1"><span class="opt-key">B</span>只要有网络权限</button><button class="opt" data-idx="2"><span class="opt-key">C</span>把 App 锁在最近任务里</button><button class="opt" data-idx="3"><span class="opt-key">D</span>什么都不用，系统不管</button></div><div class="explain">解析：后台用相机麦克风必须有前台服务并声明类型，还要先拿到运行时权限，否则会被系统拦。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">3.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">拿到 CAMERA 权限后，就可以长期在后台静默采集。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。权限不等于可以后台偷偷采，系统对后台相机/麦克风有前台服务和指示器等限制。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">3.5c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">合规开启相机/麦克风采集的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>启动声明了类型的前台服务</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>结束时释放设备并停止前台服务</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>申请运行时权限</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>打开相机/麦克风开始采集</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>用户授权通过</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>申请运行时权限</li><li>用户授权通过</li><li>启动声明了类型的前台服务</li><li>打开相机/麦克风开始采集</li><li>结束时释放设备并停止前台服务</li></ol>解析：先权限、再前台服务、后开设备，用完释放并停服务，顺序反了会被系统拒绝。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<h1 id="ch-4">第 4 章 编解码</h1>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">4.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">H.265 相比 H.264 的主要取舍是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>只能传音频</button><button class="opt" data-idx="1"><span class="opt-key">B</span>同等画质码率更低，但编解码更耗算力、兼容性要确认</button><button class="opt" data-idx="2"><span class="opt-key">C</span>画质更差但更快</button><button class="opt" data-idx="3"><span class="opt-key">D</span>不需要关键帧</button></div><div class="explain">解析：H.265 压缩效率更高，代价是算力、功耗和设备/对方支持情况要核对。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">4.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">视频压缩主要利用空间冗余、时间冗余和人眼不敏感的信息。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。帧内找相似块、帧间只传变化、细节量化丢弃，三板斧把数据压下来。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">4.1c</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">硬件编码的画质一定比软件编码好。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。硬编赢在速度和功耗，软编参数调得好画质可以更好，实时场景多用硬编保延迟。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">4.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">I 帧、P 帧、B 帧的区别是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>B 帧是音频帧</button><button class="opt" data-idx="1"><span class="opt-key">B</span>I 帧参考前后帧，P 帧独立解码</button><button class="opt" data-idx="2"><span class="opt-key">C</span>I 帧可独立解码，P 帧参考前面的帧，B 帧参考前后帧</button><button class="opt" data-idx="3"><span class="opt-key">D</span>三者只是大小不同</button></div><div class="explain">解析：I 帧是锚点，P 帧只记和前面帧的差别，B 帧前后都参考、压得最狠但带来重排延迟。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">4.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">实时通信编码通常不用 B 帧（零 B 帧），是为了减少帧重排带来的延迟。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。B 帧要等后面的帧才能解，实时场景等不起，宁可多花点码率。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">4.2c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">一个 GOP 里帧的解码依赖顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>解码参考 I 帧的 P 帧</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>解码参考上一 P 帧的 P 帧</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>先解码 I 帧（独立成像）</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>后续 P 帧依次参考前一帧解码</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>先解码 I 帧（独立成像）</li><li>解码参考 I 帧的 P 帧</li><li>解码参考上一 P 帧的 P 帧</li><li>后续 P 帧依次参考前一帧解码</li></ol>解析：P 帧链式依赖，中间丢一帧，后面全受影响，直到下一个 I 帧。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">4.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">MediaCodec 异步模式相比同步轮询的好处是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>自动提高分辨率</button><button class="opt" data-idx="1"><span class="opt-key">B</span>不需要释放 buffer</button><button class="opt" data-idx="2"><span class="opt-key">C</span>不用配置编码器</button><button class="opt" data-idx="3"><span class="opt-key">D</span>通过回调通知 buffer 可用，不阻塞线程轮询，时序更可控</button></div><div class="explain">解析：异步回调有数据才叫你，同步模式要自己反复 dequeue 等待，容易忙等或卡线程。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">4.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">MediaCodec 的 output buffer 用完必须 release，否则 buffer 耗尽编码会停。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。input/output buffer 都是有限池子，借了不还，迟早没得用。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">4.3c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">用 MediaCodec 编码一帧的典型顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="5"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>release output buffer 归还池子</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>queueInputBuffer 把帧送入编码</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>取 output buffer 得到编码数据</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>拿到 input buffer 填入一帧数据</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>configure 配置编码器参数</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>start 启动编码器</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>configure 配置编码器参数</li><li>start 启动编码器</li><li>拿到 input buffer 填入一帧数据</li><li>queueInputBuffer 把帧送入编码</li><li>取 output buffer 得到编码数据</li><li>release output buffer 归还池子</li></ol>解析：配置、启动、喂帧、取结果、还 buffer，这是 MediaCodec 的基本功。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">4.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">实时传输为什么常用 CBR 或受限 VBR，而不是自由 VBR？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>码率平稳可预测，不会突然冲爆带宽造成排队和丢包</button><button class="opt" data-idx="1"><span class="opt-key">B</span>VBR 不能编码人像</button><button class="opt" data-idx="2"><span class="opt-key">C</span>CBR 不需要关键帧</button><button class="opt" data-idx="3"><span class="opt-key">D</span>CBR 画质最高</button></div><div class="explain">解析：实时链路带宽有限且多变，码率忽高忽低会堵网络，平稳输出更好控制延迟。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">4.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">关键帧间隔越短，编码效率越高。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。I 帧体积大，间隔越短 I 帧越多、越费码率；好处是恢复快、切入快。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">4.4c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">码率保持不变，帧率从 30fps 提到 60fps，每帧平均可用比特怎么变？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>不变</button><button class="opt" data-idx="1"><span class="opt-key">B</span>约减半</button><button class="opt" data-idx="2"><span class="opt-key">C</span>变四倍</button><button class="opt" data-idx="3"><span class="opt-key">D</span>翻倍</button></div><div class="explain">解析：总预算不变、帧数翻倍，每帧分到的比特约减半，单帧画质会下降。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">4.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">接收端画面花屏、参考帧丢了，最直接的恢复办法是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>把帧率调到最高</button><button class="opt" data-idx="1"><span class="opt-key">B</span>提高音量</button><button class="opt" data-idx="2"><span class="opt-key">C</span>请求发送端发一个关键帧（IDR）重新同步</button><button class="opt" data-idx="3"><span class="opt-key">D</span>重启手机</button></div><div class="explain">解析：P 帧依赖已损坏的参考帧，只能等或请求新的 I 帧从头解，画面才干净。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">4.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">PLI 和 FIR 都是接收端用来请求关键帧的 RTCP 反馈。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。PLI 表示画面丢失、FIR 表示请求完整帧内刷新，目的都是让发送端尽快发关键帧。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">4.5c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">花屏恢复的正确顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>发送端编码器生成 IDR 关键帧</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>画面恢复正常，后续 P 帧继续预测</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>通过 RTCP 发送 PLI 请求关键帧</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收端检测到丢包或解码错误</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收端丢弃旧参考、从 IDR 重新解码</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>接收端检测到丢包或解码错误</li><li>通过 RTCP 发送 PLI 请求关键帧</li><li>发送端编码器生成 IDR 关键帧</li><li>接收端丢弃旧参考、从 IDR 重新解码</li><li>画面恢复正常，后续 P 帧继续预测</li></ol>解析：发现问题、发请求、等关键帧、重置解码，恢复时间取决于这圈往返。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<h1 id="ch-5">第 5 章 传输与 RTC</h1>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">5.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">实时音视频为什么用 RTP/UDP 而不用 TCP？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>UDP 画质更好</button><button class="opt" data-idx="1"><span class="opt-key">B</span>TCP 没有端口</button><button class="opt" data-idx="2"><span class="opt-key">C</span>TCP 不能传视频</button><button class="opt" data-idx="3"><span class="opt-key">D</span>TCP 重传和队头阻塞会让旧数据堵住新数据，实时场景宁可丢旧帧也要低延迟</button></div><div class="explain">解析：迟到的帧等于没用，TCP 却要等它重传齐才放行后面的，延迟越积越高。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">5.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">RTCP 用来反馈丢包、抖动等质量信息，帮助发送端调整码率。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。RTP 传媒体，RTCP 传控制和质量反馈，两者配对工作。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">5.1c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">RTP 包头里的序号和时间戳主要用来做什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>排序、检测丢包，并为音画同步提供时间基准</button><button class="opt" data-idx="1"><span class="opt-key">B</span>压缩画面</button><button class="opt" data-idx="2"><span class="opt-key">C</span>选择分辨率</button><button class="opt" data-idx="3"><span class="opt-key">D</span>加密数据</button></div><div class="explain">解析：序号看丢没丢、乱没乱序，时间戳告诉接收端这帧该在什么时候播。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">5.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">SDP 里描述的是什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>媒体数据本身</button><button class="opt" data-idx="1"><span class="opt-key">B</span>双方的编解码能力、媒体类型和传输参数等会话描述</button><button class="opt" data-idx="2"><span class="opt-key">C</span>用户密码</button><button class="opt" data-idx="3"><span class="opt-key">D</span>屏幕亮度</button></div><div class="explain">解析：SDP 是开会前的自我介绍：我能收发什么格式、什么参数，媒体数据走 RTP。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">5.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">WebRTC 标准强制信令必须用 WebSocket 传输。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。信令通道由应用自选，WebSocket、HTTP 都行，标准只管 SDP 和 ICE 候选的内容。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">5.2c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">WebRTC Offer/Answer 协商的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收方发出 Answer，发起方 setRemoteDescription</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>发起方 createOffer 生成 Offer</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收方 setRemoteDescription 接收 Offer</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>发起方 setLocalDescription 并通过信令发出 Offer</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>接收方 createAnswer 生成 Answer</span></div><div class="ord-block" data-idx="5"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>双方协商完成，开始传媒体</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>发起方 createOffer 生成 Offer</li><li>发起方 setLocalDescription 并通过信令发出 Offer</li><li>接收方 setRemoteDescription 接收 Offer</li><li>接收方 createAnswer 生成 Answer</li><li>接收方发出 Answer，发起方 setRemoteDescription</li><li>双方协商完成，开始传媒体</li></ol>解析：Offer 一去、Answer 一回，编解码等参数就谈拢了。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">5.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">STUN 服务器的作用是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>存储录像</button><button class="opt" data-idx="1"><span class="opt-key">B</span>转发媒体数据</button><button class="opt" data-idx="2"><span class="opt-key">C</span>帮设备发现自己在公网上的映射地址和端口</button><button class="opt" data-idx="3"><span class="opt-key">D</span>编码视频</button></div><div class="explain">解析：设备在 NAT 后面不知道自己的公网地址，问 STUN 一声就知道，方便对方直连。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">5.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">TURN 是中继转发，穿透成功率高，但要消耗服务器带宽和成本。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。直连不通时靠 TURN 中转兜底，媒体都过服务器，所以贵。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">5.3c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">ICE 建立连接的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>选出最优的候选对</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>完成 DTLS 握手后开始传媒体</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>通过信令交换候选地址</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>收集 host、srflx、relay 等候选地址</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>对候选对做连通性检查</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>收集 host、srflx、relay 等候选地址</li><li>通过信令交换候选地址</li><li>对候选对做连通性检查</li><li>选出最优的候选对</li><li>完成 DTLS 握手后开始传媒体</li></ol>解析：先集齐所有可能的地址，再逐个试通，选最好的那条路。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">5.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">SFU 的工作方式是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>只传音频</button><button class="opt" data-idx="1"><span class="opt-key">B</span>在客户端混流</button><button class="opt" data-idx="2"><span class="opt-key">C</span>把所有人的画面解码混成一路再发</button><button class="opt" data-idx="3"><span class="opt-key">D</span>只转发各路码流不解码混流，订阅者按需接收</button></div><div class="explain">解析：SFU 是智能转发站，不碰编解码，所以延迟低、服务端省算力，多人会议主流。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">5.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">MCU 在服务端解码并混流，客户端省带宽，但服务端算力和延迟更高。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。MCU 把多路合成一路发给客户端，客户端轻松，代价压在服务端。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">5.4c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">simulcast 和 SVC 的区别是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>simulcast 发多路独立的不同分辨率码流，SVC 是一路码流内部分层</button><button class="opt" data-idx="1"><span class="opt-key">B</span>两者完全一样</button><button class="opt" data-idx="2"><span class="opt-key">C</span>SVC 只能传音频</button><button class="opt" data-idx="3"><span class="opt-key">D</span>simulcast 不需要编码</button></div><div class="explain">解析：simulcast 是同时发大中小三路，SFU 按订阅者带宽挑一路转发；SVC 是单路分层，抽层降质。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">5.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">jitter buffer 的作用和代价是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>消除所有丢包，毫无代价</button><button class="opt" data-idx="1"><span class="opt-key">B</span>把到达时间忽早忽晚的包攒一攒再匀速播出，代价是增加延迟</button><button class="opt" data-idx="2"><span class="opt-key">C</span>提高分辨率</button><button class="opt" data-idx="3"><span class="opt-key">D</span>代替编码器</button></div><div class="explain">解析：网络抖动靠缓冲抹平，但攒包就是等，延迟和流畅要权衡，缓冲大小常动态调整。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">5.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">丢包后用 NACK 无限重传，直到补齐为止最适合实时场景。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。重传回来的包如果已经过了播放时刻就没用了，NACK 只在时效内补，补不上靠 FEC 或丢帧。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">5.5c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">网络变差时，典型的应对顺序（从轻到重）是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>持续监测丢包、抖动和 RTT</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>用 NACK 重传和 FEC 纠错补救少量丢包</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>必要时请求关键帧恢复画面</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>进一步降低分辨率保流畅</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>降低发送码率和帧率</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>持续监测丢包、抖动和 RTT</li><li>用 NACK 重传和 FEC 纠错补救少量丢包</li><li>降低发送码率和帧率</li><li>进一步降低分辨率保流畅</li><li>必要时请求关键帧恢复画面</li></ol>解析：先补救、再降码率帧率、最后降分辨率，保住流畅和音频优先。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<h1 id="ch-6">第 6 章 渲染与实时生成实战</h1>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">6.1</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">SurfaceView 和 TextureView 的主要区别是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>TextureView 不能显示视频</button><button class="opt" data-idx="1"><span class="opt-key">B</span>SurfaceView 只能显示图片</button><button class="opt" data-idx="2"><span class="opt-key">C</span>SurfaceView 有独立的合成层、性能好但变换受限，TextureView 作为普通 View 可做动画变换但多一层合成</button><button class="opt" data-idx="3"><span class="opt-key">D</span>两者完全一样</button></div><div class="explain">解析：要性能选 SurfaceView，要圆角、旋转、动画等 View 效果选 TextureView 或 GL 渲染。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">6.1b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">Surface 是生产者-消费者队列的端点，相机、编码器、OpenGL 都可以往里送帧。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。理解 Surface 就理解了 Android 音视频的帧流转：谁生产、谁消费，靠队列交接。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">6.1c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">视频画面需要做圆角裁剪和缩放动画，优先选？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>ImageView 逐帧换图</button><button class="opt" data-idx="1"><span class="opt-key">B</span>WebView</button><button class="opt" data-idx="2"><span class="opt-key">C</span>SurfaceView 硬扛</button><button class="opt" data-idx="3"><span class="opt-key">D</span>TextureView 或 OpenGL 渲染到普通 View</button></div><div class="explain">解析：需要和 UI 一起变换时，用能参与 View 合成的方案，SurfaceView 独立层做这些很别扭。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">6.2</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">音视频链路里说的零拷贝，核心意思是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>帧数据留在 GPU/共享内存里，只传纹理或 Surface 句柄，避免 CPU 逐像素拷贝</button><button class="opt" data-idx="1"><span class="opt-key">B</span>把分辨率降为零</button><button class="opt" data-idx="2"><span class="opt-key">C</span>用文件传帧</button><button class="opt" data-idx="3"><span class="opt-key">D</span>不传任何数据</button></div><div class="explain">解析：一帧 1080p 有 3MB，CPU 拷贝又慢又费电；传句柄让 GPU 直接用，才是零拷贝。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="true"><div class="q-head"><span class="q-no">6.2b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">相机预览帧常用 OpenGL 的外部纹理（OES 纹理）来承接。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：正确。SurfaceTexture 把相机帧变成 OES 纹理，着色器里采样处理，再画到屏幕或编码器。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">6.2c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">相机帧经 OpenGL 处理后送编码的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>提交帧并通知编码器处理</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>相机帧进入 SurfaceTexture</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>绑定为 OES 外部纹理</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>着色器采样并做滤镜/旋转等处理</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>渲染到编码器的输入 Surface</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>相机帧进入 SurfaceTexture</li><li>绑定为 OES 外部纹理</li><li>着色器采样并做滤镜/旋转等处理</li><li>渲染到编码器的输入 Surface</li><li>提交帧并通知编码器处理</li></ol>解析：全程在 GPU 里流转，CPU 不碰像素，这就是零拷贝链路。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="1"><div class="q-head"><span class="q-no">6.3</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">音画同步为什么通常以音频为基准时钟？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>音频数据量大</button><button class="opt" data-idx="1"><span class="opt-key">B</span>人耳对音频断续和变速很敏感，视频可以丢帧或等一等去对齐音频</button><button class="opt" data-idx="2"><span class="opt-key">C</span>视频没有时间戳</button><button class="opt" data-idx="3"><span class="opt-key">D</span>音频不需要解码</button></div><div class="explain">解析：音频必须连续匀速播，视频晚了就丢帧追赶、早了就等一等，口型才能对上。答案B。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">6.3b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">视频比音频慢时，应该无限缓冲音频等视频追上来。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。等太久延迟爆炸，正确做法是视频丢帧追赶、音频保持连续。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="2"><div class="q-head"><span class="q-no">6.3c</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">出现口型对不上，优先排查什么？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>Wi-Fi 名称</button><button class="opt" data-idx="1"><span class="opt-key">B</span>屏幕亮度</button><button class="opt" data-idx="2"><span class="opt-key">C</span>音视频 PTS 是否同源、时钟漂移和各环节缓冲延迟</button><button class="opt" data-idx="3"><span class="opt-key">D</span>手机壳颜色</button></div><div class="explain">解析：先看时间戳基准对不对、两条链路各自攒了多少延迟，差值就是口型偏差。答案C。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="3"><div class="q-head"><span class="q-no">6.4</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">首帧时间（点开到看到第一帧画面）主要由什么构成？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>只有解码耗时</button><button class="opt" data-idx="1"><span class="opt-key">B</span>屏幕刷新率</button><button class="opt" data-idx="2"><span class="opt-key">C</span>只有网络延迟</button><button class="opt" data-idx="3"><span class="opt-key">D</span>建连协商、等到第一个关键帧、解码和渲染上屏</button></div><div class="explain">解析：没有关键帧解不出画面，所以首帧要等建连加关键帧，优化常从预建连、快速关键帧下手。答案D。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">6.4b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">评估实时体验，只看平均延迟就够了。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。平均值会掩盖长尾卡顿，要看 P95/P99 延迟、卡顿率、首帧时间等指标。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">6.4c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">从发起连接到首帧上屏的顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>ICE 连通性检查选通路径</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>解码出第一帧画面</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>渲染上屏，用户看到首帧</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>发起连接并交换信令</span></div><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>收到第一个关键帧</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>发起连接并交换信令</li><li>ICE 连通性检查选通路径</li><li>收到第一个关键帧</li><li>解码出第一帧画面</li><li>渲染上屏，用户看到首帧</li></ol>解析：首帧慢就按这条链逐段量时间，哪段长优化哪段。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="mcq" data-answer="0"><div class="q-head"><span class="q-no">6.5</span><span class="q-tag">选择题</span><span class="q-result"></span></div><p class="q-stem">弱网时降级策略的优先顺序通常是？</p><div class="opts"><button class="opt" data-idx="0"><span class="opt-key">A</span>先保音频和流畅，依次降码率、帧率、分辨率</button><button class="opt" data-idx="1"><span class="opt-key">B</span>直接断开重连</button><button class="opt" data-idx="2"><span class="opt-key">C</span>把码率升到最高冲一冲</button><button class="opt" data-idx="3"><span class="opt-key">D</span>先断音频保画质</button></div><div class="explain">解析：听得清、不断流比画质锐利重要，降级从码率帧率开始，分辨率最后动。答案A。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="tf" data-answer="false"><div class="q-head"><span class="q-no">6.5b</span><span class="q-tag tf">判断题</span><span class="q-result"></span></div><p class="q-stem">画面卡顿时，第一反应应该是把码率调高。</p><div class="opts"><button class="opt" data-idx="true"><span class="opt-key">✓</span>对</button><button class="opt" data-idx="false"><span class="opt-key">✗</span>错</button></div><div class="explain">解析：错误。卡顿多半是带宽不够或某环堵住，升码率只会更堵，先定位环节再降级或修复。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+<section class="q" data-type="order"><div class="q-head"><span class="q-no">6.5c</span><span class="q-tag order">排序题</span><span class="q-result"></span></div><p class="q-stem">线上出现卡顿时的排查顺序是？</p><p class="q-hint">拖动方块调整顺序，也可以点一下选中、再点一下换位置；排好点“检查顺序”。</p><div class="ord-list"><div class="ord-block" data-idx="2"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>查编码码率与编码耗时</span></div><div class="ord-block" data-idx="5"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>针对性降级或修复并验证</span></div><div class="ord-block" data-idx="4"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>查解码与渲染耗时</span></div><div class="ord-block" data-idx="3"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>查网络丢包、抖动和 RTT</span></div><div class="ord-block" data-idx="0"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>先看指标，定位卡在哪一环</span></div><div class="ord-block" data-idx="1"><span class="ord-num">•</span><span class="ord-grip">⠿</span><span>查采集帧率是否正常</span></div></div><button class="check-btn">检查顺序</button><div class="explain">正确顺序：<ol><li>先看指标，定位卡在哪一环</li><li>查采集帧率是否正常</li><li>查编码码率与编码耗时</li><li>查网络丢包、抖动和 RTT</li><li>查解码与渲染耗时</li><li>针对性降级或修复并验证</li></ol>解析：按采集→编码→网络→解码→渲染的链逐环排查，别一上来就猜。<br><button class="redo-btn" type="button">重做这道题</button></div></section>
+</main>
+</div>
+<script>
+// ---- score ----
+var total = document.querySelectorAll('.q').length;
+var answered = 0, correct = 0;
+var scoreText = document.getElementById('score-text');
+function updateScore() {
+  var pct = answered ? Math.round(correct / answered * 100) : 0;
+  scoreText.textContent = '已答 ' + answered + ' / ' + total + ' · 答对 ' + correct +
+    ' · 正确率 ' + (answered ? pct + '%' : '—');
+}
+function lockQuestion(sec, isCorrect) {
+  if (sec.classList.contains('locked')) return false;
+  sec.classList.add('locked');
+  answered++;
+  if (isCorrect) correct++;
+  var res = sec.querySelector('.q-result');
+  res.textContent = isCorrect ? '✓ 答对了' : '✗ 答错了';
+  res.classList.add(isCorrect ? 'ok' : 'bad');
+  sec.querySelector('.explain').classList.add('show');
+  updateScore();
+  return true;
+}
+updateScore();
+document.getElementById('reset-btn').addEventListener('click', function () {
+  location.reload();
+});
+
+// ---- redo a single question ----
+function shuffleBlocks(list) {
+  var bs = Array.prototype.slice.call(list.querySelectorAll('.ord-block'));
+  for (var i = bs.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = bs[i]; bs[i] = bs[j]; bs[j] = tmp;
+  }
+  bs.forEach(function (b) { list.appendChild(b); });
+}
+document.querySelectorAll('.redo-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var sec = btn.closest('.q');
+    if (!sec.classList.contains('locked')) return;
+    var wasCorrect = sec.querySelector('.q-result').classList.contains('ok');
+    answered--;
+    if (wasCorrect) correct--;
+    sec.classList.remove('locked');
+    var res = sec.querySelector('.q-result');
+    res.textContent = '';
+    res.className = 'q-result';
+    sec.querySelector('.explain').classList.remove('show');
+    sec.querySelectorAll('.opt').forEach(function (b) {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+    sec.querySelectorAll('.ord-block').forEach(function (b) {
+      b.classList.remove('pos-ok', 'pos-bad', 'selected');
+      b.querySelector('.ord-num').textContent = '•';
+    });
+    var list = sec.querySelector('.ord-list');
+    if (list) shuffleBlocks(list);
+    updateScore();
+  });
+});
+
+// ---- mcq / tf ----
+document.querySelectorAll('.q[data-type="mcq"], .q[data-type="tf"]').forEach(function (sec) {
+  var answer = sec.getAttribute('data-answer');
+  sec.querySelectorAll('.opt').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (sec.classList.contains('locked')) return;
+      var picked = btn.getAttribute('data-idx');
+      var ok = (picked === answer);
+      sec.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; });
+      if (ok) { btn.classList.add('correct'); }
+      else {
+        btn.classList.add('wrong');
+        sec.querySelector('.opt[data-idx="' + answer + '"]').classList.add('correct');
+      }
+      lockQuestion(sec, ok);
+    });
+  });
+});
+
+// ---- ordering: pointer drag + tap to swap ----
+document.querySelectorAll('.q[data-type="order"]').forEach(function (sec) {
+  var list = sec.querySelector('.ord-list');
+  var selected = null, dragEl = null, startY = 0, dragging = false, gap = null;
+
+  function clearGap() { if (gap) { gap.remove(); gap = null; } }
+  function blocks() { return Array.prototype.slice.call(list.querySelectorAll('.ord-block')); }
+
+  list.addEventListener('pointerdown', function (e) {
+    if (sec.classList.contains('locked')) return;
+    var block = e.target.closest('.ord-block');
+    if (!block) return;
+    e.preventDefault();
+    dragEl = block; startY = e.clientY; dragging = false;
+    try { block.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  list.addEventListener('pointermove', function (e) {
+    if (!dragEl) return;
+    var dy = e.clientY - startY;
+    if (!dragging && Math.abs(dy) < 8) return;
+    if (!dragging) {
+      dragging = true;
+      dragEl.classList.add('dragging');
+      if (selected) { selected.classList.remove('selected'); selected = null; }
+    }
+    dragEl.style.transform = 'translateY(' + dy + 'px)';
+    clearGap();
+    var target = null;
+    blocks().forEach(function (b) {
+      if (b === dragEl) return;
+      var r = b.getBoundingClientRect();
+      if (target === null && e.clientY < r.top + r.height / 2) target = b;
+    });
+    gap = document.createElement('div');
+    gap.className = 'ord-gap';
+    if (target) list.insertBefore(gap, target);
+    else list.appendChild(gap);
+  });
+  function endDrag(e, moved) {
+    if (!dragEl) return;
+    var el = dragEl;
+    dragEl = null;
+    el.classList.remove('dragging');
+    el.style.transform = '';
+    if (dragging && gap) {
+      list.insertBefore(el, gap);
+      clearGap();
+    } else {
+      clearGap();
+      // tap: select / swap
+      if (selected === el) { selected.classList.remove('selected'); selected = null; }
+      else if (selected) {
+        var a = selected, b = el;
+        var aNext = a.nextSibling, bNext = b.nextSibling;
+        list.insertBefore(a, bNext);
+        list.insertBefore(b, aNext);
+        a.classList.remove('selected');
+        selected = null;
+      } else { selected = el; el.classList.add('selected'); }
+    }
+    dragging = false;
+  }
+  list.addEventListener('pointerup', endDrag);
+  list.addEventListener('pointercancel', function (e) {
+    if (!dragEl) return;
+    dragEl.classList.remove('dragging');
+    dragEl.style.transform = '';
+    clearGap();
+    dragEl = null; dragging = false;
+  });
+
+  sec.querySelector('.check-btn').addEventListener('click', function () {
+    if (sec.classList.contains('locked')) return;
+    if (selected) { selected.classList.remove('selected'); selected = null; }
+    var bs = blocks();
+    var ok = bs.every(function (b, i) { return Number(b.dataset.idx) === i; });
+    bs.forEach(function (b, i) {
+      b.classList.add(Number(b.dataset.idx) === i ? 'pos-ok' : 'pos-bad');
+      b.querySelector('.ord-num').textContent = (i + 1);
+    });
+    lockQuestion(sec, ok);
+  });
+});
+
+// ---- mobile sidebar drawer ----
+var menuBtn = document.getElementById('menuBtn');
+var scrim = document.getElementById('scrim');
+function setSide(open) {
+  document.body.classList.toggle('side-open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+menuBtn.addEventListener('click', function () {
+  setSide(!document.body.classList.contains('side-open'));
+});
+scrim.addEventListener('click', function () { setSide(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') setSide(false);
+});
+document.getElementById('sidebar').addEventListener('click', function (e) {
+  if (e.target.tagName === 'A' && window.innerWidth <= 900) setSide(false);
+});
+
+// theme toggle: follow system -> light -> dark -> follow system
+(function () {
+  var btn = document.getElementById('themeBtn');
+  if (!btn) return;
+  var modes = ['auto', 'light', 'dark'];
+  var names = { auto: '跟随系统', light: '亮色', dark: '暗色' };
+  function current() {
+    var m = null;
+    try { m = localStorage.getItem('theme-mode'); } catch (e) {}
+    return (m === 'light' || m === 'dark') ? m : 'auto';
+  }
+  function apply(m) {
+    if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', m);
+    btn.setAttribute('aria-label', '切换亮暗模式：当前' + names[m]);
+    btn.title = '亮暗模式：' + names[m] + '（点击切换）';
+  }
+  apply(current());
+  btn.addEventListener('click', function () {
+    var next = modes[(modes.indexOf(current()) + 1) % modes.length];
+    try { localStorage.setItem('theme-mode', next); } catch (e) {}
+    apply(next);
+  });
+})();
+</script>
+</body>
+</html>
