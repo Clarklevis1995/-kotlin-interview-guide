@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="color-scheme" content="light dark">
+<title>音视频面经宝典（中文版）</title>
+<script>try{var m=localStorage.getItem('theme-mode');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);}catch(e){}</script>
+<style>
+:root{
+  color-scheme:light dark;
+  --brand:#3eaf7c; --brand-dark:#2c8a61; --text:#213547; --muted:#6b7280;
+  --border:#e5e7eb; --bg:#ffffff; --code-bg:#f6f8fa; --side-bg:#fbfcfd;
+  --link:#2563eb; --surface:#ffffff; --hover-bg:#f3f4f6;
+  --accent-bg:#eef7f2; --accent-bg-hover:#e2f3ea; --accent-border:#bfe6d2;
+  --side-q:#4b5563; --quote-bg:#f4faf7; --quote-text:#374151;
+  --table-border:#d1d5db; --th-bg:#f9fafb; --inline-code-bg:#f3f4f6;
+  --code-border:#e8eaed; --shadow:rgba(0,0,0,.18); --scrim:rgba(15,23,42,.45);
+  --header-h:60px; --side-w:288px;
+}
+/* manual light must also pin scrollbars/form controls to light */
+html[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.75;overflow-x:hidden;overflow-x:clip}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+/* top bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 20px;z-index:100}
+.topbar .brand{font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
+.topbar .brand b{color:var(--brand-dark)}
+.topbar .ver{font-size:12px;color:var(--muted);white-space:nowrap}
+.topbar .spacer{flex:1}
+.topbar .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.menu-btn{display:none;background:none;border:1px solid var(--border);border-radius:6px;font-size:18px;line-height:1;padding:6px 10px;cursor:pointer;color:var(--text)}
+/* book switcher */
+.book-nav{display:flex;gap:4px;margin-left:4px}
+.book-nav a{font-size:13px;color:var(--muted);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.book-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
+.book-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
+/* layout */
+/* layout: only .content is in normal flow (the sidebar is fixed),
+   so plain block layout; flex would let .content refuse to shrink below
+   its widest unbreakable token (long source URLs) and push the whole
+   page wider than the phone screen. */
+.layout{display:block}
+.sidebar{position:fixed;top:var(--header-h);left:0;bottom:0;width:var(--side-w);background:var(--side-bg);border-right:1px solid var(--border);overflow-y:auto;padding:20px 0 40px;z-index:90}
+.side-title{font-size:17px;font-weight:700;padding:0 20px}
+.side-sub{font-size:12px;color:var(--muted);line-height:1.6;padding:6px 20px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.side-quiz{display:block;margin:0 20px 12px;padding:10px 14px;background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;color:var(--brand-dark);font-weight:700;font-size:13.5px}
+.side-quiz:hover{text-decoration:none;background:var(--accent-bg-hover)}
+/* book switcher inside the drawer, shown when the topbar nav is hidden */
+.side-nav{display:none;flex-direction:column;gap:4px;padding:0 20px 12px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.side-nav a{font-size:13.5px;color:var(--muted);padding:6px 10px;border-radius:6px}
+.side-nav a:hover{color:var(--text);text-decoration:none;background:var(--hover-bg)}
+.side-nav a.active{color:var(--brand-dark);background:var(--accent-bg);font-weight:700}
+.side-group{margin-bottom:6px}
+.side-chapter{display:block;font-size:13.5px;font-weight:700;color:var(--text);padding:8px 20px 4px}
+.side-q{display:block;font-size:13px;color:var(--side-q);padding:4px 20px 4px 32px;line-height:1.55}
+.side-q:hover{color:var(--brand-dark);text-decoration:none}
+.side-q.active{color:var(--brand-dark);font-weight:600;border-left:3px solid var(--brand);background:var(--accent-bg)}
+/* content: widened and centered in the space right of the sidebar now
+   that the duplicate right outline is gone. The calc() left margin adds
+   half the leftover width (never negative) on top of the sidebar width,
+   so the column centers instead of hugging the sidebar with a blank
+   strip on the right. Mobile (<=900px) resets margin-left to 0 below. */
+.content{margin:var(--header-h) auto 0 calc(var(--side-w) + max(0px,(100% - var(--side-w) - 1020px)/2));padding:28px 48px 80px;max-width:1020px}
+.content h1{font-size:26px;line-height:1.35;border-bottom:2px solid var(--text);padding-bottom:10px;margin:36px 0 18px;scroll-margin-top:76px}
+.content h1:first-child{margin-top:0}
+.content h2{font-size:21px;line-height:1.4;margin:30px 0 12px;scroll-margin-top:76px}
+.content h3{font-size:17px;line-height:1.45;margin:22px 0 8px;scroll-margin-top:76px}
+.content h4{font-size:15.5px;margin:18px 0 6px;scroll-margin-top:76px}
+.content p{margin:10px 0}
+.content ul,.content ol{margin:8px 0;padding-left:24px}
+.content li{margin:4px 0}
+.content blockquote{border-left:3px solid var(--brand);background:var(--quote-bg);margin:14px 0;padding:10px 16px;color:var(--quote-text)}
+.content blockquote p{margin:6px 0}
+.content hr{border:none;border-top:1px solid var(--border);margin:26px 0}
+.content table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;line-height:1.6}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+.table-wrap table{margin:0}
+.content td code,.content th code{overflow-wrap:anywhere}
+/* long bare URLs (sources list) and long inline code must be allowed to
+   break anywhere, or they set the page width on phones. */
+.content a,.content code{overflow-wrap:anywhere}
+/* the sources list writes URLs as bare text (not links), so the rule above
+   does not cover them: allow breaks inside any paragraph / list item text,
+   otherwise Safari expands the layout viewport (shrink-to-fit) to fit the
+   longest URL and the whole page renders zoomed-out with empty space. */
+.content p,.content li{overflow-wrap:anywhere}
+/* headings and table cells are not covered by the rules above: a question
+   title like "dispatchTouchEvent/onInterceptTouchEvent/onTouchEvent" is one
+   unbreakable 53-char run, and on a phone it widens the whole page the same
+   way the bare source URL did on the Kotlin page (fix round 3). */
+.content h1,.content h2,.content h3,.content h4,.content th,.content td{overflow-wrap:anywhere}
+.side-q,.side-chapter{overflow-wrap:anywhere}
+.content th,.content td{border:1px solid var(--table-border);padding:7px 10px;text-align:left;vertical-align:top}
+.content th{background:var(--th-bg);font-weight:700}
+.content code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.86em;background:var(--inline-code-bg);border-radius:4px;padding:1px 5px}
+.content pre{margin:12px 0;border-radius:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.content pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+.content .highlight pre{background:var(--code-bg);border:1px solid var(--code-border);padding:14px 16px;margin:12px 0;border-radius:8px;overflow-x:auto}
+.content .highlight pre code{background:none;padding:0}
+.content img{max-width:100%}
+/* inline SVG flowcharts in the text (Android ch.2): theme-aware via the
+   same CSS variables as the page, so light/dark both stay readable.
+   viewBox width is 400 units so text stays legible scaled to phone width. */
+.figwrap{margin:16px 0;text-align:center}
+.fig{width:100%;max-width:560px;height:auto}
+.fig text{fill:var(--text);font-family:inherit}
+.fig .t{font-size:16px;font-weight:700}
+.fig .m{font-size:13.5px}
+.fig .s{font-size:12.5px;fill:var(--muted)}
+.fig .lbl{font-size:12.5px;fill:var(--brand-dark);font-weight:700}
+.fig .box{fill:var(--surface);stroke:var(--border);stroke-width:1.5}
+.fig .accent{fill:var(--accent-bg);stroke:var(--accent-border);stroke-width:1.5}
+.fig .note{fill:var(--quote-bg);stroke:var(--brand);stroke-width:1.2}
+.fig .arr{stroke:var(--muted);stroke-width:1.8;fill:none}
+.fig .arrh{fill:var(--muted)}
+strong{font-weight:700}
+/* drawer backdrop (mobile only, shown when the sidebar is open) */
+.scrim{display:none}
+.sidebar{-webkit-overflow-scrolling:touch}
+/* narrow screens */
+@media (max-width:900px){
+  .menu-btn{display:block;min-width:44px;min-height:44px;padding:10px 12px}
+  .topbar{padding:0 12px}
+  .topbar .meta{display:none}
+  .topbar .ver{display:none}
+  .side-nav{display:flex}
+  .sidebar{transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 24px var(--shadow);width:300px;max-width:85vw}
+  body.side-open .sidebar{transform:translateX(0)}
+  .scrim{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;background:var(--scrim);z-index:80}
+  body.side-open .scrim{display:block}
+  .side-q{padding:10px 20px 10px 32px}
+  .side-chapter{padding:10px 20px 6px}
+  .content{margin-left:0;padding:20px 16px 64px}
+  .content h1{font-size:22px}
+  .content h2{font-size:19px}
+  .content table{font-size:13.5px}
+  .content th,.content td{padding:6px 8px}
+}
+/* phones: menu + brand + theme button only; book switching lives in the
+   drawer (.side-nav), otherwise the topbar overflows and clips the button */
+@media (max-width:640px){
+  .topbar{gap:8px}
+  .topbar .brand{font-size:16px}
+  .book-nav{display:none}
+}
+
+/* manual theme toggle button (topbar right) */
+.theme-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);border-radius:6px;font-size:13px;line-height:1;padding:7px 10px;cursor:pointer;color:var(--muted);white-space:nowrap;flex:none;font-family:inherit}
+.theme-btn:hover{color:var(--text);background:var(--hover-bg)}
+.theme-btn .theme-ico{font-size:14px;line-height:1}
+.theme-ico::after{content:"◐"}
+html[data-theme="light"] .theme-ico::after{content:"○"}
+html[data-theme="dark"] .theme-ico::after{content:"●"}
+.theme-label::after{content:"跟随系统"}
+html[data-theme="light"] .theme-label::after{content:"亮色"}
+html[data-theme="dark"] .theme-label::after{content:"暗色"}
+
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */
+html[data-theme="dark"]{
+    color-scheme:dark;
+    --brand:#3eaf7c; --brand-dark:#63d6a4; --text:#e2e8f0; --muted:#9aa7b4;
+    --border:#2c333d; --bg:#15181d; --code-bg:#1e242e; --side-bg:#181c22;
+    --link:#7ab8ff; --surface:#1b1f26; --hover-bg:#242a33;
+    --accent-bg:#1a2f26; --accent-bg-hover:#213b2f; --accent-border:#2c5c44;
+    --side-q:#b6c0cc; --quote-bg:#1a2420; --quote-text:#cbd5e1;
+    --table-border:#39424e; --th-bg:#1f252e; --inline-code-bg:#262d38;
+    --code-border:#2c333d; --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6);
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+html[data-theme="dark"] .highlight .hll { background-color: #6e7681 }
+html[data-theme="dark"] .highlight { background: #0d1117; color: #E6EDF3 }
+html[data-theme="dark"] .highlight .c { color: #8B949E; font-style: italic } /* Comment */
+html[data-theme="dark"] .highlight .err { color: #F85149 } /* Error */
+html[data-theme="dark"] .highlight .esc { color: #E6EDF3 } /* Escape */
+html[data-theme="dark"] .highlight .g { color: #E6EDF3 } /* Generic */
+html[data-theme="dark"] .highlight .k { color: #FF7B72 } /* Keyword */
+html[data-theme="dark"] .highlight .l { color: #A5D6FF } /* Literal */
+html[data-theme="dark"] .highlight .n { color: #E6EDF3 } /* Name */
+html[data-theme="dark"] .highlight .o { color: #FF7B72; font-weight: bold } /* Operator */
+html[data-theme="dark"] .highlight .x { color: #E6EDF3 } /* Other */
+html[data-theme="dark"] .highlight .p { color: #E6EDF3 } /* Punctuation */
+html[data-theme="dark"] .highlight .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+html[data-theme="dark"] .highlight .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+html[data-theme="dark"] .highlight .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+html[data-theme="dark"] .highlight .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+html[data-theme="dark"] .highlight .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+html[data-theme="dark"] .highlight .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+html[data-theme="dark"] .highlight .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+html[data-theme="dark"] .highlight .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+html[data-theme="dark"] .highlight .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+html[data-theme="dark"] .highlight .gr { color: #FFA198 } /* Generic.Error */
+html[data-theme="dark"] .highlight .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+html[data-theme="dark"] .highlight .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+html[data-theme="dark"] .highlight .go { color: #8B949E } /* Generic.Output */
+html[data-theme="dark"] .highlight .gp { color: #8B949E } /* Generic.Prompt */
+html[data-theme="dark"] .highlight .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+html[data-theme="dark"] .highlight .gu { color: #79C0FF } /* Generic.Subheading */
+html[data-theme="dark"] .highlight .gt { color: #FF7B72 } /* Generic.Traceback */
+html[data-theme="dark"] .highlight .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+html[data-theme="dark"] .highlight .kc { color: #79C0FF } /* Keyword.Constant */
+html[data-theme="dark"] .highlight .kd { color: #FF7B72 } /* Keyword.Declaration */
+html[data-theme="dark"] .highlight .kn { color: #FF7B72 } /* Keyword.Namespace */
+html[data-theme="dark"] .highlight .kp { color: #79C0FF } /* Keyword.Pseudo */
+html[data-theme="dark"] .highlight .kr { color: #FF7B72 } /* Keyword.Reserved */
+html[data-theme="dark"] .highlight .kt { color: #FF7B72 } /* Keyword.Type */
+html[data-theme="dark"] .highlight .ld { color: #79C0FF } /* Literal.Date */
+html[data-theme="dark"] .highlight .m { color: #A5D6FF } /* Literal.Number */
+html[data-theme="dark"] .highlight .s { color: #A5D6FF } /* Literal.String */
+html[data-theme="dark"] .highlight .na { color: #E6EDF3 } /* Name.Attribute */
+html[data-theme="dark"] .highlight .nb { color: #E6EDF3 } /* Name.Builtin */
+html[data-theme="dark"] .highlight .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+html[data-theme="dark"] .highlight .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+html[data-theme="dark"] .highlight .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+html[data-theme="dark"] .highlight .ni { color: #FFA657 } /* Name.Entity */
+html[data-theme="dark"] .highlight .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+html[data-theme="dark"] .highlight .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+html[data-theme="dark"] .highlight .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+html[data-theme="dark"] .highlight .nn { color: #FF7B72 } /* Name.Namespace */
+html[data-theme="dark"] .highlight .nx { color: #E6EDF3 } /* Name.Other */
+html[data-theme="dark"] .highlight .py { color: #79C0FF } /* Name.Property */
+html[data-theme="dark"] .highlight .nt { color: #7EE787 } /* Name.Tag */
+html[data-theme="dark"] .highlight .nv { color: #79C0FF } /* Name.Variable */
+html[data-theme="dark"] .highlight .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+html[data-theme="dark"] .highlight .pm { color: #E6EDF3 } /* Punctuation.Marker */
+html[data-theme="dark"] .highlight .w { color: #6E7681 } /* Text.Whitespace */
+html[data-theme="dark"] .highlight .mb { color: #A5D6FF } /* Literal.Number.Bin */
+html[data-theme="dark"] .highlight .mf { color: #A5D6FF } /* Literal.Number.Float */
+html[data-theme="dark"] .highlight .mh { color: #A5D6FF } /* Literal.Number.Hex */
+html[data-theme="dark"] .highlight .mi { color: #A5D6FF } /* Literal.Number.Integer */
+html[data-theme="dark"] .highlight .mo { color: #A5D6FF } /* Literal.Number.Oct */
+html[data-theme="dark"] .highlight .sa { color: #79C0FF } /* Literal.String.Affix */
+html[data-theme="dark"] .highlight .sb { color: #A5D6FF } /* Literal.String.Backtick */
+html[data-theme="dark"] .highlight .sc { color: #A5D6FF } /* Literal.String.Char */
+html[data-theme="dark"] .highlight .dl { color: #79C0FF } /* Literal.String.Delimiter */
+html[data-theme="dark"] .highlight .sd { color: #A5D6FF } /* Literal.String.Doc */
+html[data-theme="dark"] .highlight .s2 { color: #A5D6FF } /* Literal.String.Double */
+html[data-theme="dark"] .highlight .se { color: #79C0FF } /* Literal.String.Escape */
+html[data-theme="dark"] .highlight .sh { color: #79C0FF } /* Literal.String.Heredoc */
+html[data-theme="dark"] .highlight .si { color: #A5D6FF } /* Literal.String.Interpol */
+html[data-theme="dark"] .highlight .sx { color: #A5D6FF } /* Literal.String.Other */
+html[data-theme="dark"] .highlight .sr { color: #79C0FF } /* Literal.String.Regex */
+html[data-theme="dark"] .highlight .s1 { color: #A5D6FF } /* Literal.String.Single */
+html[data-theme="dark"] .highlight .ss { color: #A5D6FF } /* Literal.String.Symbol */
+html[data-theme="dark"] .highlight .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+html[data-theme="dark"] .highlight .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+html[data-theme="dark"] .highlight .vc { color: #79C0FF } /* Name.Variable.Class */
+html[data-theme="dark"] .highlight .vg { color: #79C0FF } /* Name.Variable.Global */
+html[data-theme="dark"] .highlight .vi { color: #79C0FF } /* Name.Variable.Instance */
+html[data-theme="dark"] .highlight .vm { color: #79C0FF } /* Name.Variable.Magic */
+html[data-theme="dark"] .highlight .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+html[data-theme="dark"] .highlight{background:var(--code-bg)}
+@media (prefers-color-scheme: dark){
+html:not([data-theme="light"]){
+    color-scheme:dark;
+    --brand:#3eaf7c; --brand-dark:#63d6a4; --text:#e2e8f0; --muted:#9aa7b4;
+    --border:#2c333d; --bg:#15181d; --code-bg:#1e242e; --side-bg:#181c22;
+    --link:#7ab8ff; --surface:#1b1f26; --hover-bg:#242a33;
+    --accent-bg:#1a2f26; --accent-bg-hover:#213b2f; --accent-border:#2c5c44;
+    --side-q:#b6c0cc; --quote-bg:#1a2420; --quote-text:#cbd5e1;
+    --table-border:#39424e; --th-bg:#1f252e; --inline-code-bg:#262d38;
+    --code-border:#2c333d; --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6);
+}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+html:not([data-theme="light"]) .highlight .hll { background-color: #6e7681 }
+html:not([data-theme="light"]) .highlight { background: #0d1117; color: #E6EDF3 }
+html:not([data-theme="light"]) .highlight .c { color: #8B949E; font-style: italic } /* Comment */
+html:not([data-theme="light"]) .highlight .err { color: #F85149 } /* Error */
+html:not([data-theme="light"]) .highlight .esc { color: #E6EDF3 } /* Escape */
+html:not([data-theme="light"]) .highlight .g { color: #E6EDF3 } /* Generic */
+html:not([data-theme="light"]) .highlight .k { color: #FF7B72 } /* Keyword */
+html:not([data-theme="light"]) .highlight .l { color: #A5D6FF } /* Literal */
+html:not([data-theme="light"]) .highlight .n { color: #E6EDF3 } /* Name */
+html:not([data-theme="light"]) .highlight .o { color: #FF7B72; font-weight: bold } /* Operator */
+html:not([data-theme="light"]) .highlight .x { color: #E6EDF3 } /* Other */
+html:not([data-theme="light"]) .highlight .p { color: #E6EDF3 } /* Punctuation */
+html:not([data-theme="light"]) .highlight .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+html:not([data-theme="light"]) .highlight .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+html:not([data-theme="light"]) .highlight .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+html:not([data-theme="light"]) .highlight .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+html:not([data-theme="light"]) .highlight .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+html:not([data-theme="light"]) .highlight .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+html:not([data-theme="light"]) .highlight .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+html:not([data-theme="light"]) .highlight .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+html:not([data-theme="light"]) .highlight .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+html:not([data-theme="light"]) .highlight .gr { color: #FFA198 } /* Generic.Error */
+html:not([data-theme="light"]) .highlight .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+html:not([data-theme="light"]) .highlight .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+html:not([data-theme="light"]) .highlight .go { color: #8B949E } /* Generic.Output */
+html:not([data-theme="light"]) .highlight .gp { color: #8B949E } /* Generic.Prompt */
+html:not([data-theme="light"]) .highlight .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+html:not([data-theme="light"]) .highlight .gu { color: #79C0FF } /* Generic.Subheading */
+html:not([data-theme="light"]) .highlight .gt { color: #FF7B72 } /* Generic.Traceback */
+html:not([data-theme="light"]) .highlight .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+html:not([data-theme="light"]) .highlight .kc { color: #79C0FF } /* Keyword.Constant */
+html:not([data-theme="light"]) .highlight .kd { color: #FF7B72 } /* Keyword.Declaration */
+html:not([data-theme="light"]) .highlight .kn { color: #FF7B72 } /* Keyword.Namespace */
+html:not([data-theme="light"]) .highlight .kp { color: #79C0FF } /* Keyword.Pseudo */
+html:not([data-theme="light"]) .highlight .kr { color: #FF7B72 } /* Keyword.Reserved */
+html:not([data-theme="light"]) .highlight .kt { color: #FF7B72 } /* Keyword.Type */
+html:not([data-theme="light"]) .highlight .ld { color: #79C0FF } /* Literal.Date */
+html:not([data-theme="light"]) .highlight .m { color: #A5D6FF } /* Literal.Number */
+html:not([data-theme="light"]) .highlight .s { color: #A5D6FF } /* Literal.String */
+html:not([data-theme="light"]) .highlight .na { color: #E6EDF3 } /* Name.Attribute */
+html:not([data-theme="light"]) .highlight .nb { color: #E6EDF3 } /* Name.Builtin */
+html:not([data-theme="light"]) .highlight .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+html:not([data-theme="light"]) .highlight .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+html:not([data-theme="light"]) .highlight .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+html:not([data-theme="light"]) .highlight .ni { color: #FFA657 } /* Name.Entity */
+html:not([data-theme="light"]) .highlight .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+html:not([data-theme="light"]) .highlight .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+html:not([data-theme="light"]) .highlight .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+html:not([data-theme="light"]) .highlight .nn { color: #FF7B72 } /* Name.Namespace */
+html:not([data-theme="light"]) .highlight .nx { color: #E6EDF3 } /* Name.Other */
+html:not([data-theme="light"]) .highlight .py { color: #79C0FF } /* Name.Property */
+html:not([data-theme="light"]) .highlight .nt { color: #7EE787 } /* Name.Tag */
+html:not([data-theme="light"]) .highlight .nv { color: #79C0FF } /* Name.Variable */
+html:not([data-theme="light"]) .highlight .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+html:not([data-theme="light"]) .highlight .pm { color: #E6EDF3 } /* Punctuation.Marker */
+html:not([data-theme="light"]) .highlight .w { color: #6E7681 } /* Text.Whitespace */
+html:not([data-theme="light"]) .highlight .mb { color: #A5D6FF } /* Literal.Number.Bin */
+html:not([data-theme="light"]) .highlight .mf { color: #A5D6FF } /* Literal.Number.Float */
+html:not([data-theme="light"]) .highlight .mh { color: #A5D6FF } /* Literal.Number.Hex */
+html:not([data-theme="light"]) .highlight .mi { color: #A5D6FF } /* Literal.Number.Integer */
+html:not([data-theme="light"]) .highlight .mo { color: #A5D6FF } /* Literal.Number.Oct */
+html:not([data-theme="light"]) .highlight .sa { color: #79C0FF } /* Literal.String.Affix */
+html:not([data-theme="light"]) .highlight .sb { color: #A5D6FF } /* Literal.String.Backtick */
+html:not([data-theme="light"]) .highlight .sc { color: #A5D6FF } /* Literal.String.Char */
+html:not([data-theme="light"]) .highlight .dl { color: #79C0FF } /* Literal.String.Delimiter */
+html:not([data-theme="light"]) .highlight .sd { color: #A5D6FF } /* Literal.String.Doc */
+html:not([data-theme="light"]) .highlight .s2 { color: #A5D6FF } /* Literal.String.Double */
+html:not([data-theme="light"]) .highlight .se { color: #79C0FF } /* Literal.String.Escape */
+html:not([data-theme="light"]) .highlight .sh { color: #79C0FF } /* Literal.String.Heredoc */
+html:not([data-theme="light"]) .highlight .si { color: #A5D6FF } /* Literal.String.Interpol */
+html:not([data-theme="light"]) .highlight .sx { color: #A5D6FF } /* Literal.String.Other */
+html:not([data-theme="light"]) .highlight .sr { color: #79C0FF } /* Literal.String.Regex */
+html:not([data-theme="light"]) .highlight .s1 { color: #A5D6FF } /* Literal.String.Single */
+html:not([data-theme="light"]) .highlight .ss { color: #A5D6FF } /* Literal.String.Symbol */
+html:not([data-theme="light"]) .highlight .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+html:not([data-theme="light"]) .highlight .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+html:not([data-theme="light"]) .highlight .vc { color: #79C0FF } /* Name.Variable.Class */
+html:not([data-theme="light"]) .highlight .vg { color: #79C0FF } /* Name.Variable.Global */
+html:not([data-theme="light"]) .highlight .vi { color: #79C0FF } /* Name.Variable.Instance */
+html:not([data-theme="light"]) .highlight .vm { color: #79C0FF } /* Name.Variable.Magic */
+html:not([data-theme="light"]) .highlight .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="打开目录">☰</button>
+  <span class="brand">音视频 <b>面经宝典</b></span>
+  <span class="ver">中文版 · 零基础速成</span>
+  <nav class="book-nav" aria-label="切换宝典">
+    <a href="index.html">Kotlin</a>
+    <a href="android.html">Android</a>
+    <a href="java.html">Java</a>
+    <a href="rn.html">RN+TS</a>
+    <a href="av.html" class="active">音视频</a>
+    <a href="hot100-quiz.html">Hot 100</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="meta">正文 30 道 + 附录速记 20 道</span>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="切换亮暗模式：当前跟随系统" title="亮暗模式：跟随系统（点击切换）"><span class="theme-ico" aria-hidden="true"></span><span class="theme-label"></span></button>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="章节导航">
+<div class="side-title">音视频面经宝典</div>
+<div class="side-sub">中文版 · 零基础速成<br>正文 30 道 + 附录速记 20 道</div>
+<a class="side-quiz" href="av-quiz.html">选择题自测 · 90 道 →</a>
+<div class="side-nav">
+<a href="index.html">Kotlin 面经宝典</a>
+<a href="android.html">Android 面经宝典</a>
+<a href="java.html">Java 面经宝典</a>
+<a href="rn.html">RN+TS 面经宝典</a>
+<a href="av.html" class="active">音视频 面经宝典</a>
+<a href="hot100-quiz.html">Hot 100 步骤考验</a>
+</div>
+<a class="side-chapter" href="#_2" data-target="_2">今天怎么学</a>
+<div class="side-group">
+<a class="side-chapter" href="#1">第 1 章 总览与基础概念</a>
+<a class="side-q" href="#11" data-target="11">1.1 一条音视频链路从摄像头到对方屏幕，中间经历了什么</a>
+<a class="side-q" href="#12" data-target="12">1.2 帧率、分辨率、码率分别是什么</a>
+<a class="side-q" href="#13-pcm" data-target="13-pcm">1.3 采样率、位深、声道是什么</a>
+<a class="side-q" href="#14-yuv-rgb-nv12nv21i420" data-target="14-yuv-rgb-nv12nv21i420">1.4 YUV 和 RGB 有什么区别</a>
+<a class="side-q" href="#15-ptsdts" data-target="15-ptsdts">1.5 PTS、DTS 是什么</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#2">第 2 章 音频采集</a>
+<a class="side-q" href="#21-android-audiorecord" data-target="21-android-audiorecord">2.1 Android 录音 AudioRecord 怎么用</a>
+<a class="side-q" href="#22-audiosource-micvoice_communicationcamcorder" data-target="22-audiosource-micvoice_communicationcamcorder">2.2 AudioSource 怎么选</a>
+<a class="side-q" href="#23-aec-ans-agc" data-target="23-aec-ans-agc">2.3 回声消除 AEC、降噪 ANS、自动增益 AGC …</a>
+<a class="side-q" href="#24-aaudio-oboe" data-target="24-aaudio-oboe">2.4 AAudio 和 Oboe 是什么</a>
+<a class="side-q" href="#25-opus" data-target="25-opus">2.5 Opus 为什么是实时语音的首选</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#3">第 3 章 视频采集</a>
+<a class="side-q" href="#31-camera2-camerax" data-target="31-camera2-camerax">3.1 Camera2 和 CameraX 怎么选</a>
+<a class="side-q" href="#32" data-target="32">3.2 为什么预览和采集要分离</a>
+<a class="side-q" href="#33-yuv_420_888-imagereader" data-target="33-yuv_420_888-imagereader">3.3 YUV_420_888 和 ImageReader…</a>
+<a class="side-q" href="#34" data-target="34">3.4 分辨率和帧率怎么取舍</a>
+<a class="side-q" href="#35" data-target="35">3.5 相机权限、前台服务、相机被占用时怎么处理</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#4">第 4 章 编解码</a>
+<a class="side-q" href="#41-h264-h265" data-target="41-h264-h265">4.1 H.264 和 H.265 有什么区别</a>
+<a class="side-q" href="#42-i-p-b-gop-b" data-target="42-i-p-b-gop-b">4.2 I 帧、P 帧、B 帧和 GOP 是什么</a>
+<a class="side-q" href="#43-mediacodec" data-target="43-mediacodec">4.3 MediaCodec 硬编怎么用</a>
+<a class="side-q" href="#44-cbrvbr" data-target="44-cbrvbr">4.4 CBR、VBR 是什么</a>
+<a class="side-q" href="#45-plifir" data-target="45-plifir">4.5 画面花屏、卡住不动时，关键帧请求（PLI/FIR）…</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#5-rtc">第 5 章 传输与 RTC</a>
+<a class="side-q" href="#51-rtp-rtcp-tcp" data-target="51-rtp-rtcp-tcp">5.1 RTP 和 RTCP 分别干什么</a>
+<a class="side-q" href="#52-webrtc-sdp-offeranswer" data-target="52-webrtc-sdp-offeranswer">5.2 WebRTC 建连全过程：信令、SDP 的 Off…</a>
+<a class="side-q" href="#53-icestunturn-nat" data-target="53-icestunturn-nat">5.3 ICE、STUN、TURN 是什么</a>
+<a class="side-q" href="#54-p2psfumcu-simulcast-svc" data-target="54-p2psfumcu-simulcast-svc">5.4 P2P、SFU、MCU 三种架构怎么选</a>
+<a class="side-q" href="#55-jitter-buffernack-fec" data-target="55-jitter-buffernack-fec">5.5 弱网怎么办：jitter buffer、NACK …</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#6">第 6 章 渲染与实时生成实战</a>
+<a class="side-q" href="#61-surfaceviewtextureviewsurface" data-target="61-surfaceviewtextureviewsurface">6.1 SurfaceView、TextureView、S…</a>
+<a class="side-q" href="#62-opengl-cpu" data-target="62-opengl-cpu">6.2 OpenGL 纹理和零拷贝：相机帧怎么不经 CPU…</a>
+<a class="side-q" href="#63" data-target="63">6.3 音画同步怎么做</a>
+<a class="side-q" href="#64" data-target="64">6.4 实时生成的端到端延迟预算怎么拆</a>
+<a class="side-q" href="#65" data-target="65">6.5 弱网降级策略和常见坑排查清单：面试被问系统设计怎么答</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#20">附录：高频速记 20 条</a>
+</div>
+<div class="side-group">
+<a class="side-chapter" href="#_129">资料来源</a>
+</div>
+</nav>
+<div class="scrim" id="scrim"></div>
+<main class="content">
+<h1 id="_1">音视频面经宝典（中文版）</h1>
+<blockquote>
+<p><strong>适用人群</strong>：有 Android / Kotlin 客户端经验、但没做过音视频的同学。目标不是一天变成音视频专家，而是明天面试时能把一条实时链路讲顺、把常见名词说清、遇到方案题能分段拆解。全部内容自写，用打比方的方式讲原理。</p>
+<p><strong>今天怎么学</strong>：路线是先第 1 章总链路（建立地图）→ 第 3 章视频采集（和 xmax 的相机入口最相关）→ 第 4 章编解码 → 第 5 章 RTC → 第 6 章实战，第 2 章音频穿插着看。每章抓什么：第 1 章抓「链路顺序 + 几个量（帧率/分辨率/码率/延迟）」；第 2 章抓「录音参数 + 3A + Opus」；第 3 章抓「CameraX/Camera2 分工 + 多路输出 + 背压」；第 4 章抓「为什么要编解码、I/P/B 帧、硬编硬解」；第 5 章抓「WebRTC 怎么连、弱网怎么办」；第 6 章抓「把前面拼成方案、怎么排查卡顿花屏」。具体分时段安排见下面「今天怎么学」。</p>
+<p><strong>诚实边界声明</strong>：Clark 没有 RTC / 音视频生产经验，面试时讲原理与方案，被追问到实战细节就如实说没做过、但能说清会怎么验证。可以类比你做过的腾讯会议客户端、C++ 跨平台日志/配置底座、启动与稳定性优化、dsh-mobile 的流式消息与弱网恢复——这些是真实经验，能迁移的是「客户端工程、跨平台、稳定性、流式与弱网」的思路；但绝不编造做过采集 / RTC 的经历和指标，数字只说常见量级并标明是常见取值。</p>
+</blockquote>
+<h2 id="_2">今天怎么学</h2>
+<p>不用从头背到尾，按四轮走，每轮都有完成标志，达不到就只补那一小块、不重读全章。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>做什么</th>
+<th>完成标志（一句话）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 轮：通读总链路</td>
+<td>只读第 1 章 1.1 的图和每章的「全景」，其余先跳过</td>
+<td>能闭眼按顺序说出：采集→预处理→编码→传输→服务端推理→解码→渲染</td>
+</tr>
+<tr>
+<td>第 2 轮：逐章口述</td>
+<td>按 1→3→4→5→6 的顺序读，每题只先口述「简要回答」，说不顺再看「详细回答」；第 2 章音频穿插在第 3 章之后</td>
+<td>每题简要回答能用自己的话说出，不用逐字背</td>
+</tr>
+<tr>
+<td>第 3 轮：做自测</td>
+<td>做配套自测题（共 90 题），错题回到对应小节只看「易错点」</td>
+<td>错题能说清错在哪，而不是只记住正确答案</td>
+</tr>
+<tr>
+<td>临考前：扫附录</td>
+<td>只扫附录高频速记 20 条 + 每章全景表</td>
+<td>看到名词能立刻想起它在链路的哪一段、解决什么问题</td>
+</tr>
+</tbody>
+</table></div>
+<p>时间紧时的取舍：宁可把第 1、3、4、5 章的简要回答说顺，也不要把第 2、6 章读细。面试先看链路感，再看细节。</p>
+<h1 id="1">第 1 章 总览与基础概念</h1>
+<h2 id="_3">全景</h2>
+<p>这一章是地图：先知道一帧画面、一句话从手机出发、绕一圈服务端、再回到屏幕要经过哪些站，再把帧率、分辨率、码率、采样率、YUV、时间戳、延迟这几个「量」搞清。后面所有章节都是在放大这张地图的某一段，面试时先报地图、再讲细节，就不会被追问带偏。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总链路</td>
+<td>采集、预处理、编码、传输、推理、解码、渲染</td>
+<td>1.1</td>
+</tr>
+<tr>
+<td>视频的量</td>
+<td>帧率、分辨率、码率</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>音频的量</td>
+<td>采样率、位深、声道、PCM 码率</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td>像素格式</td>
+<td>RGB、YUV、NV12 / NV21 / I420</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>时间与延迟</td>
+<td>PTS、DTS、端到端延迟构成</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11">1.1 一条音视频链路从摄像头到对方屏幕，中间经历了什么？</h2>
+<h3 id="_4">简要回答</h3>
+<p>顺序是：采集（摄像头/麦克风拿到原始数据）→ 预处理（3A、美颜、缩放、旋转）→ 编码（H.264 压视频、Opus 压音频）→ 传输（RTP/WebRTC 走网络）→ 服务端推理生成（模型换形象、换衣服）→ 解码 → 渲染上屏和播放。一句话记忆：先拿原始大块，压成小包送走，服务端加工后再压回来，解开贴到屏幕上。</p>
+<h3 id="_5">详细回答</h3>
+<p>打个比方：这像寄一个会动的包裹。你先在家里把东西拍下来（采集），修一修、裁一裁（预处理），抽真空压缩打包（编码），走快递（传输），到加工厂换个包装造型（服务端推理），再寄回来拆包（解码），最后摆上桌（渲染）。每一步慢了、丢了、压坏了，用户看到的就是卡、糊、花屏或对不上嘴。</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 533" role="img" aria-label="音视频总链路：采集、预处理、编码、传输、服务端推理生成、解码、渲染上屏">
+<defs><marker id="ah-av1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="16" y="8" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="32" text-anchor="middle">摄像头 / 麦克风采集</text>
+<text class="s" x="200" y="54" text-anchor="middle">原始画面和声音，先拿到手</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="85" marker-end="url(#ah-av1)"/>
+<rect class="box" x="16" y="85" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="109" text-anchor="middle">预处理：3A、美颜、缩放</text>
+<text class="s" x="200" y="131" text-anchor="middle">去回声降噪、裁剪旋转、调尺寸</text>
+<line class="arr" x1="200" y1="138" x2="200" y2="162" marker-end="url(#ah-av1)"/>
+<rect class="box" x="16" y="162" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="186" text-anchor="middle">编码：H.264 / Opus</text>
+<text class="s" x="200" y="208" text-anchor="middle">把大块原始数据压成小包</text>
+<line class="arr" x1="200" y1="215" x2="200" y2="239" marker-end="url(#ah-av1)"/>
+<rect class="box" x="16" y="239" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="263" text-anchor="middle">传输：RTP / WebRTC</text>
+<text class="s" x="200" y="285" text-anchor="middle">小包走网络，丢了也不久等</text>
+<line class="arr" x1="200" y1="292" x2="200" y2="316" marker-end="url(#ah-av1)"/>
+<rect class="accent" x="16" y="316" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="340" text-anchor="middle">服务端推理生成</text>
+<text class="s" x="200" y="362" text-anchor="middle">模型换形象、换衣服，再编码回传</text>
+<line class="arr" x1="200" y1="369" x2="200" y2="393" marker-end="url(#ah-av1)"/>
+<rect class="box" x="16" y="393" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="417" text-anchor="middle">解码</text>
+<text class="s" x="200" y="439" text-anchor="middle">把压缩包还原成一帧帧画面声音</text>
+<line class="arr" x1="200" y1="446" x2="200" y2="470" marker-end="url(#ah-av1)"/>
+<rect class="box" x="16" y="470" width="368" height="53" rx="8"/>
+<text class="t" x="200" y="494" text-anchor="middle">渲染上屏 / 播放</text>
+<text class="s" x="200" y="516" text-anchor="middle">画面贴到屏幕，声音送到扬声器</text>
+</svg></figure>
+
+<p>逐站说清「进什么、出什么、怕什么」：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>站点</th>
+<th>输入 → 输出</th>
+<th>最怕什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采集</td>
+<td>光线/声波 → 原始帧（YUV）/ 原始音频（PCM）</td>
+<td>权限、被占用、帧率不稳</td>
+</tr>
+<tr>
+<td>预处理</td>
+<td>原始数据 → 干净、尺寸对齐的数据</td>
+<td>处理太慢拖住整条链路</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>原始数据 → 压缩码流（小很多）</td>
+<td>压太狠糊、压太慢延迟高</td>
+</tr>
+<tr>
+<td>传输</td>
+<td>码流 → 网络包（RTP）</td>
+<td>丢包、抖动、带宽不够</td>
+</tr>
+<tr>
+<td>服务端推理</td>
+<td>上行码流 → 生成后的下行码流</td>
+<td>推理耗时、排队、帧对不齐</td>
+</tr>
+<tr>
+<td>解码</td>
+<td>下行码流 → 原始帧/PCM</td>
+<td>丢关键帧花屏、解码跟不上</td>
+</tr>
+<tr>
+<td>渲染/播放</td>
+<td>原始帧 → 屏幕像素；PCM → 扬声器</td>
+<td>音画不同步、掉帧</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个容易混的点：第一，普通视频通话没有「服务端推理」这一站，xmax 这类实时生成业务多了一站，所以延迟预算更紧，客户端更要把采集和编码做轻、把时间戳带准，好让服务端知道每帧是什么时候拍的。第二，本地预览通常不走完整链路——相机画面直接贴到屏幕给用户看自己，不编码、不上网，所以预览流畅不代表对方看到的也流畅。</p>
+<p>面试讲法：先报顺序，再点一句「我理解客户端主要负责采集、预处理、编解码、传输和渲染，模型推理在服务端，所以客户端的优化重点是低延迟采集、码率自适应和弱网恢复」。可以类比你做过的 dsh-mobile 流式消息：都是「数据一段段来、界面一段段更新、断了要能恢复」，只是这里的数据换成了帧。</p>
+<h3 id="_6">易错点</h3>
+<ul>
+<li>把预览当成上行画面：预览是本地直达屏幕的，上行还要经过编码和网络，两者卡顿原因完全不同。</li>
+<li>以为服务端推理只是「转发」：它要解码、推理、再编码，等于多了一轮编解码和排队，延迟和画质损失都要算进去。</li>
+<li>顺序说反：是先预处理再编码，不是编码后再美颜——压缩后的数据没法直接修图。</li>
+</ul>
+<h3 id="_7">常追问</h3>
+<ul>
+<li>哪一段最容易成为延迟瓶颈？——看业务：普通通话常是网络和抖动缓冲，实时生成还要加上服务端推理与排队，所以要分段打点测，而不是猜。</li>
+<li>为什么不直接把原始画面发过去？——原始数据太大（见 1.2、1.3 的量级），带宽和功耗都扛不住，必须先编码压缩。</li>
+<li>本地预览为什么不走编码？——预览只要快和省电，直达屏幕延迟最低；编码是为传输服务的。</li>
+</ul>
+<h2 id="12">1.2 帧率、分辨率、码率分别是什么？三者怎么互相影响？</h2>
+<h3 id="_8">简要回答</h3>
+<p>帧率是每秒多少张画面（fps），分辨率是每张画面多少像素（如 720p 是 1280×720），码率是每秒传多少比特（bps）。三者关系一句话：码率 ≈ 每帧数据量 × 帧率，分辨率和帧率都往上加，码率就得跟着涨；码率被网络卡住时，只能在「更糊、更卡、更小」之间三选一。</p>
+<h3 id="_9">详细回答</h3>
+<p>打比方：视频像一本快速翻页的连环画。分辨率是每页纸有多大、画多细；帧率是每秒翻多少页；码率是每秒要寄出去多少公斤纸。纸越大、翻得越快，要寄的重量自然越重。</p>
+<p>先感受量级。原始画面没压缩时有多大？以 720p、30fps、YUV420（每像素平均约 1.5 字节，见 1.4）估算：1280×720×1.5×30 ≈ 41 MB/s，换算成比特约 330 Mbps——家庭宽带都未必稳得住，更别说手机上行。所以必须编码，把它压到常见量级的 1–2 Mbps 左右（720p 实时视频的常见取值，具体看场景和编码器），相当于压到原来的百分之一量级。编码能压这么狠，靠的是「相邻帧很像、只传变化的部分」，第 4 章细讲。</p>
+<p>三者互相影响的实际决策：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>网络变差时</th>
+<th>降分辨率</th>
+<th>降帧率</th>
+<th>只降码率（其他不变）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>效果</td>
+<td>画面变小/变糊，但动作还顺</td>
+<td>画面还清，但动作一卡一卡</td>
+<td>每帧都糊、可能出现块状马赛克</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>人像通话、看清表情优先时保帧率降分辨率</td>
+<td>共享屏幕、看文字时保分辨率降帧率</td>
+<td>短时抖动时先扛一下</td>
+</tr>
+</tbody>
+</table></div>
+<p>所以实时系统一般做「码率自适应」：网络好就升分辨率和帧率，网络差就先降码率、再降分辨率或帧率，目标是不断、不卡死。可以类比你做过的稳定性优化：都是先保可用、再保质量，有降级顺序而不是硬扛。</p>
+<p>还有一个词叫「码率控制」：编码器要在目标码率附近输出，画面复杂（快速运动、细节多）时同样的码率会更糊，画面静止时同样的码率很清晰。所以「码率高 = 清晰」只在其他条件相同时成立。</p>
+<h3 id="_10">易错点</h3>
+<ul>
+<li>把分辨率当清晰度本身：同样的 720p，码率太低照样糊成马赛克；清晰度是分辨率、码率、编码效率一起决定的。</li>
+<li>以为帧率越高越好：帧率翻倍，码率和功耗大致跟着涨，网络跟不上反而更卡；实时场景常见 15–30fps（常见取值）。</li>
+<li>混淆 MB/s 和 Mbps：1 字节 = 8 比特，算带宽时别差 8 倍。</li>
+</ul>
+<h3 id="_11">常追问</h3>
+<ul>
+<li>720p 30fps 大概要多少码率？——实时 H.264 常见量级约 1–2 Mbps（常见取值，随画面复杂度和编码器浮动），原始数据则是几百 Mbps 量级，所以必须编码。</li>
+<li>弱网时先降什么？——先降码率并配合降分辨率保帧率（人像场景），因为卡顿比变糊更难受；共享屏幕则反过来保分辨率。</li>
+<li>码率自适应靠什么信号？——丢包率、往返延迟、接收端反馈的带宽估计等，第 5 章展开。</li>
+</ul>
+<h2 id="13-pcm">1.3 采样率、位深、声道是什么？PCM 原始音频码率怎么算？</h2>
+<h3 id="_12">简要回答</h3>
+<p>采样率是每秒把声音量多少次（如 16kHz、48kHz），位深是每次量得有多细（如 16 bit），声道是几路声音（单声道 1、立体声 2）。PCM 是没压缩的原始音频，码率 = 采样率 × 位深 × 声道数，例如 48kHz、16bit、单声道 = 768 kbps。</p>
+<h3 id="_13">详细回答</h3>
+<p>打比方：声音本来是一条连续的波浪线。采样就是每隔一小段时间在波浪上扎一个点、记下高度；采样率是扎点有多密，位深是记高度时用多细的尺子，声道是同时记几条波浪（左耳一条、右耳一条）。PCM 就是把这些点原封不动存下来的一串数字。</p>
+<p>三个量分别决定什么：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>量</th>
+<th>决定什么</th>
+<th>常见取值（标明是常见取值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采样率</td>
+<td>能还原多高的音：采样率至少要是最高频率的 2 倍（奈奎斯特），人声主要在低频段，所以语音 16kHz 够用，音乐/全频常用 48kHz</td>
+<td>语音 16kHz，实时通话常用 48kHz</td>
+</tr>
+<tr>
+<td>位深</td>
+<td>声音大小分多少档，档位越细、底噪越低</td>
+<td>16 bit 最常见</td>
+</tr>
+<tr>
+<td>声道</td>
+<td>几路独立声音</td>
+<td>通话多为单声道，音乐立体声 2 声道</td>
+</tr>
+</tbody>
+</table></div>
+<p>算两个例子感受量级：16kHz、16bit、单声道 PCM = 16000×16×1 = 256 kbps；48kHz、16bit、双声道 = 48×16×2 = 1536 kbps ≈ 1.5 Mbps。注意这还没压缩，而 Opus 压完的语音常见只要几十 kbps 量级（见 2.5）。所以音频和视频一样：采集到的是 PCM 大块，发送前要编码成小包。</p>
+<p>还有个词叫「帧长」：编码器不是一个采样点一个采样点地压，而是攒一小段（如 20ms，常见取值）一起压。帧长越短延迟越低，但压缩效率和抗丢包越差，这是延迟与效率的经典取舍。</p>
+<h3 id="_14">易错点</h3>
+<ul>
+<li>以为采样率越高音质越好、无脑拉满：超过需求后收益很小，却涨码率、涨功耗，还可能让回声消除等算法更难处理；按场景选（语音 16k 或 48k 都是常见取值）。</li>
+<li>算 PCM 码率漏乘声道或漏换算比特/字节：公式是采样率×位深×声道，单位是 bps。</li>
+<li>把 PCM 当成一种「编码格式」去和 Opus 比：PCM 是未压缩的原始数据，Opus 是压缩后的码流，两者是链路的前后两站。</li>
+</ul>
+<h3 id="_15">常追问</h3>
+<ul>
+<li>为什么语音 16kHz 就够？——人声有效频率主要在约 8kHz 以下（量级说法），按奈奎斯特采样率取 2 倍即 16kHz 能覆盖；要全频音乐才需要 44.1/48kHz。</li>
+<li>48kHz 单声道 PCM 码率多少？——48000×16 = 768 kbps。</li>
+<li>帧长 20ms 是什么意思？——编码器每攒 20ms 声音压成一帧发出，天然带来约 20ms 量级的打包延迟，换来更好的压缩和抗丢包。</li>
+</ul>
+<h2 id="14-yuv-rgb-nv12nv21i420">1.4 YUV 和 RGB 有什么区别？NV12、NV21、I420 是什么？</h2>
+<h3 id="_16">简要回答</h3>
+<p>RGB 是用红、绿、蓝三份数据表示每个像素，适合显示；YUV 是把亮度（Y）和颜色（U、V）分开，因为人眼对亮度敏感、对颜色迟钝，可以把颜色数据减半甚至更多来省空间。NV12、NV21、I420 都是 YUV420 的不同摆放方式：亮度全量、颜色减半，区别只在 U/V 怎么排。</p>
+<h3 id="_17">详细回答</h3>
+<p>打比方：RGB 像给每个像素配三支彩笔，信息全但占地方。YUV 像先画一张精细的黑白素描（Y，亮度），再在上面薄薄涂一层颜色（U、V）——人眼看细节主要靠黑白稿，颜色涂粗一点也不容易察觉。相机和编码器都爱 YUV，就是因为它天生省一半以上数据还不怎么伤观感；屏幕最终显示要 RGB，所以渲染时再转回来。</p>
+<p>「420」的意思：颜色的采样比亮度稀疏。YUV420 里，每 2×2 个像素共用一份 U、一份 V，所以平均每像素约 1.5 字节（Y 占 1，U/V 各占 0.25），而 RGB 每像素 3 字节——这就是 1.2 里估算原始码率用的 1.5。</p>
+<p>三种摆放方式，内容相同、排队不同：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>格式</th>
+<th>摆放方式</th>
+<th>常见出现位置（量级/常见情况）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I420</td>
+<td>三个平面分开：先一整块 Y，再一整块 U，再一整块 V</td>
+<td>软件编解码、算法处理里常见</td>
+</tr>
+<tr>
+<td>NV12</td>
+<td>两个平面：先一整块 Y，再一块 U/V 交错排列（UVUV…）</td>
+<td>Android 相机与硬件编码器常见</td>
+</tr>
+<tr>
+<td>NV21</td>
+<td>同 NV12，但交错顺序反过来（VUVU…）</td>
+<td>老式相机预览回调里常见</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么面试爱问这个：因为链路里格式对不上是高频坑——相机给 NV12、算法要 I420、编码器要另一种，不转换就花屏或颜色错乱（红蓝互换多半是 U/V 顺序搞反）。转换本身要花 CPU 和时间，能零拷贝就零拷贝（直接把相机输出的 Surface 交给编码器，见 3.2），实在要转就用硬件或高效的转换路径，并把转换放在必要的最小分辨率上做。</p>
+<h3 id="_18">易错点</h3>
+<ul>
+<li>以为 NV12 和 I420 是两种画质：它们信息量相同，只是内存摆放不同，画质差异来自转换时有没有搞错行宽（stride）和对齐。</li>
+<li>忽略 stride（每行实际占的字节数可能大于宽度）：直接按宽×高读数据，画面会斜切或错位，这是采集对接的经典坑。</li>
+<li>在高分辨率上用 CPU 逐像素做 RGB↔YUV 转换：又慢又费电，能走 GPU/硬件或零拷贝就别手写循环。</li>
+</ul>
+<h3 id="_19">常追问</h3>
+<ul>
+<li>为什么相机输出 YUV 而不是 RGB？——传感器与编码链路按 YUV 设计更省带宽和功耗，且编码器原生吃 YUV，少一次转换。</li>
+<li>画面红蓝反了先查什么？——先查 U/V 顺序（NV12 vs NV21 搞反），再查格式声明与实际数据是否一致。</li>
+<li>YUV420 每像素多少字节？——平均 1.5 字节：Y 占 1，U、V 各占 0.25。</li>
+</ul>
+<h2 id="15-ptsdts">1.5 PTS、DTS 是什么？端到端延迟由哪几段构成？</h2>
+<h3 id="_20">简要回答</h3>
+<p>PTS 是「这一帧应该在什么时候播放/显示」，DTS 是「这一帧应该在什么时候送去解码」；因为编码会把帧的顺序打乱（B 帧要参考后面的帧），解码顺序和播放顺序不一样，所以需要两个时间戳。端到端延迟 = 采集 + 预处理 + 编码 + 网络传输 + 服务端推理 + 解码 + 渲染/缓冲，每段都要算账。</p>
+<h3 id="_21">详细回答</h3>
+<p>打比方：PTS 像电影票上的放映时间，DTS 像胶片送进放映机的顺序号。普通帧两者一致；但 B 帧是「看着前后两帧猜出来的」，必须先把后面的参考帧解出来才能解它，于是它在传输/解码队列里排在后面、播放时间却在前面——这就是 DTS 和 PTS 分开的原因。实时通话为了低延迟，常见做法是不用 B 帧（常见取舍），让解码顺序等于播放顺序，省掉等待。</p>
+<p>时间戳的另外两个作用：一是音画同步——音频和视频各带 PTS，播放端按同一条时间线对齐，嘴型才对得上声音；二是服务端推理对齐——每帧带着采集时刻，服务端才知道生成结果对应哪一帧、要不要丢掉过期的帧。</p>
+<p>端到端延迟分段（量级感受，具体数值随设备和网络浮动，不背死数字）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>包含什么</th>
+<th>优化方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采集</td>
+<td>曝光、读出、相机管线</td>
+<td>合适的帧率与分辨率、避免多余拷贝</td>
+</tr>
+<tr>
+<td>预处理</td>
+<td>3A、美颜、缩放旋转</td>
+<td>算法放小图上跑、GPU 加速</td>
+</tr>
+<tr>
+<td>编码</td>
+<td>编码器内部缓冲与计算</td>
+<td>低延迟模式、不用 B 帧、控制帧长</td>
+</tr>
+<tr>
+<td>网络</td>
+<td>上行传输、抖动、丢包重传等待</td>
+<td>码率自适应、抗丢包、就近接入</td>
+</tr>
+<tr>
+<td>服务端推理</td>
+<td>解码、排队、模型推理、再编码</td>
+<td>批处理与排队策略、丢过期帧</td>
+</tr>
+<tr>
+<td>解码+渲染</td>
+<td>解码、抖动缓冲、贴屏等待下一帧刷新</td>
+<td>小缓冲、及时上屏</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键认知：延迟是「各段之和」，优化任何一段都要先测量它占多少。抖动缓冲是典型例子：网络到达时间忽早忽晚，接收端故意多等一小会儿把帧攒齐，播放更顺但延迟更高——顺和快永远在拉扯。可以类比你做过的启动/稳定性优化：都是先分段打点、找最大头、再动手，而不是凭感觉优化。</p>
+<h3 id="_22">易错点</h3>
+<ul>
+<li>把 PTS 和 DTS 说成一回事：有 B 帧时两者不同；实时场景不用 B 帧时接近，但概念上仍要分清。</li>
+<li>只盯网络延迟：采集、编码缓冲、抖动缓冲、推理排队加起来常常比网络本身还大。</li>
+<li>时间戳用错时钟：各段要用同一时钟基准打点，混用系统时间和单调时钟会算出负延迟或音画漂移。</li>
+</ul>
+<h3 id="_23">常追问</h3>
+<ul>
+<li>音画不同步怎么排查？——先看两路 PTS 是否同源、播放端是否按 PTS 对齐，再看音频缓冲是否过大、视频是否掉帧导致追赶不上。</li>
+<li>为什么实时通话不用 B 帧？——B 帧要等未来帧才能解码，天然增加延迟；点播不在乎延迟，才用 B 帧换压缩率。</li>
+<li>延迟怎么测？——分段打点（采集、编码出、网络到、推理出、解码出、上屏），用同一时钟看每段耗时，再优化最大头。</li>
+</ul>
+<h1 id="2">第 2 章 音频采集</h1>
+<h2 id="_24">全景</h2>
+<p>音频链路比视频简单，但坑在「听感」：回声、噪声、忽大忽小、延迟高，任何一个都会让用户立刻难受。这一章抓四件事：怎么录（AudioRecord）、从哪录（AudioSource）、怎么修（3A）、怎么压（Opus），外加低延迟通道 AAudio/Oboe 的概念。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>录音入口</td>
+<td>AudioRecord、采样率、缓冲区</td>
+<td>2.1</td>
+</tr>
+<tr>
+<td>录音来源</td>
+<td>MIC、VOICE_COMMUNICATION、CAMCORDER</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>音频修复</td>
+<td>AEC 回声消除、ANS 降噪、AGC 自动增益</td>
+<td>2.3</td>
+</tr>
+<tr>
+<td>低延迟通道</td>
+<td>AAudio、Oboe</td>
+<td>2.4</td>
+</tr>
+<tr>
+<td>音频编码</td>
+<td>Opus、码率、帧长</td>
+<td>2.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="21-android-audiorecord">2.1 Android 录音 AudioRecord 怎么用？关键参数怎么选？</h2>
+<h3 id="_25">简要回答</h3>
+<p>AudioRecord 是 Android 录原始音频（PCM）的标准入口：选好来源、采样率、声道、位深，算好缓冲区，startRecording 后循环 read 把 PCM 读出来送去处理和编码。关键参数按场景选：通话常用 16kHz 或 48kHz、单声道、16bit（常见取值），缓冲区要够大不溢出、又不能大到增加延迟。</p>
+<h3 id="_26">详细回答</h3>
+<p>打比方：AudioRecord 像在水管上开一个水龙头，声音像水一样流进来，你拿桶（缓冲区）接。桶太小，水溢出来就丢数据（录音断续）；桶太大，你攒很久才倒一次，延迟就高。录音线程要做的就是不停接水、及时送走，绝不能在接水时干重活堵住水管。</p>
+<p>四个关键参数怎么选：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>怎么选</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采样率</td>
+<td>语音 16kHz 或 48kHz（常见取值），与编码器、3A 算法保持一致</td>
+<td>不一致就要重采样，多一次转换多一份延迟和失真</td>
+</tr>
+<tr>
+<td>声道</td>
+<td>通话单声道</td>
+<td>双声道数据翻倍，通话收益小</td>
+</tr>
+<tr>
+<td>位深</td>
+<td>16bit（常见取值）</td>
+<td>够用且兼容性最好</td>
+</tr>
+<tr>
+<td>缓冲区</td>
+<td>用系统给的最小缓冲区（getMinBufferSize）为基准，取其整数倍留余量</td>
+<td>太小溢出丢数据，太大延迟高；具体倍数按实测调</td>
+</tr>
+</tbody>
+</table></div>
+<p>流程要点：先检查权限和参数是否被设备支持（初始化状态），再启动录制，用独立线程循环 read，读到的数据立刻交给 3A/编码，不要在录音线程里做耗时处理；停止时先 stop 再 release，避免占着麦克风不放。还要处理「录音被打断」：来电、其他应用抢麦、蓝牙耳机切换，都会让录音中断或路由变化，客户端要监听并恢复。可以类比你做过的腾讯会议客户端经验：会议类应用最怕的就是设备切换时没声音，状态机和恢复路径比正常路径更重要——这句可以讲，但不要编造具体的音频实现细节。</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 示例（伪代码）：AudioRecord 录音骨架，参数为常见取值</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">sampleRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">48000</span><span class="w"> </span><span class="c1">// 通话常用 48kHz；纯语音也可用 16000</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">minBuffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AudioRecord</span><span class="p">.</span><span class="na">getMinBufferSize</span><span class="p">(</span>
+<span class="w">    </span><span class="n">sampleRate</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AudioFormat</span><span class="p">.</span><span class="na">CHANNEL_IN_MONO</span><span class="p">,</span><span class="w">      </span><span class="c1">// 单声道</span>
+<span class="w">    </span><span class="n">AudioFormat</span><span class="p">.</span><span class="na">ENCODING_PCM_16BIT</span><span class="w">    </span><span class="c1">// 16bit</span>
+<span class="p">)</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">recorder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AudioRecord</span><span class="p">(</span>
+<span class="w">    </span><span class="n">MediaRecorder</span><span class="p">.</span><span class="na">AudioSource</span><span class="p">.</span><span class="na">VOICE_COMMUNICATION</span><span class="p">,</span><span class="w"> </span><span class="c1">// 通话场景，见 2.2</span>
+<span class="w">    </span><span class="n">sampleRate</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AudioFormat</span><span class="p">.</span><span class="na">CHANNEL_IN_MONO</span><span class="p">,</span>
+<span class="w">    </span><span class="n">AudioFormat</span><span class="p">.</span><span class="na">ENCODING_PCM_16BIT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">minBuffer</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="c1">// 留余量防溢出；倍数按实测调，别无脑加大</span>
+<span class="p">)</span>
+<span class="n">recorder</span><span class="p">.</span><span class="na">startRecording</span><span class="p">()</span>
+<span class="c1">// 在独立线程里循环 read，把 PCM 送去 3A / Opus 编码，不要堵在这里</span>
+</code></pre></div>
+
+<h3 id="_27">易错点</h3>
+<ul>
+<li>缓冲区拍脑袋写死一个数：不同设备最小缓冲区不同，要用 getMinBufferSize 算，并检查初始化是否成功。</li>
+<li>在录音线程里做编码、写文件等重活：读慢了就溢出丢数据，表现为声音断续。</li>
+<li>采样率与编码器/算法不一致还不做重采样：会出现变调、变速或算法失效。</li>
+</ul>
+<h3 id="_28">常追问</h3>
+<ul>
+<li>read 读不到数据或全是静音先查什么？——权限、AudioSource 是否被占用、参数是否被设备支持、是否被其他应用抢麦。</li>
+<li>缓冲区大小和延迟什么关系？——缓冲区越大，攒数据的时间越长，延迟越高；要在防溢出和低延迟之间实测取舍。</li>
+<li>为什么录音要独立线程？——录音是持续流，阻塞主线程会卡界面，处理慢了又会丢数据，必须专线专人。</li>
+</ul>
+<h2 id="22-audiosource-micvoice_communicationcamcorder">2.2 AudioSource 怎么选？MIC、VOICE_COMMUNICATION、CAMCORDER 有什么区别？</h2>
+<h3 id="_29">简要回答</h3>
+<p>AudioSource 是告诉系统「这段录音是干什么用的」，系统据此选麦克风、调增益、决定开不开回声消除等处理。通话/实时互动选 VOICE_COMMUNICATION（系统会帮你做回声消除等通话处理），录原始声音选 MIC，录视频配音选 CAMCORDER。选错来源，轻则音质差，重则回声啸叫。</p>
+<h3 id="_30">详细回答</h3>
+<p>打比方：AudioSource 像去餐厅点菜时先说「我是来吃工作餐/宴席/外卖的」，厨房（系统音频管线）的配菜和火候完全不同。你不说清用途，系统只能按默认给你上，通话场景就会吃亏。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>适合场景</th>
+<th>系统通常做什么（常见情况，随设备厂商实现浮动）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIC</td>
+<td>录音、语音识别等要原始声音的场景</td>
+<td>较少处理，拿到接近原始的信号</td>
+</tr>
+<tr>
+<td>VOICE_COMMUNICATION</td>
+<td>语音/视频通话、实时互动</td>
+<td>启用回声消除、降噪、自动增益等通话处理，调低延迟</td>
+</tr>
+<tr>
+<td>CAMCORDER</td>
+<td>录视频时的配音</td>
+<td>按录像场景调麦克风指向与增益，音量通常更饱满</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个注意点：第一，系统处理是「通常」而非保证——不同厂商、不同机型的实现差异很大，所以成熟方案往往在系统处理之外再做一层自己的 3A（见 2.3），或者至少做机型适配和效果验证。第二，来源选错还会影响「能不能同时录」：通话来源和普通录音来源的抢占规则不同，会议、直播、录屏同开时要提前设计好冲突策略。</p>
+<p>对 xmax 这类业务：用户对着手机说话、画面实时生成，音频大概率要走通话式处理（防回声、防啸叫），所以 VOICE_COMMUNICATION 是合理起点，再实测各机型效果决定要不要叠加自有算法。</p>
+<h3 id="_31">易错点</h3>
+<ul>
+<li>通话场景用 MIC：系统不帮你消回声，对方声音从扬声器出来又被麦克风录回去，轻则回声、重则啸叫。</li>
+<li>以为选了 VOICE_COMMUNICATION 就万事大吉：厂商实现参差不齐，必须真机验证，必要时叠加自己的 3A。</li>
+<li>忽略音频路由变化：插拔耳机、连蓝牙时来源和处理都可能变，要监听路由并重新确认参数。</li>
+</ul>
+<h3 id="_32">常追问</h3>
+<ul>
+<li>语音识别该选哪个来源？——一般选 MIC 或专门的识别来源拿原始信号，因为通话处理可能改变声音特征、影响识别；具体看识别引擎要求。</li>
+<li>为什么同一代码不同手机音质差很多？——麦克风硬件、厂商音频管线和 3A 实现都不同，音视频必须做机型适配与真机测试矩阵。</li>
+<li>扬声器外放时回声为什么更严重？——扬声器声音直接进麦克风，路径短、音量大，回声消除压力最大；戴耳机时这条路径基本消失。</li>
+</ul>
+<h2 id="23-aec-ans-agc">2.3 回声消除 AEC、降噪 ANS、自动增益 AGC 分别解决什么问题？</h2>
+<h3 id="_33">简要回答</h3>
+<p>三者合称 3A：AEC 消回声——把扬声器放出的对方声音从麦克风信号里减掉；ANS 降噪——压低风扇、街道等背景噪声；AGC 自动增益——声音太小自动放大、太大自动压低，让音量稳定。一句话：AEC 防「听见自己」，ANS 防「听见环境」，AGC 防「忽大忽小」。</p>
+<h3 id="_34">详细回答</h3>
+<p>打比方：三个人在门口站岗。AEC 是门卫，认得「自家人」（扬声器放出的声音），不让它再进门冒充客人；ANS 是保洁，把背景的杂音扫掉；AGC 是调音师，手一直放在音量旋钮上，小声就推大、大声就拉小。</p>
+<p>逐个说原理（浅显版）：</p>
+<ul>
+<li><strong>AEC（回声消除）</strong>：系统知道扬声器正在放什么（参考信号），就能估计这段声音经过空气、墙面反射后进麦克风会变成什么样，再从麦克风信号里减掉。难点是延迟和反射路径一直在变（人动、手机动），估计不准就会残留回声；减太狠又会把自己说话的声音也削掉，造成「对方说话时我被静音」的双讲问题。</li>
+<li><strong>ANS（降噪）</strong>：先估计背景噪声长什么样（相对稳定、持续），再把这部分压低。难点是别把人声当噪声压掉，压太狠声音会发闷、带金属感。</li>
+<li><strong>AGC（自动增益）</strong>：持续监测音量，太小就放大、太大就压低。难点是反应速度：太快会忽大忽小地「呼吸」，太慢则开头几句听不清；放大时还会把噪声一起放大，所以要和 ANS 配合。</li>
+</ul>
+<p>顺序与配合：常见链路是先 AEC、再 ANS、后 AGC（常见做法），因为回声不先去掉，后面的降噪和增益都会被回声带偏。系统（VOICE_COMMUNICATION）通常已带一套 3A，自研算法则是在其上补强或替换，代价是功耗、延迟和机型适配工作量。</p>
+<h3 id="_35">易错点</h3>
+<ul>
+<li>把回声和啸叫混为一谈：回声是「延迟听见自己」，啸叫是回声被反复放大形成的尖啸，AEC 没做好两者都可能出现。</li>
+<li>降噪开太狠：背景是安静了，人声也变闷变假，通话场景宁可留一点底噪也要保人声自然。</li>
+<li>只测安静办公室：3A 的问题都在外放、嘈杂、移动场景暴露，测试要覆盖这些条件。</li>
+</ul>
+<h3 id="_36">常追问</h3>
+<ul>
+<li>双讲（两人同时说话）为什么难？——AEC 要在减掉回声的同时保住自己的声音，估计稍偏就会削掉人声，表现为一方被压住。</li>
+<li>戴耳机还需要 AEC 吗？——耳机声音不进麦克风，回声路径基本消失，AEC 压力大减，但降噪和增益仍有用。</li>
+<li>3A 放客户端还是服务端？——回声消除必须在采集端做（需要扬声器参考信号和低延迟），降噪、增益可端可云，实时场景多在端上。</li>
+</ul>
+<h2 id="24-aaudio-oboe">2.4 AAudio 和 Oboe 是什么？为什么说它们低延迟？</h2>
+<h3 id="_37">简要回答</h3>
+<p>AAudio 是 Android 较新的低延迟音频接口，Oboe 是 Google 的开源封装库，一套代码兼容 AAudio 和老的 OpenSL ES，帮你抹平机型差异。它们低延迟，是因为数据路径更短、缓冲更小、能更直接地和音频硬件打交道，适合实时通话、乐器、游戏音效这类对延迟敏感的场景。</p>
+<h3 id="_38">详细回答</h3>
+<p>打比方：普通音频接口像走普通窗口办事，要排队、转手；AAudio 像开了快速通道，材料直达。Oboe 则像一个靠谱的中介：你只跟它打交道，它根据这台机器的情况自动选快速通道还是普通窗口，你不用自己判断。</p>
+<p>为什么延迟低（三个原因，记住关键词即可）：</p>
+<ol>
+<li><strong>缓冲小</strong>：每次攒更少数据就处理，等待时间短；代价是对处理速度要求高，慢了就断续（爆音）。</li>
+<li><strong>路径短</strong>：减少中间层拷贝和调度，数据从应用到硬件的站数少。</li>
+<li><strong>独占/直达模式</strong>：条件允许时可以更直接地访问音频设备（是否可用随设备而定），进一步压延迟。</li>
+</ol>
+<p>什么时候需要它：普通录音播放用 AudioRecord/AudioTrack 足够；当场景对延迟极敏感（实时合唱、乐器监听、专业通话优化）且实测普通路径延迟不达标时，再考虑 AAudio/Oboe。代价是开发复杂度上升：要处理回调线程、爆音、机型兼容。所以面试讲法是「先测量、再决定」，不要一上来就堆低延迟接口。可以类比你做过的 C++ 跨平台底座：Oboe 的价值和跨平台底座一样，是把平台差异收进一层，对外给统一接口。</p>
+<h3 id="_39">易错点</h3>
+<ul>
+<li>以为用了 AAudio 延迟自动变低：缓冲配置、回调处理、机型支持都会影响结果，必须实测端到端延迟。</li>
+<li>在音频回调里做重活（分配内存、加锁、IO）：回调慢了就爆音，回调里只能做最轻的搬运和计算。</li>
+<li>忽略兼容性：老设备或部分机型对 AAudio 支持有限，这正是 Oboe 做兼容封装的原因。</li>
+</ul>
+<h3 id="_40">常追问</h3>
+<ul>
+<li>AudioRecord 和 AAudio 怎么选？——先看延迟要求：普通通话录音 AudioRecord 够用且简单；实测延迟不达标再上 AAudio/Oboe。</li>
+<li>Oboe 解决了什么问题？——一套 API 兼容 AAudio 与 OpenSL ES，自动选路径，省去逐机型适配的重复劳动。</li>
+<li>低延迟的代价是什么？——缓冲小容错低，处理稍慢就爆音，对线程调度和代码质量要求更高。</li>
+</ul>
+<h2 id="25-opus">2.5 Opus 为什么是实时语音的首选？音频编码参数怎么选？</h2>
+<h3 id="_41">简要回答</h3>
+<p>Opus 是为实时通信设计的音频编码：延迟低（帧长常见 20ms）、码率弹性大（几 kbps 到几百 kbps 都能工作，常见取值）、抗丢包强（能用冗余和丢包隐藏补救）、音质在低码率下明显好于老编码。所以 WebRTC 等实时系统默认用它。参数选择：语音通话码率常见几十 kbps 量级，帧长常见 20ms，采样率与采集保持一致。</p>
+<h3 id="_42">详细回答</h3>
+<p>打比方：Opus 像一位能伸能缩的翻译：网络好时逐字精译（高码率、音质好），网络差时只译大意（低码率、保听清），偶尔漏听一句还能根据上下文猜出来（丢包隐藏）。老编码往往只能选一种模式，网络一变就崩。</p>
+<p>它适合实时的四个原因：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>解决什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低延迟设计</td>
+<td>帧长短（常见 20ms），打包等待小，适合对话</td>
+</tr>
+<tr>
+<td>码率范围宽</td>
+<td>从极低码率保命到高码率保音质，一套编码全覆盖</td>
+</tr>
+<tr>
+<td>抗丢包</td>
+<td>带内冗余（FEC）+ 丢包隐藏（PLC），丢一帧不至于断句</td>
+</tr>
+<tr>
+<td>语音音乐兼顾</td>
+<td>内部在语音模式和音乐模式间切换，说话唱歌都行</td>
+</tr>
+</tbody>
+</table></div>
+<p>参数怎么选（都是常见取值，按场景调）：</p>
+<ul>
+<li><strong>码率</strong>：纯语音通话常见约 16–40 kbps 量级就能听清，追求音质可更高；弱网时动态下调保不断。</li>
+<li><strong>帧长</strong>：常见 20ms；更短延迟更低但效率与抗丢包变差，更长则反之。</li>
+<li><strong>采样率</strong>：与采集一致（16kHz 或 48kHz 常见），避免重采样。</li>
+<li><strong>抗丢包开关</strong>：丢包率高时打开 FEC 冗余，用一点带宽换不断句；带宽极紧时关掉保码率。</li>
+</ul>
+<p>和视频一样，音频也要做码率自适应：网络差先降音频码率保视频？还是先保音频？通话场景通常优先保音频——画面糊一点能忍，声音断了对话就没法进行。</p>
+<h3 id="_43">易错点</h3>
+<ul>
+<li>码率无脑拉高：超过语音需求后音质收益很小，却挤占视频带宽；按场景给够即可。</li>
+<li>帧长只图低延迟选极短：压缩效率和抗丢包都会变差，弱网下反而更断。</li>
+<li>忘了开抗丢包或一直开着：FEC 要占带宽，应随丢包率动态开关。</li>
+</ul>
+<h3 id="_44">常追问</h3>
+<ul>
+<li>Opus 和 AAC 怎么选？——实时通话选 Opus（低延迟、抗丢包）；点播、录制文件选 AAC（生态兼容好，不在乎延迟）。</li>
+<li>丢一帧音频用户会察觉吗？——有丢包隐藏时单帧丢失通常被平滑补上，连续丢多帧才会明显断句。</li>
+<li>音频和视频抢带宽先保谁？——通话先保音频不断，视频降分辨率/帧率让路。</li>
+</ul>
+<h1 id="3">第 3 章 视频采集</h1>
+<h2 id="_45">全景</h2>
+<p>视频采集是 xmax 这类业务的入口：相机画面质量、帧率稳定性、旋转镜像处理，直接决定服务端推理的输入质量和用户看到的预览体验。这一章抓四件事：用哪套 API（CameraX/Camera2）、一路画面怎么分给多个消费者、拿帧时怎么防堵（背压）、以及权限与异常处理。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API 选型</td>
+<td>CameraX、Camera2</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>多路输出</td>
+<td>预览、编码、算法分流，Surface 零拷贝</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>拿帧与背压</td>
+<td>YUV_420_888、ImageReader、丢帧策略</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>参数与方向</td>
+<td>分辨率/帧率取舍、旋转、镜像、前后摄</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>权限与异常</td>
+<td>动态权限、前台服务、相机占用</td>
+<td>3.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="31-camera2-camerax">3.1 Camera2 和 CameraX 怎么选？各自适合什么场景？</h2>
+<h3 id="_46">简要回答</h3>
+<p>Camera2 是系统底层相机 API，控制最细（曝光、对焦、帧参数都能管）但代码复杂、机型坑多；CameraX 是官方在 Camera2 之上的封装，把预览、拍照、分析等常见场景做成现成用例（UseCase），代码少、兼容性由官方兜底。原则：常规业务优先 CameraX，需要精细控制或 CameraX 不支持的能力时再下沉 Camera2。</p>
+<h3 id="_47">详细回答</h3>
+<p>打比方：Camera2 像手动挡汽车，每个动作自己控制，开得好能榨出极限，但新手容易熄火；CameraX 像自动挡加辅助驾驶，踩油门就走，大部分路况够用。选型不是谁更高级，而是你的场景需要多少控制权、愿意付多少适配成本。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Camera2</th>
+<th>CameraX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>控制粒度</td>
+<td>最细：逐帧参数、手动曝光/对焦、原始数据</td>
+<td>常用能力封装好，细粒度控制有限</td>
+</tr>
+<tr>
+<td>代码量与上手</td>
+<td>大，要自己管会话、请求、回调</td>
+<td>小，绑定生命周期，几行代码开预览</td>
+</tr>
+<tr>
+<td>机型兼容</td>
+<td>自己踩坑自己填</td>
+<td>官方维护兼容层，省很多适配</td>
+</tr>
+<tr>
+<td>适合场景</td>
+<td>专业拍摄、特殊算法管线、深度定制</td>
+<td>预览、拍照、扫码、常规采集与分析</td>
+</tr>
+</tbody>
+</table></div>
+<p>对实时生成业务的判断：入口需要稳定的预览 + 一路送编码/算法的帧，CameraX 的预览（Preview）加图像分析（ImageAnalysis）用例通常够用，还能借官方兼容层少踩机型坑；如果后续要精细控制曝光帧率、或做特殊的帧同步，再评估下沉 Camera2。面试这样讲显的是选型思路，而不是背 API。可以类比你做过的腾讯会议客户端：会议类产品对机型兼容极其敏感，能借官方封装兜底就别全自己扛——讲思路即可，不编造具体实现。</p>
+<h3 id="_48">易错点</h3>
+<ul>
+<li>一上来就 Camera2 全手写：代码量和机型适配成本爆炸，常规场景是过度工程。</li>
+<li>以为 CameraX 什么都能做：需要逐帧精细控制时它会成为限制，要提前确认能力边界。</li>
+<li>忽略生命周期绑定：相机是独占资源，页面销毁不释放，其他页面或应用就打不开相机。</li>
+</ul>
+<h3 id="_49">常追问</h3>
+<ul>
+<li>CameraX 底层是什么？——它封装在 Camera2 之上，所以能力上限受 Camera2 与设备硬件约束，兼容层主要抹平机型差异。</li>
+<li>什么时候必须用 Camera2？——需要手动曝光/对焦的精细控制、特殊输出组合、或 CameraX 未暴露的能力时。</li>
+<li>扫码/人脸分析用哪个？——CameraX 的 ImageAnalysis 用例就是为逐帧分析设计的，优先用它。</li>
+</ul>
+<h2 id="32">3.2 为什么预览和采集要分离？一路相机输出怎么分给预览、编码、算法？</h2>
+<h3 id="_50">简要回答</h3>
+<p>预览是给用户看的（要快、要顺、可以带镜像），采集是给编码和算法用的（要参数可控、方向正确），两者要求不同，所以分成两路。相机硬件可以同时输出多路：一路 Surface 直达屏幕预览，一路 Surface 直达编码器，一路 ImageReader 给算法拿帧，尽量走零拷贝，不把像素搬来搬去。</p>
+<h3 id="_51">详细回答</h3>
+<p>打比方：相机像一个水源，同时接三根管子：一根直通鱼缸（预览，所见即所得），一根直通打包机（编码，压成小包寄走），一根接个小水杯取样化验（算法，逐帧分析）。如果只接一根管子、再靠人工分水（CPU 拷贝像素），又慢又费电，还容易洒。</p>
+<p>为什么必须分离，三个具体原因：</p>
+<ol>
+<li><strong>方向要求不同</strong>：前摄预览通常要镜像（像照镜子，用户才习惯），但送给编码/服务端的画面不能镜像，否则文字反转、形象左右颠倒。同一路没法同时满足。</li>
+<li><strong>分辨率与帧率不同</strong>：预览要贴合屏幕尺寸，编码要贴合码率与服务端推理输入尺寸，算法可能只要小图。分开才能各取所需。</li>
+<li><strong>故障隔离</strong>：算法处理慢了不该拖卡预览，编码出问题不该让用户看不到自己。分路后各路可独立降级。</li>
+</ol>
+<p>零拷贝是关键概念：Surface 是相机、编码器、屏幕之间传递画面的「传送带」，画面数据留在图形内存里不经过 CPU 拷贝，传的只是句柄。能走 Surface 的路（预览、编码）就别把帧读回 CPU 再塞回去；只有算法确实需要像素时，才用 ImageReader 把帧拿出来（见 3.3），且尽量用小分辨率。</p>
+<p>路数也不是越多越好：相机硬件支持的输出组合有限（分辨率、格式、路数有约束），加路之前要确认设备能力，超限会导致配置失败或帧率下降。常见组合是预览 + 编码 + 一路小图分析（常见做法）。</p>
+<h3 id="_52">易错点</h3>
+<ul>
+<li>用预览画面截图当上行帧：分辨率、方向、帧率都不对，还多一次拷贝，延迟和画质双输。</li>
+<li>前摄镜像处理反了：预览镜像、上行不镜像；搞反会出现「我举右手，对方看到左手」或文字反转。</li>
+<li>输出路数贪多：超过硬件能力会配置失败或掉帧，加路前先查设备支持的组合。</li>
+</ul>
+<h3 id="_53">常追问</h3>
+<ul>
+<li>什么是零拷贝？——画面数据不经 CPU 搬运，通过 Surface 句柄在相机、编码器、屏幕间传递，省时间和功耗。</li>
+<li>算法为什么常用小图？——人脸检测等算法对分辨率要求不高，小图算得快、省电，定位后再映射回大图坐标。</li>
+<li>预览卡但上行正常（或反过来）说明什么？——两路是分离的，要分别排查：预览卡看渲染，上行卡看编码与网络。</li>
+</ul>
+<h2 id="33-yuv_420_888-imagereader">3.3 YUV_420_888 和 ImageReader 是什么？背压（来不及处理）怎么办？</h2>
+<h3 id="_54">简要回答</h3>
+<p>YUV_420_888 是 Android 相机输出的通用 YUV420 格式，ImageReader 是把相机帧一帧帧拿出来给代码处理的入口。背压就是帧来得比处理快、队列堆积，实时场景的解法是「只留最新帧、旧帧直接丢」——宁可丢帧也不要越积越延迟。</p>
+<h3 id="_55">详细回答</h3>
+<p>打比方：ImageReader 像传送带末端的取货口，相机不停往上放包裹（帧），你一件件取走处理。如果你取货速度跟不上，包裹就会堆积；实时业务里堆积的包裹毫无价值——三秒前的画面处理出来也没人要了。所以策略是：取货口只留最新一件，旧的直接扔掉，永远处理「现在」。</p>
+<p>几个要点：</p>
+<ul>
+<li><strong>YUV_420_888 是「通用格式」</strong>：它保证是 YUV420，但具体摆放（NV12 式交错还是 I420 式分平面）随设备而定，要通过每个平面的行宽（rowStride）和像素间距（pixelStride）去读，不能假设内存布局——这正是 1.4 里 stride 坑的来源。</li>
+<li><strong>帧必须及时归还</strong>：ImageReader 的缓冲池有限，拿到的 Image 处理完要 close 归还，不归还池子就空了，相机无处放新帧，表现为画面冻住。</li>
+<li><strong>背压策略按场景选</strong>：实时预览/推理用「丢旧留新」（CameraX 的 ImageAnalysis 有对应的背压策略选项，常见做法）；拍照、录制等不能丢的场景则要排队并接受延迟。</li>
+<li><strong>处理线程与采集线程分离</strong>：回调里只做最轻的交接，重活放工作线程；处理不过来时主动降分辨率或降分析帧率，而不是硬扛到堆积。</li>
+</ul>
+<p>可以类比你做过的 dsh-mobile 流式消息：消息一段段来、界面一段段渲染，消费跟不上时也要有合并/丢弃策略，核心思想一样——实时系统优先保「新」，不保「全」。</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// 示例（伪代码）：ImageAnalysis 只留最新帧，处理完及时归还</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">analysis</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ImageAnalysis</span><span class="p">.</span><span class="na">Builder</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="na">setBackpressureStrategy</span><span class="p">(</span><span class="n">ImageAnalysis</span><span class="p">.</span><span class="na">STRATEGY_KEEP_ONLY_LATEST</span><span class="p">)</span><span class="w"> </span><span class="c1">// 丢旧留新</span>
+<span class="w">    </span><span class="p">.</span><span class="na">build</span><span class="p">()</span>
+<span class="n">analysis</span><span class="p">.</span><span class="na">setAnalyzer</span><span class="p">(</span><span class="n">executor</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">imageProxy</span><span class="w"> </span><span class="o">-&gt;</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 在这里读 YUV_420_888 帧做算法/送编码，注意按 rowStride 读取</span>
+<span class="w">        </span><span class="n">processFrame</span><span class="p">(</span><span class="n">imageProxy</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">imageProxy</span><span class="p">.</span><span class="na">close</span><span class="p">()</span><span class="w"> </span><span class="c1">// 必须归还，否则缓冲池耗尽、画面冻住</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="_56">易错点</h3>
+<ul>
+<li>忘记 close 归还帧：缓冲池耗尽后相机停产，画面冻住且不报错，是最经典的坑。</li>
+<li>假设 YUV_420_888 就是 NV12 直接按交错读：不同设备布局不同，不看 stride 就会花屏或颜色错乱。</li>
+<li>实时场景用排队不丢帧：延迟越积越高，用户看到的是几秒前的画面，比丢帧难受得多。</li>
+</ul>
+<h3 id="_57">常追问</h3>
+<ul>
+<li>为什么丢帧比延迟好？——实时互动看的是「现在」，旧帧没有价值；丢一帧只是短暂不顺，积压延迟会让对话完全对不上。</li>
+<li>ImageReader 缓冲池大小怎么定？——够流水线运转即可，太小易堵、太大积压延迟；结合处理速度实测，常见为个位数。</li>
+<li>处理速度跟不上帧率怎么办？——降分析分辨率、跳帧处理、算法放 GPU，或只在关键帧上跑重算法。</li>
+</ul>
+<h2 id="34">3.4 分辨率和帧率怎么取舍？旋转、镜像、前后摄切换要注意什么？</h2>
+<h3 id="_58">简要回答</h3>
+<p>分辨率和帧率按「服务端推理要什么、网络扛得住什么、手机算得动什么」三方取舍，实时人像常见 720p、15–30fps 量级（常见取值）。旋转要把传感器方向、设备方向、显示方向三者对齐；镜像只给前摄预览、上行不镜像；前后摄切换要处理会话重建、参数重协商和短暂黑屏。</p>
+<h3 id="_59">详细回答</h3>
+<p>取舍的思考顺序（面试爱听这种分层）：</p>
+<ol>
+<li><strong>先看下游需求</strong>：服务端推理输入尺寸决定采集上限，采得比推理输入大很多纯属浪费带宽和功耗；预览则贴合屏幕。</li>
+<li><strong>再看网络</strong>：码率预算决定分辨率×帧率的乘积上限（见 1.2），弱网先降分辨率保帧率（人像场景）。</li>
+<li><strong>最后看设备</strong>：高分辨率高帧率意味着编码和算法更吃功耗，发热后系统会降频，反而掉帧；要留余量并监听温度降级。</li>
+</ol>
+<p>旋转为什么容易错：相机传感器有自己的安装方向（常见为横向），手机竖着拿时画面天然是转的，要靠旋转角度把画面摆正。涉及三个方向——传感器方向、设备当前方向、预览/编码的输出方向——任何一个算错，画面就横着、倒着或拉伸。稳妥做法是让框架（CameraX）处理旋转元数据并随帧传递，而不是自己硬编码角度；编码上行时要确认旋转是「真的转了像素」还是「只带了个角度标记」，服务端是否认这个标记，不认就要在端上转正再送。</p>
+<p>镜像再强调一次：前摄预览镜像（照镜子体验），上行不镜像（对方看到真实左右）；后摄两者都不镜像。切换前后摄时注意：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>注意点</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会话要重建、输出要重新配置</td>
+<td>前后摄能力（分辨率、帧率、格式）不同，不能假设参数通用</td>
+</tr>
+<tr>
+<td>切换瞬间有短暂黑屏/冻帧</td>
+<td>硬件切换需要时间，要用占位图或保留最后一帧过渡，别让用户以为崩了</td>
+</tr>
+<tr>
+<td>镜像与旋转规则随之翻转</td>
+<td>切到后摄后预览不再镜像，规则没跟上就会左右反</td>
+</tr>
+<tr>
+<td>编码参数可能要重协商</td>
+<td>分辨率变化时编码器要重配，服务端也要知道新尺寸，避免拉伸</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_60">易错点</h3>
+<ul>
+<li>采集分辨率无脑拉满：带宽、功耗、发热全涨，服务端还要缩小，纯浪费。</li>
+<li>旋转只修预览不修上行：自己看着正，对方/服务端收到的是横的，推理和显示全错。</li>
+<li>切换摄像头后沿用旧参数：能力不同导致配置失败或画质异常，切换后要重新选参数。</li>
+</ul>
+<h3 id="_61">常追问</h3>
+<ul>
+<li>竖屏直播/通话分辨率怎么选？——按竖屏比例选（如 720×1280 量级，常见取值），并与服务端推理输入对齐，避免多余裁剪缩放。</li>
+<li>帧率不稳（忽高忽低）有什么危害？——编码码率波动、音画同步难、推理帧间隔不均；要靠固定帧率范围和时间戳对齐来稳。</li>
+<li>发热降频怎么办？——监听温度状态，主动降分辨率/帧率/算法强度，保流畅不断线。</li>
+</ul>
+<h2 id="35">3.5 相机权限、前台服务、相机被占用时怎么处理？</h2>
+<h3 id="_62">简要回答</h3>
+<p>相机和麦克风是运行时危险权限，要在使用前申请、被拒时给清晰引导去设置开启；后台继续采集/通话要靠前台服务保活并明示用户；相机被占用或打开失败时要捕获异常、给出可理解的提示并提供重试，而不是崩溃或黑屏无反应。</p>
+<h3 id="_63">详细回答</h3>
+<p>分三块讲，每块都是「正常路径 + 异常路径」：</p>
+<p><strong>权限</strong>：Android 上相机、麦克风属于运行时权限，首次使用前弹窗申请。用户拒绝后不能反复弹窗骚扰，要解释为什么需要（不用相机就没法生成画面），并提供跳转系统设置的入口；用户勾选「不再询问」后只能去设置开。还要区分「只给了相机没给麦克风」这类部分授权，功能要能降级（无声画面）而不是整体不可用。</p>
+<p><strong>前台服务</strong>：应用切到后台后，系统会限制相机和麦克风使用；通话、直播等需要后台继续的场景，要用前台服务（带常驻通知）声明正在进行，并按系统要求声明服务类型。原则是「用户知情」：后台还在用相机麦克风，必须让用户看得见、关得掉，这是系统规则也是隐私底线。具体类型与限制随系统版本变化，面试讲原则即可，不背版本细节。</p>
+<p><strong>占用与失败</strong>：相机是独占资源，其他应用（如扫码、会议）占着时打开会失败；自己的应用内也要防重复打开。处理套路：捕获打开失败异常 → 区分原因（被占用、无权限、硬件错误）→ 给对应提示和重试入口 → 释放已占资源避免连环失败。切后台、来电、锁屏都会中断采集，回来时要能恢复会话而不是要求用户重启应用。可以类比你做过的稳定性优化：核心都是把异常路径当一等公民，状态机要完整、恢复要自动、提示要说人话。</p>
+<h3 id="_64">易错点</h3>
+<ul>
+<li>权限被拒就黑屏或崩溃：必须有解释、有去设置的入口、有降级方案。</li>
+<li>后台偷偷用相机麦克风不声明：会被系统限制或杀掉，也有隐私合规风险；该用前台服务就用，并明示用户。</li>
+<li>打开失败不释放资源：占着半开的会话重试也打不开，要先清理再重试。</li>
+</ul>
+<h3 id="_65">常追问</h3>
+<ul>
+<li>用户只给相机不给麦克风怎么办？——降级为无声模式并提示补授权，不要整体不可用。</li>
+<li>通话中切后台画面怎么办？——按产品定义：停采集发占位/最后一帧，或前台服务保活继续；关键是状态要同步给对方和服务端。</li>
+<li>相机被其他应用占用怎么提示？——明确告诉用户相机被占用、请关闭其他应用后重试，而不是笼统报错。</li>
+</ul>
+<hr />
+<h1 id="4">第 4 章 编解码</h1>
+<h2 id="_66">全景</h2>
+<p>编解码解决的是一个最朴素的问题：原始视频太大了，大到网络根本传不动。一帧 1080p 画面如果不压缩，数据量是每帧好几 MB，一秒几十帧就是天文数字；编码就是把画面「瘦身」成一串小得多的数据包，解码再把它还原成画面。这一章你要建立的直觉只有一句：<strong>视频压缩靠的不是把每一帧都存完整，而是只存「变化」</strong>。后面的 H.264/H.265、I/P/B 帧、码率控制、关键帧请求，全都是围绕这句话展开的。对 xmax 这类实时生成业务尤其要紧：你的画面要上行给服务端模型、生成结果要下行回来，上下行都要编解码，延迟和花屏问题大多出在这里。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>压缩原理</td>
+<td>帧内/帧间预测、H.264 与 H.265</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>帧类型</td>
+<td>I/P/B 帧、GOP、参考帧</td>
+<td>4.2</td>
+</tr>
+<tr>
+<td>Android 落地</td>
+<td>MediaCodec 硬编、同步/异步</td>
+<td>4.3</td>
+</tr>
+<tr>
+<td>码率控制</td>
+<td>CBR/VBR、帧率、关键帧间隔</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td>异常恢复</td>
+<td>花屏、PLI/FIR 请求关键帧</td>
+<td>4.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="41-h264-h265">4.1 H.264 和 H.265 有什么区别？视频为什么能压缩得这么小？</h2>
+<h3 id="_67">简要回答</h3>
+<p>视频能压小，是因为相邻帧之间绝大部分内容没变，编码器只记录「哪里变了、怎么变」，再把剩下的细节用有损的方式丢掉一部分。H.265（HEVC）是 H.264（AVC）的下一代标准，同等画质下码率通常能省下可观的一截，但编码更费算力、专利和硬件支持情况更复杂；实时场景里选哪个，先看两端硬件支不支持，再看延迟和成本。</p>
+<h3 id="_68">详细回答</h3>
+<p>先打个比方。你给朋友描述一段监控录像，不会每一秒都把整个房间重新描述一遍，你会说：「房间还是老样子，就是门开了，一个人走进来。」视频编码干的就是这件事，专业说法叫<strong>预测</strong>：</p>
+<ul>
+<li><strong>帧间预测</strong>：拿前一帧（或前后帧）当参考，只记录当前帧和参考帧的差别。画面静止时差别几乎为零，数据量小得惊人；人物走动时，也只需要记录动的那一小块。</li>
+<li><strong>帧内预测</strong>：就算只看一帧画面内部，相邻像素也大多相似——蓝天是一大片相近的蓝色。编码器用周围像素去猜中间像素，只存猜错的那点误差。</li>
+<li><strong>变换与量化</strong>：把误差数据换一种表达方式，把人眼不敏感的高频细节（比如极细的纹理）大刀阔斧地丢掉。这一步是<strong>有损</strong>的，丢了就找不回来，但人眼很难察觉，数据量却能再砍一大截。好比把一张照片的细沙粒抹平，看起来还是那张照片。</li>
+<li><strong>熵编码</strong>：最后把剩下的数字用更短的编码表示，出现越频繁的数字编码越短，像给常用词起外号。这一步是无损的。</li>
+</ul>
+<p>四步叠加，原始视频就能压到原来的百分之一量级，这就是你能在手机上看高清直播的原因。</p>
+<p>再说 H.264 和 H.265 的区别。可以把它们理解成两代「压缩算法标准」：H.264 是用了很多年的老将，几乎所有手机、浏览器、摄像头都支持，硬件编解码普及率最高；H.265 是它的继任者，划分画面块的方式更灵活、预测更精细，所以同等画质下码率更低，代价是编码计算量明显更大，对硬件要求更高，专利授权也更复杂。面试时不要背「省百分之多少」的精确数字（那取决于内容和编码器设置），说「同等画质下码率通常能省下可观一截，具体看场景」更稳妥。</p>
+<p>落到选型上，实时业务的判断顺序是：<strong>先看硬编硬解支不支持</strong>（不支持就只能软编，功耗和发热都扛不住，见 4.3），再看对端（服务端、浏览器、其他端）能不能解，最后才比压缩率。xmax 这种服务端生成、客户端播放的链路，下行用什么编码，还要看服务端生成管线输出什么、客户端硬解能力如何，不是客户端单方面能定的。</p>
+<h3 id="_69">易错点</h3>
+<ul>
+<li>以为压缩是无损的：主流视频编码是有损的，量化丢掉的细节回不来；反复转码画质会一代比一代差，原因就在这里。</li>
+<li>以为 H.265 一定比 H.264 好：压缩率更好不等于更适合实时场景。硬编支持、编码延迟、发热、对端兼容性都可能让 H.264 成为更稳的选择。</li>
+<li>把「分辨率高」等同于「画质好」：码率不够时，高分辨率只会糊成一片马赛克；画质是分辨率、帧率、码率三者一起决定的（见 4.4）。</li>
+</ul>
+<h3 id="_70">常追问</h3>
+<ul>
+<li>为什么静态画面（比如 PPT 共享）码率特别低？——帧间差别几乎为零，编码器只需要发极少量的「没变化」信息。</li>
+<li>编码延迟从哪来？——等帧、做预测搜索、排队等编码器处理都会攒延迟；实时模式会关掉需要等未来帧的特性（见 4.2 的 B 帧）。</li>
+<li>音频为什么也要编码？——同理，原始 PCM 数据量不小，Opus 这类音频编码利用人耳听觉特性把数据压小，还自带抗丢包设计（见第 5 章弱网部分）。</li>
+</ul>
+<h2 id="42-i-p-b-gop-b">4.2 I 帧、P 帧、B 帧和 GOP 是什么？实时场景为什么常用零 B 帧？</h2>
+<h3 id="_71">简要回答</h3>
+<p>I 帧是能独立解码的完整画面，P 帧只记录与前面帧的差别，B 帧同时参考前面和后面的帧、压得最小但要等未来帧。两个 I 帧之间的一组帧叫一个 GOP。实时场景常用零 B 帧，因为等未来帧就要多攒延迟，还会让丢包的连锁影响变大。</p>
+<h3 id="_72">详细回答</h3>
+<p>还是用「描述房间」的比方：</p>
+<ul>
+<li><strong>I 帧（关键帧）</strong>：把整个房间完整描述一遍，不依赖任何其他帧。谁拿到它，谁就能立刻画出画面。代价是数据量最大——它要独自承担整幅画面的信息。</li>
+<li><strong>P 帧</strong>：只描述「和上一帧相比变了什么」。数据量小得多，但它自己画不出来，必须先有它参考的那一帧。像接力棒，前面一棒丢了，后面全跟着错。</li>
+<li><strong>B 帧</strong>：同时参考前面和后面两帧，挑更像的那个来描述差别，压得最小。但问题来了：要参考后面的帧，就必须先等后面的帧拍出来、编出来，播放顺序和编码顺序因此被打乱，天然多出一截等待延迟。</li>
+</ul>
+<p><strong>GOP</strong>（Group of Pictures）就是从一个 I 帧开始、到下一个 I 帧之前的一组帧。GOP 越长，I 帧占比越低，平均码率越省；但坏处是：一旦中间丢了数据，后面的 P 帧因为参考链断了会一直错下去，直到下一个 I 帧来「重置」画面——这就是花屏、卡住后要等一会儿才恢复的原因（4.5 会讲怎么主动救场）。新观众中途加入、拖动进度条 seek，也都得先等到 I 帧才能开始画，这叫<strong>首帧延迟</strong>的一部分。</p>
+<p>实时通话和实时生成为什么常用<strong>零 B 帧</strong>（也就是只用 I 帧和 P 帧）？两个原因：一是延迟，B 帧要等未来帧，等于主动给链路加延迟，实时互动最怕这个；二是抗丢包，参考关系越复杂，一包丢失波及的帧越多。点播视频不在乎多等一两帧，所以 B 帧用得很欢；实时场景把延迟和恢复速度放在压缩率前面，宁可码率稍微高一点。这是一个典型的「用带宽换延迟」的取舍，面试时把这句说出来就很加分。</p>
+<p>顺带一个概念：<strong>参考帧</strong>就是 P/B 帧拿来做预测的那帧。参考帧丢了或错了，后面的帧就会跟着错，画面上表现为花屏、拖影、局部错位，直到新的 I 帧把错误清掉。</p>
+<h3 id="_73">易错点</h3>
+<ul>
+<li>以为 I 帧画质最好所以越多越好：I 帧数据量大，太频繁会把码率顶爆、挤占 P 帧的码率，整体画质反而下降，还可能造成周期性卡顿。</li>
+<li>以为丢一个包只影响一帧：丢的是参考帧时，后面一串帧都会受影响，这正是实时传输要做丢包恢复的原因（见 5.5）。</li>
+<li>把 GOP 和关键帧间隔当两个东西：日常语境里它们基本是一回事——每隔多少帧（或多少秒）出一个 I 帧。</li>
+</ul>
+<h3 id="_74">常追问</h3>
+<ul>
+<li>为什么拖动视频进度条时画面要卡一下才出来？——解码器必须先找到目标位置之前的 I 帧，从那里开始往后解，才能画出目标帧。</li>
+<li>零 B 帧会不会让画质明显变差？——同等码率下压缩效率略降，但实时场景通常靠适当提高码率补回来，换来的是更低延迟和更简单的恢复。</li>
+<li>场景切换（比如切镜头）时编码器会怎么做？——画面和参考帧完全不像，继续用 P 帧描述差别还不如直接发 I 帧，好的编码器会自动触发关键帧。</li>
+</ul>
+<h2 id="43-mediacodec">4.3 MediaCodec 硬编怎么用？同步和异步模式有什么区别？</h2>
+<h3 id="_75">简要回答</h3>
+<p>MediaCodec 是 Android 官方的编解码 API，硬编就是把编码交给芯片里的专用硬件做，又快又省电。用法是配置好格式、启动后把原始帧喂进去、把编码后的数据取出来。同步模式是自己轮询取数据，异步模式是系统回调通知你；新代码优先用异步模式，逻辑更清晰、不容易堵线程。</p>
+<h3 id="_76">详细回答</h3>
+<p>先分清<strong>硬编</strong>和<strong>软编</strong>：硬编用芯片里专门为编解码设计的电路干活，像请了个专职厨师，出餐快、还不占你的灶台（CPU）；软编是 CPU 亲自下厨，灵活但费电发热，实时高清基本扛不住。Android 上做实时音视频，默认走硬编；软编一般只在硬编不支持某种格式、或需要特殊控制时才考虑。</p>
+<p>MediaCodec 的工作模型可以理解成一条<strong>传送带</strong>：你把原始帧从一头放上去，编码好的数据从另一头出来，中间有缓冲队列。两种模式的区别在于你怎么知道「有货了」：</p>
+<ul>
+<li><strong>同步模式</strong>：你自己站在传送带边上反复问「好了没」——调用 dequeue 系列方法轮询输入/输出缓冲，带超时等待。代码直观，但轮询线程容易写成忙等，状态管理全靠自己。</li>
+<li><strong>异步模式</strong>：你留个电话，货好了系统打电话叫你——通过 <code>setCallback</code> 注册回调，输入缓冲可用、输出数据就绪、格式变化、出错都有对应回调。系统帮你管队列节奏，你只管在回调里处理。注意回调跑在你指定的 Handler 线程上，别在里面做耗时操作堵住后续回调。</li>
+</ul>
+<p>实时编码还有两个关键配置：一是<strong>输入方式</strong>，相机帧最好通过 Surface 直接喂给编码器（零拷贝，6.2 细讲），而不是把像素拷回 CPU 再塞进去；二是<strong>低延迟模式</strong>，部分设备和编码器支持低延迟相关配置（如 <code>KEY_LOW_LATENCY</code>，是否生效看设备实现），配合零 B 帧、合理的码率控制一起压延迟。不要把某个配置在所有机型上都生效说死——Android 机型碎片化，硬编能力、支持的分辨率帧率、profile 都要运行时查询（<code>MediaCodecList</code> / <code>MediaCodecInfo</code>），并准备好降级路径，比如换分辨率、换编码格式、实在不行提示用户。这点可以类比你做过的稳定性优化：能力探测加兜底降级，是同一套思路。</p>
+<p>一个异步硬编的骨架长这样（只看结构，不用背 API 细节）：</p>
+<div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">codec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">.</span><span class="na">createEncoderByType</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">MIMETYPE_VIDEO_AVC</span><span class="p">)</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">createVideoFormat</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">MIMETYPE_VIDEO_AVC</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">).</span><span class="na">apply</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">setInteger</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">KEY_COLOR_FORMAT</span><span class="p">,</span><span class="w"> </span><span class="n">MediaCodecInfo</span><span class="p">.</span><span class="na">CodecCapabilities</span><span class="p">.</span><span class="na">COLOR_FormatSurface</span><span class="p">)</span>
+<span class="w">    </span><span class="n">setInteger</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">KEY_BIT_RATE</span><span class="p">,</span><span class="w"> </span><span class="n">bitRate</span><span class="p">)</span>
+<span class="w">    </span><span class="n">setInteger</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">KEY_FRAME_RATE</span><span class="p">,</span><span class="w"> </span><span class="n">frameRate</span><span class="p">)</span>
+<span class="w">    </span><span class="n">setInteger</span><span class="p">(</span><span class="n">MediaFormat</span><span class="p">.</span><span class="na">KEY_I_FRAME_INTERVAL</span><span class="p">,</span><span class="w"> </span><span class="n">keyFrameIntervalSec</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="n">codec</span><span class="p">.</span><span class="na">setCallback</span><span class="p">(</span><span class="k">object</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nc">MediaCodec</span><span class="p">.</span><span class="na">Callback</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onInputBufferAvailable</span><span class="p">(</span><span class="n">codec</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* Surface 输入时通常不用管 */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onOutputBufferAvailable</span><span class="p">(</span><span class="n">codec</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">,</span><span class="w"> </span><span class="n">index</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">info</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">.</span><span class="na">BufferInfo</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 取出编码数据（含时间戳 info.presentationTimeUs），发送后 releaseOutputBuffer</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onOutputFormatChanged</span><span class="p">(</span><span class="n">codec</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="p">:</span><span class="w"> </span><span class="n">MediaFormat</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 拿到 SPS/PPS 等参数 */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">onError</span><span class="p">(</span><span class="n">codec</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">.</span><span class="na">CodecException</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 报错走降级/重建 */</span><span class="w"> </span><span class="p">}</span>
+<span class="p">},</span><span class="w"> </span><span class="n">handler</span><span class="p">)</span>
+<span class="n">codec</span><span class="p">.</span><span class="na">configure</span><span class="p">(</span><span class="n">format</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="n">MediaCodec</span><span class="p">.</span><span class="na">CONFIGURE_FLAG_ENCODE</span><span class="p">)</span>
+<span class="kd">val</span><span class="w"> </span><span class="nv">inputSurface</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">codec</span><span class="p">.</span><span class="na">createInputSurface</span><span class="p">()</span><span class="w"> </span><span class="c1">// 相机/GL 把帧画到这里</span>
+<span class="n">codec</span><span class="p">.</span><span class="na">start</span><span class="p">()</span>
+</code></pre></div>
+
+<p>还有一个常被问的点：编码输出的第一份数据往往包含 <strong>SPS/PPS</strong> 这类参数集，相当于解码器的「使用说明书」——分辨率、profile 等关键信息都在里面。解码端没有它就解不了，所以参数集要随关键帧一起可靠地送到对端；丢了参数集和丢了关键帧一样，画面出不来。</p>
+<h3 id="_77">易错点</h3>
+<ul>
+<li>在主线程里轮询或处理编解码：会卡 UI 甚至 ANR，编解码要放在独立线程，回调也要指定后台 Handler。</li>
+<li>忘记释放缓冲：输出缓冲取了不 release，队列很快被占满，编码器直接停摆，表现为画面冻住。</li>
+<li>假设所有机型硬编能力一致：支持的分辨率、帧率、profile、低延迟特性都因机型而异，必须运行时探测加降级，不能写死。</li>
+<li>时间戳乱填：喂帧和取数据时的时间戳是音画同步和播放节奏的依据（见 6.3），要用统一的单调时钟，不能随手填 0 或用墙上时钟。</li>
+</ul>
+<h3 id="_78">常追问</h3>
+<ul>
+<li>硬编和软编怎么选？——默认硬编；硬编不支持目标格式、或需要精细控制且分辨率不高时才考虑软编，并接受功耗代价。</li>
+<li>编码器报错或卡死怎么办？——先尝试 flush/reset 恢复，不行就释放重建，并降一档分辨率或帧率；同时上报机型与错误码做兼容性统计。</li>
+<li>解码为什么也常用 Surface 输出？——解码结果直接送到显示 Surface 上屏，不经 CPU 拷贝，省电又低延迟（见 6.1、6.2）。</li>
+</ul>
+<h2 id="44-cbrvbr">4.4 CBR、VBR 是什么？实时通话的码率、帧率、关键帧间隔怎么设？</h2>
+<h3 id="_79">简要回答</h3>
+<p>码率就是每秒发多少数据。CBR 是恒定码率，流量平稳好预测；VBR 是可变码率，画面复杂多给、简单少给，画质更均匀。实时通话一般用偏 CBR 的策略加动态调整：码率跟着网络走，帧率保流畅优先，关键帧间隔拉长省码率、靠主动请求关键帧兜底恢复。</p>
+<h3 id="_80">详细回答</h3>
+<p>打个比方：码率像你每月的话费预算。<strong>CBR</strong>（恒定码率）是固定套餐，每秒花销都差不多，网络侧好规划、不会突然爆量，但画面突然复杂时（比如快速晃动镜头）预算不够，画质会瞬间糊掉；画面静止时又花不完，白白浪费。<strong>VBR</strong>（可变码率）是按需花钱，复杂画面多花、简单画面少花，平均画质更好，但流量忽高忽低，网络一堵就容易排队积压，延迟跟着涨。点播和录制常用 VBR 求画质，实时传输偏向 CBR 或受限的 VBR，求的是<strong>可预测和低延迟</strong>。</p>
+<p>实时场景三个参数的设置逻辑，面试时讲清取舍比报数字重要（具体数字随分辨率、场景、产品定位变，不要编造「标准值」）：</p>
+<ul>
+<li><strong>码率</strong>：不是定死的，而是跟着网络状况动态调的（拥塞控制，5.5 讲）。原则是「网络能吃多少喂多少」，喂多了会在网络里排队，延迟和丢包一起涨；宁可画质降一档，也不能让数据在路上堵车。</li>
+<li><strong>帧率</strong>：决定流畅度。互动场景流畅优先，帧率太低动作会一顿一顿；但帧率越高每帧分到的码率越少，弱网时可以先降帧率保画质，或先降分辨率保帧率，取决于产品更看重什么——通话保流畅，展示类内容保清晰。</li>
+<li><strong>关键帧间隔</strong>：间隔长省码率，但丢包后恢复慢、新加入者等首帧久；间隔短恢复快，但 I 帧大包会周期性冲击网络。实时通话的常见做法是间隔拉得比较长，平时靠 P 帧省码率，出事时再主动请求关键帧（4.5），把「保险费」从每秒都交改成出事才交。</li>
+</ul>
+<p>还有一个容易被忽略的点：<strong>码率、分辨率、帧率是一个三角</strong>，动一个要动另外两个。弱网降级时常见的顺序是先降码率，再降分辨率，最后降帧率（或按产品取向调整顺序），6.5 会把这套降级策略讲完整。对 xmax 这类生成业务还要多想一层：上行是用户原画面，关系到模型生成质量；下行是生成结果，关系到用户看到的画质，上下行的参数策略可以不一样。</p>
+<h3 id="_81">易错点</h3>
+<ul>
+<li>码率拉满求画质：超过网络承载能力后，排队延迟和丢包会让实际体验更差，实时场景「发得出去」比「发得多」重要。</li>
+<li>只调码率不调分辨率：码率降了很多却还保持高分辨率，结果是满屏马赛克；降码率要配套降分辨率，每像素分到的码率才够用。</li>
+<li>关键帧间隔设得太短：I 帧大包频繁冲击弱网，反而造成周期性卡顿；恢复靠请求机制，不靠堆 I 帧。</li>
+</ul>
+<h3 id="_82">常追问</h3>
+<ul>
+<li>为什么画面一快速运动就糊？——运动让帧间差别暴增，同等码率下编码器只能靠量化多丢细节，糊是码率不够的直接表现。</li>
+<li>码率和带宽是什么关系？——码率是你要发的量，带宽是网络能承载的量；实时系统要持续估算可用带宽，让码率贴着它走（见 5.5）。</li>
+<li>音频码率为什么通常比视频低很多？——音频数据本身量小，编码效率又高；而且弱网时优先保音频，因为听不清比看不清更影响沟通。</li>
+</ul>
+<h2 id="45-plifir">4.5 画面花屏、卡住不动时，关键帧请求（PLI/FIR）怎么救场？</h2>
+<h3 id="_83">简要回答</h3>
+<p>花屏和冻屏的根源通常是参考链断了：关键数据丢了，后面的帧全跟着错。解码端发现问题后，通过 RTCP 反馈发 PLI（或 FIR）请求发送端立刻补一个关键帧，新关键帧一到，画面就重置恢复。代价是关键帧包大，请求太频繁会把网络打爆，所以要做节流。</p>
+<h3 id="_84">详细回答</h3>
+<p>先理解故障长什么样。参考帧的数据在路上丢了一部分，解码器拿着残缺的参考去解后面的 P 帧，错上加错：画面出现色块、拖影、局部错位，这叫<strong>花屏</strong>；如果丢得太厉害，解码器干脆放弃出图，画面停在最后一帧，这叫<strong>冻屏/卡住不动</strong>。两种情况的共同点是：<strong>靠后面的 P 帧自愈不了</strong>，因为它们都建立在错误的基础上。唯一的解法是拿到一个新的 I 帧，从头开始。</p>
+<p><strong>PLI</strong>（Picture Loss Indication，画面丢失指示）和 <strong>FIR</strong>（Full Intra Request，完整帧内请求）就是干这个的：它们是 RTCP 反馈消息（RTCP 是什么见 5.1），由接收端发给发送端，意思就是「我这边画面坏了，马上给我一个关键帧」。发送端收到后，通知编码器在下一帧强制出 I 帧；新关键帧到达接收端，解码器重置，画面恢复正常。整个过程对用户来说就是「卡了一下、花了一下，然后好了」。</p>
+<p>PLI 和 FIR 的区别面试时一句话带过即可：PLI 是现在的主流做法，语义是「画面丢了请补关键帧」；FIR 是更早的机制，语义更强、要求更完整，现代 WebRTC 场景基本用 PLI。两者目的相同，都是请求关键帧。</p>
+<p>救场机制有三个配套设计，讲出来显功底：</p>
+<ul>
+<li><strong>节流</strong>：关键帧是大包，弱网时如果每个接收端都频繁请求，会形成关键帧风暴，网络越堵丢得越多、请求越多，恶性循环。所以发送端要限制关键帧的最小间隔，多个请求合并处理。</li>
+<li><strong>先自救再请求</strong>：轻微丢包先靠 NACK 重传、FEC 纠错补回来（5.5），补不回来、参考链确实断了才发 PLI，避免动不动就放大招。</li>
+<li><strong>新加入者也要关键帧</strong>：观众中途进房、切换清晰度、从后台回来，解码器手里没有参考帧，同样需要请求关键帧才能出首帧；这也是首帧延迟优化的一部分（6.4）。</li>
+</ul>
+<p>可以类比你做过的 dsh-mobile 流式消息弱网恢复：消息断了要能续上、状态对不齐要能全量同步，关键帧请求就是视频版的「全量同步」——增量修不好时，拿一份完整快照重置状态。</p>
+<h3 id="_85">易错点</h3>
+<ul>
+<li>一花屏就疯狂请求关键帧：不做节流会引发关键帧风暴，弱网下越救越糟。</li>
+<li>以为请求了关键帧就立刻恢复：请求要走网络、编码器要出帧、关键帧大包要传完，恢复需要一个往返加传输时间，弱网时更久。</li>
+<li>只盯着视频不管参数集：关键帧到了但 SPS/PPS 参数集丢了，解码器照样解不了，参数集要和关键帧一起可靠送达（见 4.3）。</li>
+</ul>
+<h3 id="_86">常追问</h3>
+<ul>
+<li>花屏和卡顿是一回事吗？——不是：花屏是解出了错误画面，卡顿是新帧迟迟不来；前者多因丢包断参考链，后者多因网络抖动或带宽不足（见 5.5）。</li>
+<li>为什么不干脆每帧都发 I 帧？——码率会爆到网络扛不住；I 帧是保险，出事才用，平时靠 P 帧省流量。</li>
+<li>发送端收到 PLI 必须立刻出关键帧吗？——应尽快，但要受节流策略约束；刚出过关键帧又收到请求，可以合并或稍等，避免风暴。</li>
+</ul>
+<h1 id="5-rtc">第 5 章 传输与 RTC</h1>
+<h2 id="_87">全景</h2>
+<p>上一章把视频压成了数据包，这一章解决「怎么把包送到对方手里」：实时音视频对延迟极其敏感，迟到的数据和丢了的数据一样没用，所以它不用保证送达的 TCP，而是用 RTP 跑在 UDP 上，自己做丢包恢复和质量反馈。WebRTC 是把这一整套（采集、编解码、传输、抗弱网）打包好的开源框架，现代实时音视频基本都绕不开它。这一章的主线是：<strong>先建连（信令、ICE 打洞），再传媒体（RTP/RTCP），架构选型决定规模上限（P2P/SFU/MCU），弱网手段决定体验下限（jitter buffer、重传、纠错、降码率）</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>传输协议</td>
+<td>RTP 送媒体、RTCP 送反馈、为何不用 TCP</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td>建连协商</td>
+<td>信令、SDP、Offer/Answer</td>
+<td>5.2</td>
+</tr>
+<tr>
+<td>网络穿透</td>
+<td>ICE、STUN、TURN、NAT</td>
+<td>5.3</td>
+</tr>
+<tr>
+<td>架构选型</td>
+<td>P2P、SFU、MCU、simulcast、SVC</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>弱网对抗</td>
+<td>jitter buffer、NACK、FEC、拥塞控制</td>
+<td>5.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="51-rtp-rtcp-tcp">5.1 RTP 和 RTCP 分别干什么？为什么实时音视频不用 TCP？</h2>
+<h3 id="_88">简要回答</h3>
+<p>RTP 负责送媒体数据本身，自带序号和时间戳，让接收端知道包的顺序和播放时刻；RTCP 负责送反馈，汇报丢包、延迟、抖动，并承载关键帧请求这类控制消息。实时音视频不用 TCP，是因为 TCP 保证可靠送达的代价是排队等待，迟到的帧对实时播放毫无价值，反而拖累后面的帧。</p>
+<h3 id="_89">详细回答</h3>
+<p>打个比方：RTP 是送货的车队，RTCP 是车队和调度中心之间的对讲机。</p>
+<p><strong>RTP</strong>（Real-time Transport Protocol）跑在 UDP 之上，每个包里除了音视频数据，还带三个关键信息：<strong>序号</strong>（第几个包，丢了谁、乱序了谁一目了然）、<strong>时间戳</strong>（这帧应该在什么时刻播放，音画同步靠它，见 6.3）、<strong>流标识</strong>（这是哪一路流，音频还是视频、谁的流）。注意 RTP 本身不保证送达、不保证顺序，它只负责「把信息标清楚」，丢了怎么办由上层策略决定（重传、纠错还是直接丢弃，见 5.5）。</p>
+<p><strong>RTCP</strong> 是 RTP 的搭档，专门传控制和反馈信息：接收端定期汇报「我丢了多少包、抖动多大、延迟多少」，发送端据此调整码率；4.5 讲的 PLI 关键帧请求、5.5 要讲的 NACK 重传请求，也都走 RTCP 反馈。没有 RTCP，发送端就是闭着眼睛发，网络堵成什么样都不知道。</p>
+<p>为什么不用 TCP？TCP 的设计目标是「一个字节都不能丢、顺序不能乱」，丢包就重传，后面的数据哪怕先到了也要排队等前面的补齐，这叫<strong>队头阻塞</strong>。对文件下载这是对的，对实时视频是灾难：一帧画面迟到几百毫秒才到，它的播放时刻早就过了，收到也只能扔掉，但它排队期间堵住的后面所有帧全被拖迟，卡顿就这么滚雪球。实时音视频的价值观完全不同：<strong>宁可丢一帧，也不要等一帧</strong>。所以它选 UDP 打底，哪些包值得重传、哪些直接放弃，自己按「还来不来得及播」来判断。</p>
+<p>这里可以类比你做过的腾讯会议客户端：会议里网络一抖，画面宁可糊一下、跳一下，也不能停下来等旧数据补齐——所有实时产品都是这个取舍。反过来，xmax 业务里如果是生成结果的非实时下发（比如生成完一段视频再播放），那用普通 HTTP/TCP 下载反而更合适；要不要上 RTC，取决于产品要的是「实时互动」还是「生成后观看」，面试时先问清这一点（6.5 的框架第一步）。</p>
+<h3 id="_90">易错点</h3>
+<ul>
+<li>以为 UDP 就等于不可靠乱发：RTP/RTCP 在 UDP 之上做了序号、时间戳、反馈、重传、纠错一整套，只是把「要不要等」的决定权拿回自己手里。</li>
+<li>把 RTCP 当成可有可无的统计通道：码率调整、关键帧请求、重传请求都靠它，没有反馈就没有弱网对抗。</li>
+<li>以为 TCP 延迟高只是因为重传：队头阻塞同样致命，先到的数据被迟到的数据堵住，延迟被放大。</li>
+</ul>
+<h3 id="_91">常追问</h3>
+<ul>
+<li>RTP 包丢了怎么知道？——序号不连续就知道丢了哪个包；时间戳则告诉接收端这帧的播放时刻，决定还值不值得重传。</li>
+<li>音频和视频是同一条 RTP 流吗？——通常是两条独立的流，靠流标识区分，再用 RTCP 的时间映射做音画同步（见 6.3）。</li>
+<li>WebRTC 的媒体为什么是加密的？——媒体走 SRTP（加密版 RTP），密钥通过 DTLS 握手协商（见 5.2），防窃听和篡改。</li>
+</ul>
+<h2 id="52-webrtc-sdp-offeranswer">5.2 WebRTC 建连全过程：信令、SDP 的 Offer/Answer 是什么？</h2>
+<h3 id="_92">简要回答</h3>
+<p>WebRTC 建连分三步：先通过自己的信令通道交换 SDP（一份「我支持什么」的清单），一方发 Offer、另一方回 Answer 完成协商；同时用 ICE 收集网络候选地址并打洞；最后 DTLS 握手协商密钥，SRTP 媒体流开始传输。关键认知：信令不在 WebRTC 标准里，要自己实现。</p>
+<h3 id="_93">详细回答</h3>
+<p>先建立整体画面。两个人要视频通话，类比成约见面：先要互通消息约好「在哪见、用什么语言聊」（信令加 SDP），再各自找到能到达对方的路（ICE 打洞，5.3 细讲），最后见面确认身份、开始聊天（DTLS 握手加媒体传输）。</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 456" role="img" aria-label="WebRTC 建连流程：打开相机麦克风，创建 PeerConnection，Offer 与 Answer 经信令交换 SDP，ICE 收集候选并打洞，DTLS 握手协商密钥，最后 SRTP 媒体流传输">
+<defs><marker id="ah-av2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="16" y="8" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="32" text-anchor="middle">打开相机和麦克风</text>
+<text class="s" x="200.0" y="54" text-anchor="middle">拿到本地音视频轨，先本地预览</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="85" marker-end="url(#ah-av2)"/>
+<rect class="box" x="16" y="85" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="109" text-anchor="middle">创建 PeerConnection</text>
+<text class="s" x="200.0" y="131" text-anchor="middle">把本地轨加进去，准备协商</text>
+<line class="arr" x1="200" y1="138" x2="200" y2="162" marker-end="url(#ah-av2)"/>
+<rect class="accent" x="16" y="162" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="186" text-anchor="middle">Offer/Answer 交换 SDP</text>
+<text class="s" x="200.0" y="208" text-anchor="middle">经自己的信令通道互传，不走媒体</text>
+<line class="arr" x1="200" y1="215" x2="200" y2="239" marker-end="url(#ah-av2)"/>
+<rect class="box" x="16" y="239" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="263" text-anchor="middle">ICE 收集候选并打洞</text>
+<text class="s" x="200.0" y="285" text-anchor="middle">STUN 探地址，TURN 兜底转发</text>
+<line class="arr" x1="200" y1="292" x2="200" y2="316" marker-end="url(#ah-av2)"/>
+<rect class="box" x="16" y="316" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="340" text-anchor="middle">DTLS 握手协商密钥</text>
+<text class="s" x="200.0" y="362" text-anchor="middle">验证身份，为媒体加密做准备</text>
+<line class="arr" x1="200" y1="369" x2="200" y2="393" marker-end="url(#ah-av2)"/>
+<rect class="box" x="16" y="393" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="417" text-anchor="middle">SRTP 媒体流开始传输</text>
+<text class="s" x="200.0" y="439" text-anchor="middle">音视频加密直达，RTCP 反馈质量</text>
+</svg></figure>
+
+<p>逐个拆概念：</p>
+<ul>
+<li><strong>信令</strong>：就是「传话通道」，用来交换建连所需的信息（SDP、ICE 候选、加入/离开房间等）。WebRTC 标准<strong>不管信令</strong>，用 WebSocket、HTTP 长轮询还是自研长连接都行，业务自己定。这点面试常考：答出「信令要自己实现」就过关一半。可以类比你做过的 dsh-mobile：长连接通道怎么保活、断了怎么重连、消息怎么排序，是同一类问题。</li>
+<li><strong>SDP</strong>（Session Description Protocol）：一份文本格式的「能力清单」，写明我支持哪些编解码格式（H.264 还是 VP8、Opus 音频）、分辨率帧率范围、加密指纹、媒体方向（只发、只收还是收发）等等。</li>
+<li><strong>Offer/Answer</strong>：发起方先发 Offer（我的清单加提议），接收方在自己能力范围内挑一个交集，回 Answer（就这么定了）。像两个人约饭，一个说「我能吃辣、能吃日料」，另一个回「那就日料」。协商不拢（比如编码格式没交集）就建连失败，所以两端能力对齐很重要。</li>
+<li><strong>ICE 候选交换</strong>：协商的同时，双方各自收集「别人能找到我的地址」（候选），通过信令互传，然后逐对尝试连通（5.3 细讲）。现代实现多用 trickle ICE：候选收集到一个就发一个，不等全部收集完，建连更快。</li>
+<li><strong>DTLS 握手</strong>：路通了之后，双方做一次加密握手，验证对方身份（指纹在 SDP 里对过）、协商出媒体加密密钥，之后音视频走 SRTP 加密传输。</li>
+</ul>
+<p>整个过程里，媒体数据不经过信令服务器（除非走 TURN 转发，见 5.3）；信令服务器只传话，不传画面。这一点和架构选型（5.4）直接相关。</p>
+<h3 id="_94">易错点</h3>
+<ul>
+<li>以为 WebRTC 包含信令：标准只管媒体协商和传输，信令通道、房间管理、鉴权全是业务自己的事。</li>
+<li>把 SDP 当成要背的格式：面试不用背字段，讲清「能力清单、Offer 提议、Answer 定稿」就够了；真排查问题时再对着日志看。</li>
+<li>以为 Offer/Answer 只发生一次：中途加流、切分辨率、网络切换都可能重新协商（renegotiation），状态机要处理好，别在协商中途重复发 Offer 把状态搞乱。</li>
+</ul>
+<h3 id="_95">常追问</h3>
+<ul>
+<li>建连慢通常慢在哪？——信令往返、ICE 候选收集与打洞尝试、TURN 兜底分配都可能耗时；优化方向是 trickle ICE、预连接、就近接入。</li>
+<li>双方编码格式没交集怎么办？——协商失败或需要服务端转码；所以选型时要先对齐两端（和服务端）的编解码能力（见 4.1）。</li>
+<li>断线重连要重走全流程吗？——网络切换常走 ICE restart 重新打洞，尽量复用已有协商；彻底断了才全量重建，并配合关键帧请求恢复画面（见 4.5）。</li>
+</ul>
+<h2 id="53-icestunturn-nat">5.3 ICE、STUN、TURN 是什么？NAT 穿透失败怎么办？</h2>
+<h3 id="_96">简要回答</h3>
+<p>家里和公司网络大多躲在 NAT 后面，外面的人找不到你的真实地址。ICE 是打洞的总体框架：先用 STUN 探出自己在公网上的映射地址尝试直连，实在打不通就用 TURN 服务器中转转发。穿透失败的兜底就是 TURN，代价是多一跳延迟和服务器带宽成本。</p>
+<h3 id="_97">详细回答</h3>
+<p>先讲 NAT 是什么。你家路由器对外只有一个公网 IP，家里所有设备共用它上网，路由器负责把回来的数据分发给对的设备——这就是 NAT（网络地址转换）。好处是省 IP、挡外网直连；坏处是外面的人想主动找你时，只知道路由器的地址，不知道该转给屋里哪台设备，连接就进不来。视频通话的双方往往都躲在各自的 NAT 后面，这就是「穿透」问题的由来。</p>
+<p>三个角色分工明确，类比成约见面找路：</p>
+<ul>
+<li><strong>STUN</strong>：一面「镜子」。你向 STUN 服务器发个请求，它告诉你「我看到的你，地址是某某」——这就是你经 NAT 映射后的公网地址。拿到这个地址告诉对方，对方就有机会直接找到你。STUN 服务器只负责照镜子，不转发媒体，便宜轻量。</li>
+<li><strong>ICE</strong>：找路的总指挥。它把所有可能的地址都收集成候选清单：本机局域网地址、STUN 探到的映射地址、TURN 中转地址，然后按优先级逐对尝试连通性检查，选出能通的那一对。ICE 本身不是一种地址，而是一套「收集、排序、试连、选优」的流程（5.2 图里那一步）。</li>
+<li><strong>TURN</strong>：实在找不到直达的路，就请个「中转站」：双方都把媒体发给 TURN 服务器，由它转发给对方。TURN 几乎总能通（因为它走的是主动外连），但媒体要绕一圈，延迟更高，而且服务器要为每一路流付带宽钱，规模大了成本可观。</li>
+</ul>
+<p>穿透失败怎么办？面试答三层：一是<strong>自动兜底</strong>，ICE 试遍直连候选不通就切 TURN，用户无感，只是延迟和成本上升；二是<strong>优化成功率</strong>，比如部署多地 STUN/TURN 节点就近接入、支持更多传输方式（UDP 不通时试 TCP、甚至用 443 端口伪装成 HTTPS 流量穿过严格防火墙）；三是<strong>监控兜底比例</strong>，TURN 占比异常升高往往意味着某类网络环境出问题了，要能发现、能定位。企业内网、校园网、严格防火墙环境是穿透失败的高发区，这也是为什么商业 RTC 服务都要自建全球中转网络。</p>
+<p>对 xmax 这类业务再补一层：如果是客户端和服务端之间的实时流（上行原画面、下行生成结果），服务端通常有公网地址，穿透难度比双端 P2P 低很多，主要矛盾变成接入点就近、链路质量和成本；但如果涉及双人互动或连麦，穿透问题就完整回来了。</p>
+<h3 id="_98">易错点</h3>
+<ul>
+<li>以为 STUN 转发媒体：STUN 只告诉你映射地址，媒体不经过它；转发媒体的是 TURN。</li>
+<li>以为有 TURN 就不用管穿透率：TURN 是兜底不是常态，占比高意味着延迟和带宽成本双高，要监控和优化。</li>
+<li>忽略防火墙：有些网络只放行特定端口和协议，UDP 被封时再好的打洞也白搭，需要 TCP/443 等备选通道。</li>
+</ul>
+<h3 id="_99">常追问</h3>
+<ul>
+<li>为什么局域网内两台设备通话延迟最低？——ICE 会优先选中局域网候选，媒体不出内网，路程最短。</li>
+<li>TURN 走 TCP 和 UDP 有什么区别？——UDP 延迟低但可能被封，TCP 通用性好但有队头阻塞（见 5.1），通常 UDP 优先、TCP 兜底。</li>
+<li>怎么判断一次通话走的是直连还是中转？——看 ICE 最终选中的候选对类型，WebRTC 的统计接口（getStats）里能查到，排查延迟问题时先看这个。</li>
+</ul>
+<h2 id="54-p2psfumcu-simulcast-svc">5.4 P2P、SFU、MCU 三种架构怎么选？simulcast 和 SVC 是什么？</h2>
+<h3 id="_100">简要回答</h3>
+<p>P2P 是两人直连，简单便宜但人一多就爆；SFU 是服务器只转发不处理，每人上行一份、按需下行多份，是多人实时互动的主流；MCU 是服务器把多路画面合成一路再下发，客户端最省事但服务器算力贵、延迟高。simulcast 和 SVC 都是「一份流多种清晰度」的技术，让 SFU 能给不同网络的人发不同档位。</p>
+<h3 id="_101">详细回答</h3>
+<p>三种架构的区别，本质是「服务器在中间干多少活」。类比成开会：</p>
+<ul>
+<li><strong>P2P（直连）</strong>：两个人面对面聊，不需要会议室。延迟最低、没有服务器带宽成本。但三个人以上，每个人都要同时和所有人各连一条、发多份流，上行带宽和编码负担随人数暴涨。所以 P2P 只适合一对一或极小规模。</li>
+<li><strong>SFU（选择性转发）</strong>：租了个会议室，但主持人不发言、只负责传话。每个人只上行一份流到 SFU，SFU 把其他人的流转发给你，转发时不解码、不重新编码，只是挑包转发。服务器负担轻、延迟低，是现代多人会议和连麦的主流架构。代价是下行要收多路流，客户端解码和带宽压力随人数涨，需要靠下面的技术缓解。</li>
+<li><strong>MCU（混流）</strong>：主持人把所有人的发言整理成一份纪要再发给大家。服务器把多路音视频解码、合成一路画面、重新编码后下发。客户端只收一路，最省带宽和算力，老设备也扛得住；但服务器要为每路流做编解码，算力成本高，合成过程还多加延迟，画面布局也由服务器定死、客户端不灵活。</li>
+</ul>
+<p>选型口诀：<strong>一对一用 P2P，多人互动用 SFU，客户端极弱或需要录制合成画面时考虑 MCU</strong>（或 SFU 加旁路录制）。可以类比你做过的腾讯会议客户端：会议规模一上来，架构必然从直连走向服务器转发，这是同一道题。</p>
+<p>再讲两个配套技术，它们解决的是「SFU 给不同人发什么档位」的问题：</p>
+<ul>
+<li><strong>simulcast（多流）</strong>：发送端同时编码出高、中、低三档清晰度的流一起上行，SFU 按每个接收者的网络状况挑一档转发。网络好的人看高清，网络差的人看流畅，互不拖累。代价是发送端要多编几路、上行多占带宽。</li>
+<li><strong>SVC（可伸缩编码）</strong>：只编码一份流，但流内部是分层的——基础层保证能看，增强层叠加上去更清晰。SFU 转发时按需丢掉增强层，就能给不同人不同档位。比 simulcast 省上行和编码，但需要编码格式和硬件支持，不是所有设备都行。</li>
+</ul>
+<p>两者目的相同：<strong>让弱网的人降档、不拖累强网的人</strong>。面试时把这个目的说清，再各用一句话讲机制，就足够了。</p>
+<p>对 xmax 业务的映射：如果是单人实时生成（用户上行、服务端生成、下行结果），架构更像「客户端对服务端」的星型链路，重点在接入和生成管线，不完全是会议式 SFU 问题；但一旦做双人互动、连麦生成、观众围观，SFU 和多档位分发立刻变成核心问题。先问清产品形态再选架构，又是 6.5 框架的第一步。</p>
+<h3 id="_102">易错点</h3>
+<ul>
+<li>以为 SFU 会转码：SFU 只转发不解码，所以延迟低、成本低；需要转码合成的是 MCU。</li>
+<li>多人场景还想 P2P：人数稍多，上行份数和编码路数就爆炸，P2P 只适合一对一。</li>
+<li>以为 simulcast 免费：发送端多路编码费电发热、上行带宽翻倍，移动端要权衡档位数量。</li>
+</ul>
+<h3 id="_103">常追问</h3>
+<ul>
+<li>SFU 下行多路流，客户端扛不住怎么办？——按布局只订阅看得见的流（大画面高清、小画面低清、翻页外的不订），配合 simulcast/SVC 降档。</li>
+<li>录制和直播转推在 SFU 架构里怎么做？——旁路把流拉到录制/转推服务合成，不影响主链路的低延迟转发。</li>
+<li>MCU 还有存在的价值吗？——客户端算力极弱、需要统一画面布局、或要对接传统会议系统时，MCU 的「一路流」仍有优势。</li>
+</ul>
+<h2 id="55-jitter-buffernack-fec">5.5 弱网怎么办：jitter buffer、NACK 重传、FEC、降码率各解决什么？</h2>
+<h3 id="_104">简要回答</h3>
+<p>弱网有四种病：包来得忽快忽慢（抖动）、包丢了、带宽不够。jitter buffer 用一小段等待把抖动抹平；NACK 是丢包后请求重传，适合还来得及补的包；FEC 是提前多发冗余包、丢了能自己算回来；降码率（拥塞控制）是从源头少发，避免把网络堵得更死。四者配合，缺一不可。</p>
+<h3 id="_105">详细回答</h3>
+<p>先把弱网拆成三种症状，对症下药：</p>
+<p><strong>症状一：抖动</strong>——包没丢，但到达间隔忽长忽短，像公交车一会儿扎堆一会儿半天不来。直接按到达顺序播放就会一卡一卡。<strong>jitter buffer</strong>（抖动缓冲）的办法是：先攒一小段再开始播，用等待换平稳。类比水库：上游来水忽大忽小，水库蓄一蓄，下游放水就均匀了。代价是多一截固定延迟，所以缓冲不能太深；好的实现会动态调整深度，网络稳时浅一点降延迟，抖时深一点保流畅。</p>
+<p><strong>症状二：丢包</strong>——两种补法。<strong>NACK</strong>（否定确认）是接收端发现序号缺口后发请求「第 X 个包没收到，重发一下」，发送端补发。前提是补发的包赶在播放时刻之前到达，所以只适合延迟不大的网络；往返太久，补回来也过期了。<strong>FEC</strong>（前向纠错）是发送端提前多发一些冗余包，接收端丢了包能用冗余信息把原包算回来，不用等往返。类比寄快递时多附一份复印件：多占一点运费（带宽），但丢件不用重新寄。FEC 的代价是平时也占带宽，所以冗余比例要随丢包率动态调。实践中两者常配合：FEC 先扛一波，扛不住的再 NACK，彻底断了参考链就 PLI 请求关键帧（4.5）。这是一条从轻到重的恢复阶梯，面试时按这个顺序讲很有条理。</p>
+<p><strong>症状三：带宽不够</strong>——网络能承载的量小于你发的量，包在路上排队，延迟涨、丢包涨，越发越堵。解法是<strong>拥塞控制加降码率</strong>：发送端持续估算可用带宽（看延迟变化趋势、丢包率、接收端反馈），把编码码率贴着估算值走（4.4 讲的动态码率就是它在驱动）；带宽实在不够时，进一步降分辨率、降帧率，音频优先保（听不清比看不清更伤沟通）。核心思想是<strong>主动少发、别堵路</strong>：实时系统里，排队延迟比画质下降可怕得多。</p>
+<p>把四者串起来就是弱网对抗的全景：jitter buffer 抹抖动，FEC 和 NACK 补丢包，拥塞控制管总量，PLI 做最后兜底。可以类比你做过的 dsh-mobile 弱网恢复：消息流断了要重连、要补发、要降级，思路相通，只是视频多了「过期即无用」这条铁律——所有补救都要先问一句「还来不来得及播」。</p>
+<h3 id="_106">易错点</h3>
+<ul>
+<li>jitter buffer 越深越好：缓冲越深延迟越大，互动感越差；要在流畅和延迟之间动态平衡。</li>
+<li>什么包都重传：过期帧重传回来只能扔掉，还白占带宽挤压新帧；重传前先判断播放期限。</li>
+<li>FEC 冗余拉满：冗余本身占带宽，带宽紧张时加冗余等于雪上加霜；冗余比例要随丢包率和带宽动态调。</li>
+<li>只降码率不降分辨率：和 4.4 同一个坑，码率降了分辨率不降，满屏马赛克。</li>
+</ul>
+<h3 id="_107">常追问</h3>
+<ul>
+<li>延迟和流畅冲突时保哪个？——互动场景保延迟（宁可糊一点、跳一点），观看场景保流畅（可以多缓冲）；先看产品形态。</li>
+<li>怎么估算可用带宽？——综合看包到达间隔变化推断排队情况、丢包率和接收端反馈，持续小步调整，避免大起大落。</li>
+<li>音频弱网有什么特殊手段？——音频码率低、更值得保：优先分配带宽，用抗丢包编码和丢包隐藏（用前后声音猜补缺口）维持可懂度。</li>
+</ul>
+<h1 id="6">第 6 章 渲染与实时生成实战</h1>
+<h2 id="_108">全景</h2>
+<p>前面五章把画面采集、压缩、送过网络、解码还原，这一章解决最后一段路和整体实战：解码出来的画面怎么高效上屏（Surface 家族、OpenGL 纹理、零拷贝），声音和画面怎么对齐（音画同步），以及把全部链路串起来算一笔延迟账、定一套指标和降级策略。这一章和 xmax 的业务最贴：实时生成就是把「服务端推理」插进音视频链路中间，客户端要做的事——采集、编码、上行、接收、解码、渲染、弱网降级、指标监控——和做一款 RTC 产品高度重合。面试官问系统设计，基本就是在这一章里打转。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>核心概念</th>
+<th>代表问题编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上屏通道</td>
+<td>SurfaceView、TextureView、Surface</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>零拷贝</td>
+<td>OpenGL 纹理、SurfaceTexture、GPU 直达</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>音画同步</td>
+<td>时间戳、音频基准、丢帧追赶</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>延迟与指标</td>
+<td>端到端预算、首帧、卡顿定义</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>系统设计</td>
+<td>弱网降级、排查清单、答题框架</td>
+<td>6.5</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="61-surfaceviewtextureviewsurface">6.1 SurfaceView、TextureView、Surface 有什么区别？视频渲染选哪个？</h2>
+<h3 id="_109">简要回答</h3>
+<p>Surface 是画面数据的「投递口」，谁拿到它谁就能往里塞帧；SurfaceView 是带独立图层的 View，画面直达合成器，性能好但和普通 View 叠加变换受限；TextureView 把画面当纹理画进普通 View 层级里，能旋转缩放加透明，但多一层合成开销。视频渲染默认 SurfaceView，需要花哨变换时才用 TextureView。</p>
+<h3 id="_110">详细回答</h3>
+<p>先分清三个词的层级，它们不在一个维度上：</p>
+<ul>
+<li><strong>Surface</strong>：不是 View，而是一个「帧的投递口」。生产者（相机、解码器、OpenGL）拿到 Surface，往里塞一帧帧画面；消费者（屏幕合成器、编码器）从另一头取。类比成传送带的入口：谁站在入口放货都行，货最终送到哪由传送带决定。MediaCodec 的输入 Surface、解码输出 Surface、相机预览 Surface，用的都是它。</li>
+<li><strong>SurfaceView</strong>：一个特殊的 View，它在窗口里「挖了个洞」，洞后面有一块独立图层，画面不经过普通 View 的绘制流程，直接交给系统合成器上屏。好处是路径短、性能好、功耗低，适合视频播放和相机预览；坏处是它和普通 View 不在一个层级里，做旋转、缩放、透明度动画、圆角裁剪这类变换很受限，多个 SurfaceView 叠加的层级关系也要小心。</li>
+<li><strong>TextureView</strong>：把画面变成一张 OpenGL 纹理，再作为普通 View 的内容画出来。因为回到了普通 View 层级，旋转、缩放、透明、动画、截图都好做；代价是多一层纹理合成，性能和功耗略差，极端场景还可能多一帧延迟。</li>
+</ul>
+<p>选型口诀：<strong>默认 SurfaceView，要变换才 TextureView</strong>。全屏播放、相机预览、实时通话的主画面，用 SurfaceView；小窗悬浮、需要圆角/动画/手势缩放的画面，TextureView 更顺手。对 xmax 这类生成业务：生成结果的主画面大概率是全屏或大窗展示，SurfaceView 合适；如果产品要做画中画、拖拽缩放、和 UI 元素融合的特效，就要评估 TextureView 的灵活性值不值得那点开销。</p>
+<p>还有两个实战细节：一是 <strong>Surface 的生命周期</strong>，SurfaceView 的 Surface 会随可见性创建销毁（<code>SurfaceHolder.Callback</code> 的 created/changed/destroyed），解码器和相机要跟着绑定解绑，处理不好就是黑屏、闪退、切后台回来画面没了——这是音视频客户端最高频的坑之一。二是<strong>宽高比</strong>，视频分辨率和 View 尺寸不一致时要算好缩放方式（填满裁剪还是完整显示留黑边），别把人脸拉变形。</p>
+<h3 id="_111">易错点</h3>
+<ul>
+<li>把 Surface 当 View 用：Surface 只是投递口，没有布局、没有点击、不能直接 addView；要上屏得靠 SurfaceView 或 TextureView 承载。</li>
+<li>Surface 销毁了还在往里塞帧：切后台、页面跳转时 Surface 可能被回收，生产者必须及时停、及时解绑，否则黑屏或崩溃。</li>
+<li>无脑全用 TextureView 求灵活：多一层合成的开销在低端机和长时间通话时会被放大成发热和掉帧，默认先 SurfaceView。</li>
+</ul>
+<h3 id="_112">常追问</h3>
+<ul>
+<li>为什么 SurfaceView 性能更好？——画面走独立图层直达合成器，跳过普通 View 的绘制与合成路径，少一次拷贝和合成。</li>
+<li>解码器输出到 Surface 和输出到字节数组有什么区别？——输出到 Surface 是零拷贝直达上屏；输出到字节数组要经 CPU 拷贝再处理，慢且费电，一般只在需要逐像素处理时用。</li>
+<li>小窗模式（画中画）选哪个？——小窗要拖拽、缩放、圆角，TextureView 的灵活性更值；固定位置的悬浮窗也可以用 SurfaceView，看产品形态。</li>
+</ul>
+<h2 id="62-opengl-cpu">6.2 OpenGL 纹理和零拷贝：相机帧怎么不经 CPU 直接送去编码和显示？</h2>
+<h3 id="_113">简要回答</h3>
+<p>相机帧不落 CPU 内存，而是以 GPU 纹理的形式存在显存里：相机把帧写进 SurfaceTexture，OpenGL 拿到纹理后做裁剪、旋转、美颜等处理，再把结果分别画到编码器的输入 Surface 和屏幕的 Surface 上。整个过程像素不经 CPU 拷贝，这就是零拷贝，又快又省电。</p>
+<h3 id="_114">详细回答</h3>
+<p>先理解为什么要零拷贝。一帧高清画面是好几 MB 数据，如果每帧都从相机拷到 CPU 内存、处理完再拷给编码器、再拷一份给屏幕，一秒几十帧下来，内存带宽被吃光，CPU 忙到发热，延迟还层层叠加。零拷贝的思想是：<strong>像素只待在 GPU 显存里，各方传的是「引用」而不是数据本身</strong>。类比成图书馆：大家传阅的是书架编号，不是把整本书复印一份抱走。</p>
+<p>链路长这样，每一步都不碰 CPU 像素：</p>
+<ol>
+<li><strong>相机出帧</strong>：相机把帧写到一个 Surface 上，这个 Surface 背后连着 <strong>SurfaceTexture</strong>——它把收到的帧变成一张 OpenGL 纹理（准确说是外部纹理，采样方式和普通纹理略有不同）。</li>
+<li><strong>GL 处理</strong>：OpenGL 用这张纹理做文章：旋转方向、裁剪比例、镜像、美颜滤镜、加水印，都是在 GPU 上对纹理做一次绘制。处理结果可以先画到一张中间纹理（帧缓冲）里备用。</li>
+<li><strong>双路分发</strong>：同一份处理结果画两遍——一遍画到 MediaCodec 的输入 Surface（送去编码上行），一遍画到屏幕的 Surface（本地预览）。两路共用同一份源纹理，不重复采集、不重复处理。</li>
+</ol>
+<p>这条链路里每个环节都只传句柄和纹理编号，CPU 只负责发号施令（发 GL 指令），不搬运像素。这就是为什么实时美颜、实时滤镜能在手机上跑得动：活全在 GPU 上干。</p>
+<p>对 xmax 业务的映射很直接：上行前如果要做人脸检测框选、背景处理、画质增强预处理，尽量放在这条 GPU 链路里做，别把帧拉回 CPU 处理再塞回去；下行生成结果如果要和本地 UI 做融合（比如叠加字幕、特效、画中画），同样走纹理合成。判断标准就一句：<strong>像素数据进 CPU 的次数越少越好，最好是零次</strong>。</p>
+<p>两个配套概念顺带提：<strong>EGL 上下文</strong>是 OpenGL 的工作环境，纹理在哪个上下文创建、跨线程共享要处理好，上下文丢了纹理就失效，这是 GL 链路常见的崩溃源；<strong>时间戳</strong>要随帧一起传递（SurfaceTexture 能拿到帧的时间戳），编码和同步都靠它，不能只传画面不传时间。</p>
+<h3 id="_115">易错点</h3>
+<ul>
+<li>把相机帧读回 CPU 再处理：逐帧拷贝像素是性能和功耗的无底洞，低端机直接掉帧发热。</li>
+<li>预览和编码各采一路：重复采集浪费资源还容易不一致；正确做法是一路采集、GPU 处理后双路分发。</li>
+<li>忽略方向和镜像：前置相机预览要镜像、编码上行通常不镜像，旋转角度各机型还不一样，处理错了就是画面横着或左右反。</li>
+</ul>
+<h3 id="_116">常追问</h3>
+<ul>
+<li>美颜滤镜为什么放 GPU？——逐像素运算是 GPU 的强项，CPU 做同样的事慢且费电，还会把帧拉回内存破坏零拷贝。</li>
+<li>解码后的画面能走零拷贝吗？——能，解码输出到 Surface 直达上屏（见 6.1）；要再做特效就输出到 SurfaceTexture 转纹理处理。</li>
+<li>零拷贝是不是完全没有拷贝？——像素数据不经 CPU 搬运，GPU 内部仍有绘制和合成；省掉的是最贵的那段 CPU 拷贝和内存带宽。</li>
+</ul>
+<h2 id="63">6.3 音画同步怎么做？为什么通常以音频为基准？</h2>
+<h3 id="_117">简要回答</h3>
+<p>音画同步靠时间戳：每帧音视频都带播放时刻，播放时把视频帧的时刻和音频正在播的时刻对齐，快了就等、慢了就丢。通常以音频为基准，因为人耳对声音的卡顿和变速极其敏感，而视频丢一两帧、重复一帧，眼睛很难察觉。</p>
+<h3 id="_118">详细回答</h3>
+<p>先讲时间戳体系。采集时，每帧音视频都打上一个<strong>采集时刻</strong>；编码后通过 RTP 的时间戳字段传到对端（5.1 讲过）；接收端解码后，拿着时间戳决定「这帧该在什么时候播」。但音频和视频是两条独立的流，各自的时间戳起点不同、时钟速率也不同，怎么对齐？靠 RTCP 的发送者报告：它定期告诉接收端「我这条流的时间戳 X 对应墙上时钟的 Y 时刻」，两条流都换算到同一个墙上时钟，就能对齐到同一条时间轴上。这是音画同步的数学基础，面试讲到这一层就够了。</p>
+<p>对齐之后，播放策略是<strong>以音频时钟为基准，视频向音频看齐</strong>：</p>
+<ul>
+<li>视频帧到了但播放时刻还没到（超前）：先在缓冲里等一等。</li>
+<li>视频帧的播放时刻已经过了（迟到）：直接丢掉，或者加速追赶，不能为了等它把音频也拖住。</li>
+<li>音频则尽量连续播放，缺口用丢包隐藏等手段补（5.5 提过），实在不行才静音等待。</li>
+</ul>
+<p>为什么基准是音频不是视频？因为人的感知不对称：声音断一下、变速一下，立刻能听出来，通话体验直接崩；视频丢一帧、重复一帧、晚几十毫秒，眼睛基本无感。类比乐队演出：鼓手（音频）定节奏，其他乐手（视频）跟鼓走，鼓不能停下来等谁。口型对齐（唇音同步）也是同理：声音和口型差出几十毫秒量级，人就会觉得「对不上」，所以同步精度要控制在感知阈值以内，具体指标按产品体验定，不要编造数字。</p>
+<p>实战里还有三个坑：一是<strong>时钟漂移</strong>，两端设备时钟速率有微小差异，长时间通话误差会累积，要靠持续校准而非一次性对齐；二是<strong>时间戳源头要统一</strong>，采集打戳用单调时钟、音视频共用同一时钟基准，源头乱了后面全乱（4.3 提过）；三是<strong>生成业务的特殊性</strong>，xmax 这类场景里声音可能是原声、合成声或生成画面自带的声音，生成管线引入的延迟如果音视频不一致，同步问题会被放大，要在链路设计时就想清楚时间戳怎么贯穿服务端推理这一段。</p>
+<h3 id="_119">易错点</h3>
+<ul>
+<li>以视频为基准拖音频：为了等视频帧让音频卡顿变速，体验灾难；永远音频优先。</li>
+<li>时间戳用墙上时钟打：系统时间会被校准跳变，播放节奏跟着乱；要用单调时钟。</li>
+<li>只对齐一次就不管了：时钟漂移会让长时间通话慢慢错位，要持续微调校准。</li>
+</ul>
+<h3 id="_120">常追问</h3>
+<ul>
+<li>视频迟到太多怎么办？——丢帧追赶，必要时请求关键帧快速重置（4.5），而不是把已过期的帧排队播完。</li>
+<li>纯音频通话还要同步吗？——不需要音画同步，但仍要靠 jitter buffer 把声音播平稳（5.5）。</li>
+<li>录制回放的音画同步和实时有什么不同？——回放可以精确按时间戳调度、还能拖动定位；实时只能边收边播，容错靠丢帧和缓冲。</li>
+</ul>
+<h2 id="64">6.4 实时生成的端到端延迟预算怎么拆？首帧、卡顿这些指标怎么定？</h2>
+<h3 id="_121">简要回答</h3>
+<p>端到端延迟是整条链路各段延迟之和：采集、预处理、编码、上行、服务端推理、下行、解码渲染，逐段拆开量、逐段优化。指标要先定义清楚再谈数字：首帧是「从开始到第一帧画面出现」，卡顿是「播放中帧间隔异常拉长」，延迟看分布不看平均。具体目标值由产品形态定，面试讲拆解方法和定义，不编造数字。</p>
+<h3 id="_122">详细回答</h3>
+<p>先把链路画出来，延迟预算就是给每一段「分账」：</p>
+<figure class="figwrap"><svg class="fig" viewBox="0 0 400 533" role="img" aria-label="实时生成端到端延迟预算：采集一帧、预处理、编码、上行传输、服务端推理生成、下行传输、解码与渲染上屏，逐段拆解量级">
+<defs><marker id="ah-av3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrh" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box" x="16" y="8" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="32" text-anchor="middle">采集一帧</text>
+<text class="s" x="200.0" y="54" text-anchor="middle">相机出帧，约等一帧时间</text>
+<line class="arr" x1="200" y1="61" x2="200" y2="85" marker-end="url(#ah-av3)"/>
+<rect class="box" x="16" y="85" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="109" text-anchor="middle">预处理</text>
+<text class="s" x="200.0" y="131" text-anchor="middle">裁剪缩放美颜，尽量放 GPU 做</text>
+<line class="arr" x1="200" y1="138" x2="200" y2="162" marker-end="url(#ah-av3)"/>
+<rect class="box" x="16" y="162" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="186" text-anchor="middle">编码压缩</text>
+<text class="s" x="200.0" y="208" text-anchor="middle">硬编一帧，低延迟模式少排队</text>
+<line class="arr" x1="200" y1="215" x2="200" y2="239" marker-end="url(#ah-av3)"/>
+<rect class="box" x="16" y="239" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="263" text-anchor="middle">上行传输</text>
+<text class="s" x="200.0" y="285" text-anchor="middle">网络决定，弱网时波动最大</text>
+<line class="arr" x1="200" y1="292" x2="200" y2="316" marker-end="url(#ah-av3)"/>
+<rect class="accent" x="16" y="316" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="340" text-anchor="middle">服务端推理生成</text>
+<text class="s" x="200.0" y="362" text-anchor="middle">模型算力决定，通常是大头</text>
+<line class="arr" x1="200" y1="369" x2="200" y2="393" marker-end="url(#ah-av3)"/>
+<rect class="box" x="16" y="393" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="417" text-anchor="middle">下行传输</text>
+<text class="s" x="200.0" y="439" text-anchor="middle">生成结果回传，同样受网络影响</text>
+<line class="arr" x1="200" y1="446" x2="200" y2="470" marker-end="url(#ah-av3)"/>
+<rect class="box" x="16" y="470" width="368" height="53" rx="8"/>
+<text class="t" x="200.0" y="494" text-anchor="middle">解码与渲染上屏</text>
+<text class="s" x="200.0" y="516" text-anchor="middle">硬解后直接上屏，少拷贝</text>
+</svg></figure>
+
+<p>拆预算的方法比数字重要，记住三条：</p>
+<ul>
+<li><strong>逐段打点</strong>：每段的进出都打时间戳，上报后就能算出每段占多少、哪段是瓶颈。没有打点就没有优化，全靠猜。可以类比你做过的稳定性优化：先有监控和归因，再谈治理，顺序不能反。</li>
+<li><strong>看分布不看平均</strong>：延迟要看中位数和高分位（比如 p95），平均值会被大量好情况拉低，掩盖弱网用户的真实体验。面试说「我们看 p50 和 p95」比报一个平均数字专业得多。</li>
+<li><strong>区分固定成本和波动成本</strong>：采集、编解码、推理这类是相对固定的量级（约一帧时间、模型算力决定），优化靠算法和硬件；上下行传输是波动最大的，优化靠就近接入、弱网策略（5.5）。预算表里把两类分开，优化方向自然清晰。</li>
+</ul>
+<p>再讲指标定义，面试官问「首帧、卡顿怎么定」，考的是你能不能把模糊体验变成可测量的口径：</p>
+<ul>
+<li><strong>首帧时间</strong>：从用户触发（点开始/进房间）到第一帧生成画面上屏的时长。它包含建连、等关键帧、推理冷启动等一串环节，优化要逐段拆（预连接、提前请求关键帧、模型预热）。注意区分「本地预览首帧」和「生成结果首帧」，后者才是用户真正等的。</li>
+<li><strong>卡顿</strong>：播放中相邻帧间隔显著超过正常帧间隔的次数和时长。定义时要定清阈值口径（超过几倍帧间隔算一次卡顿）、统计窗口（每分钟卡顿时长占比），口径定了才能横向比较和防劣化。</li>
+<li><strong>端到端延迟</strong>：从用户做出动作（说话、动嘴）到生成画面反映出来的总时长，就是上面预算表七段之和。实时互动对它最敏感，目标值由产品形态决定——对话式互动要求严，展示式生成可以放宽，不要张口报一个编造的毫秒数。</li>
+</ul>
+<h3 id="_123">易错点</h3>
+<ul>
+<li>只报总延迟不拆段：说不清瓶颈在哪一段，优化无从下手；先打点拆段，再谈目标。</li>
+<li>用平均值汇报延迟：弱网用户被平均掉，指标好看体验差；看分位数。</li>
+<li>把本地预览当首帧：用户等的是生成结果，拿预览首帧充数是自欺欺人，口径要和用户感知对齐。</li>
+</ul>
+<h3 id="_124">常追问</h3>
+<ul>
+<li>延迟预算里哪段通常最大？——服务端推理和网络传输是两大头，前者靠模型与算力优化，后者靠就近接入与弱网策略；客户端编解码相对可控。</li>
+<li>首帧慢怎么排查？——按建连、关键帧等待、推理冷启动、解码上屏逐段打点看哪段耗时长，再针对性优化。</li>
+<li>指标定完怎么防劣化？——指标进监控看板、设告警阈值、发版前后对比分位数，劣化能定位到版本和机型。</li>
+</ul>
+<h2 id="65">6.5 弱网降级策略和常见坑排查清单：面试被问系统设计怎么答？</h2>
+<h3 id="_125">简要回答</h3>
+<p>系统设计题的答题框架五步：先问清约束（实时互动还是生成观看、几人、什么设备），再画链路（采集到渲染全链路），然后拆延迟预算，接着讲弱网降级阶梯，最后讲指标监控。降级核心是分档：网络越差，依次降码率、分辨率、帧率，保音频、保流畅，实在不行给用户明确提示而不是假装正常。</p>
+<h3 id="_126">详细回答</h3>
+<p>先给可背的答题框架，任何音视频系统设计题都能套：</p>
+<ol>
+<li><strong>先问清约束</strong>：是实时互动（对话、连麦）还是生成后观看？几个人参与？目标设备和网络环境？延迟和画质哪个优先？约束不同，架构完全不同（5.1、5.4 都强调过）。先问这一句，就显得你不是在背方案。</li>
+<li><strong>画链路</strong>：采集 → 预处理 → 编码 → 上行 → 服务端（转发或推理）→ 下行 → 解码 → 渲染，音频单独一条线，信令单独一条线。链路画全，后面的讨论才有落点。</li>
+<li><strong>拆延迟预算</strong>：按 6.4 的方法逐段分账，指出哪段是大头、哪段波动大，优化手段对应到段。</li>
+<li><strong>弱网降级</strong>：讲清下面的降级阶梯和恢复阶梯（5.5 的 jitter buffer、FEC、NACK、PLI）。</li>
+<li><strong>指标监控</strong>：首帧、卡顿、端到端延迟、丢包率、降级档位分布，打点上报、分位数看板、告警防劣化（6.4）。</li>
+</ol>
+<p><strong>弱网降级阶梯</strong>（从轻到重，网络恢复时反向逐级升回，避免来回跳变）：</p>
+<ul>
+<li>第一档：降码率，画面略糊但流畅不变（拥塞控制自动完成，5.5）。</li>
+<li>第二档：降分辨率，保住每像素的码率，避免马赛克（4.4 的三角关系）。</li>
+<li>第三档：降帧率，动作变顿但单帧清晰；或按产品取向与上一档换序。</li>
+<li>第四档：保音频弃视频，画面冻住或切头像，声音不断——沟通不断线是底线。</li>
+<li>第五档：明确提示用户网络不佳并给出建议（切网络、关其他下载），而不是无限转圈假装在加载。</li>
+</ul>
+<p>降级要<strong>快降慢升</strong>：网络变差立刻降，避免堵死；网络变好慢慢升，避免刚升上去又堵、档位反复横跳。档位切换还要有最小间隔和滞后区间，防抖动。可以类比你做过的 dsh-mobile 流式消息弱网恢复：断连重连、状态同步、降级提示，是同一套产品逻辑，只是视频多了画质档位这一维。</p>
+<p><strong>常见坑排查清单</strong>（面试举例、实际排查都能用，按症状对号入座）：</p>
+<ul>
+<li><strong>黑屏</strong>：先查 Surface 生命周期绑定（6.1）、解码器是否拿到参数集和关键帧（4.3、4.5）、权限是否给了。</li>
+<li><strong>有声音没画面 / 有画面没声音</strong>：查对应流是否协商成功（SDP，5.2）、订阅是否建立、解码是否报错。</li>
+<li><strong>花屏冻屏</strong>：查丢包率和参考链，PLI 是否发出、关键帧是否回来（4.5）。</li>
+<li><strong>延迟越来越大</strong>：查 jitter buffer 是否越攒越深、码率是否超过带宽在排队（5.5）、时钟漂移（6.3）。</li>
+<li><strong>发热掉帧</strong>：查是否软编软解、是否像素经 CPU 拷贝（6.2）、分辨率帧率是否超出机型能力（4.3）。</li>
+<li><strong>切后台回来没画面</strong>：查 Surface 销毁重建、相机和编解码器的释放与重建顺序、是否请求了新关键帧。</li>
+<li><strong>回声</strong>：查回声消除是否开启、扬声器和麦克风距离、是否用了外放加外接设备等特殊路径。</li>
+<li><strong>首帧慢</strong>：按 6.4 逐段打点，建连、关键帧、冷启动逐个排除。</li>
+</ul>
+<p>排查的通用顺序：先看指标（丢包、延迟、档位）定性是网络问题还是端侧问题，再看日志（协商、编解码错误码、ICE 选中候选类型）定位环节，最后才动代码。这个顺序讲出来，就是有实战感的答法——哪怕你没做过音视频，你做过的稳定性优化和弱网恢复，方法论是相通的，诚实说明「音视频是正在补的，方法论可以迁移」比编造经历强得多。</p>
+<h3 id="_127">易错点</h3>
+<ul>
+<li>上来就报方案不问约束：实时互动和生成观看是两套架构，约束没问清，方案再细也是错的。</li>
+<li>降级只降不升或来回横跳：要快降慢升加防抖，档位稳定本身就是体验。</li>
+<li>弱网时硬撑高清：排队延迟和丢包会让体验全面崩盘，主动降档才是保体验。</li>
+<li>排查靠猜不靠指标：先用丢包、延迟、档位数据定性，再看日志定位，别一上来改代码。</li>
+</ul>
+<h3 id="_128">常追问</h3>
+<ul>
+<li>让你设计一个实时换装/换形象功能，你怎么答？——套五步框架：先问实时互动还是生成观看、延迟容忍多少；画链路时把服务端推理插进上下行之间；拆预算指出推理和网络是大头；降级时上行保人脸区域清晰度、下行降档保流畅；指标盯首帧、卡顿、端到端延迟分位数。</li>
+<li>降级档位怎么定才不抖？——快降慢升、升档要观察一段时间网络稳定、档位间留滞后区间、切换设最小间隔。</li>
+<li>怎么证明你的优化有效？——优化前后同口径对比指标分位数（6.4），并看降级档位分布和卡顿率变化，用数据说话。</li>
+</ul>
+<h1 id="20">附录：高频速记 20 条</h1>
+<ol>
+<li><strong>视频为什么能压小？</strong> —— 只存变化：帧间/帧内预测加有损量化，静止画面数据量接近零。</li>
+<li><strong>H.264 和 H.265 怎么选？</strong> —— 先看硬编硬解支持和对端兼容，再比压缩率，H.265 更省码率但更费算力。</li>
+<li><strong>I/P/B 帧区别？</strong> —— I 帧独立完整，P 帧参考前面，B 帧参考前后压得最小但多等一帧延迟。</li>
+<li><strong>GOP 是什么？</strong> —— 两个 I 帧之间的一组帧，越长越省码率、丢包后恢复越慢。</li>
+<li><strong>实时为什么零 B 帧？</strong> —— B 帧要等未来帧加延迟，参考关系复杂还放大丢包影响。</li>
+<li><strong>MediaCodec 同步异步区别？</strong> —— 同步自己轮询取数据，异步系统回调通知，新代码优先异步。</li>
+<li><strong>硬编为什么重要？</strong> —— 专用硬件编码快又省电，软编费电发热，实时高清基本靠硬编。</li>
+<li><strong>CBR 和 VBR 区别？</strong> —— CBR 流量平稳好预测，VBR 按画面复杂度花码率，实时偏 CBR 加动态调整。</li>
+<li><strong>码率帧率分辨率关系？</strong> —— 三角互相制约，降码率要配套降分辨率，否则满屏马赛克。</li>
+<li><strong>花屏怎么救？</strong> —— 参考链断了靠 P 帧自愈不了，发 PLI 请求关键帧重置画面，并做节流防风暴。</li>
+<li><strong>RTP 和 RTCP 分工？</strong> —— RTP 送媒体带序号时间戳，RTCP 送反馈汇报质量并承载控制请求。</li>
+<li><strong>为什么不用 TCP？</strong> —— TCP 队头阻塞让迟到帧拖累所有帧，实时宁可丢帧不要等帧。</li>
+<li><strong>SDP 和 Offer/Answer？</strong> —— SDP 是能力清单，Offer 提议、Answer 定稿，经自己实现的信令通道交换。</li>
+<li><strong>ICE/STUN/TURN？</strong> —— ICE 是打洞总流程，STUN 探映射地址尝试直连，TURN 中转兜底但贵且多一跳。</li>
+<li><strong>P2P/SFU/MCU 怎么选？</strong> —— 一对一 P2P，多人 SFU 只转发，MCU 合成一路贵但客户端最省。</li>
+<li><strong>simulcast 和 SVC？</strong> —— 都是一份流多档清晰度，让弱网的人降档不拖累强网的人。</li>
+<li><strong>弱网四件套？</strong> —— jitter buffer 抹抖动，FEC 提前冗余，NACK 请求重传，降码率别堵路。</li>
+<li><strong>SurfaceView 和 TextureView？</strong> —— 默认 SurfaceView 性能好，要旋转缩放透明变换才用 TextureView。</li>
+<li><strong>零拷贝是什么？</strong> —— 像素只待在 GPU 纹理里传引用不传数据，相机帧直达编码和显示不经 CPU。</li>
+<li><strong>音画同步以谁为基准？</strong> —— 以音频为基准视频看齐，人耳对声音卡顿敏感，视频丢帧眼睛难察觉。</li>
+</ol>
+<h1 id="_129">资料来源</h1>
+<p>本文件内容为自写整理，面向零基础面试备考，机制口径参考 Android 官方文档与 WebRTC 官方文档的公开说明：Android 开发者文档（Camera2 / CameraX / MediaCodec / AAudio 等主题）见 developer.android.com，WebRTC 官方文档见 webrtc.org。具体参数与指标口径均为方法论层面的说明，未引用特定产品的内部数据；落地时请以目标设备实测和官方文档最新版本为准。</p>
+</main>
+</div>
+<script>
+// mobile sidebar drawer: open/close, scrim tap, Esc, lock body scroll
+var menuBtn = document.getElementById('menuBtn');
+var scrim = document.getElementById('scrim');
+function setSide(open) {
+  document.body.classList.toggle('side-open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+menuBtn.addEventListener('click', function () {
+  setSide(!document.body.classList.contains('side-open'));
+});
+scrim.addEventListener('click', function () { setSide(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') setSide(false);
+});
+document.getElementById('sidebar').addEventListener('click', function (e) {
+  if (e.target.tagName === 'A' && window.innerWidth <= 900) {
+    setSide(false);
+  }
+});
+// scrollspy: highlight current question in the sidebar
+var links = Array.prototype.slice.call(document.querySelectorAll('[data-target]'));
+var heads = links.map(function (a) { return document.getElementById(a.getAttribute('data-target')); });
+function onScroll() {
+  var pos = window.scrollY + 120, current = null;
+  for (var i = 0; i < heads.length; i++) {
+    if (heads[i] && heads[i].offsetTop <= pos) current = heads[i].id;
+  }
+  links.forEach(function (a) {
+    a.classList.toggle('active', a.getAttribute('data-target') === current);
+  });
+}
+var ticking = false;
+window.addEventListener('scroll', function () {
+  if (!ticking) { window.requestAnimationFrame(function () { onScroll(); ticking = false; }); ticking = true; }
+}, { passive: true });
+onScroll();
+
+// theme toggle: follow system -> light -> dark -> follow system
+(function () {
+  var btn = document.getElementById('themeBtn');
+  if (!btn) return;
+  var modes = ['auto', 'light', 'dark'];
+  var names = { auto: '跟随系统', light: '亮色', dark: '暗色' };
+  function current() {
+    var m = null;
+    try { m = localStorage.getItem('theme-mode'); } catch (e) {}
+    return (m === 'light' || m === 'dark') ? m : 'auto';
+  }
+  function apply(m) {
+    if (m === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', m);
+    btn.setAttribute('aria-label', '切换亮暗模式：当前' + names[m]);
+    btn.title = '亮暗模式：' + names[m] + '（点击切换）';
+  }
+  apply(current());
+  btn.addEventListener('click', function () {
+    var next = modes[(modes.indexOf(current()) + 1) % modes.length];
+    try { localStorage.setItem('theme-mode', next); } catch (e) {}
+    apply(next);
+  });
+})();
+</script>
+</body>
+</html>
