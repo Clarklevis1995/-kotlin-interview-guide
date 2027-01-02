@@ -71,6 +71,7 @@ a:hover{text-decoration:underline}
 .content h3{font-size:17px;line-height:1.45;margin:22px 0 8px;scroll-margin-top:76px}
 .content h4{font-size:15.5px;margin:18px 0 6px;scroll-margin-top:76px}
 .content p{margin:10px 0}
+.content p.num-item{margin:6px 0;padding-left:1.6em;text-indent:-1.6em}
 .content ul,.content ol{margin:8px 0;padding-left:24px}
 .content li{margin:4px 0}
 .content blockquote{border-left:3px solid var(--brand);background:var(--quote-bg);margin:14px 0;padding:10px 16px;color:var(--quote-text)}
@@ -685,9 +686,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_5">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>只读的是引用，不是对象</strong>：<code>val list = mutableListOf(1)</code> 不能换一个新列表，但可以 <code>add</code> 元素。
-② <strong>const val 只能用在固定位置</strong>：顶层属性、<code>companion object</code> 或 <code>object</code> 内，且类型只能是 <code>String</code> 或基本类型。
-③ <strong>const val 没有运行时成本</strong>：编译期直接内联到使用处，不走字段访问。</p>
+<p class="num-item">① <strong>只读的是引用，不是对象</strong>：<code>val list = mutableListOf(1)</code> 不能换一个新列表，但可以 <code>add</code> 元素。</p>
+<p class="num-item">② <strong>const val 只能用在固定位置</strong>：顶层属性、<code>companion object</code> 或 <code>object</code> 内，且类型只能是 <code>String</code> 或基本类型。</p>
+<p class="num-item">③ <strong>const val 没有运行时成本</strong>：编译期直接内联到使用处，不走字段访问。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">TIMEOUT_MS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5</span><span class="n">_000L</span><span class="w">          </span><span class="c1">// 顶层或 companion object 内</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">Api</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">companion</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="p">{</span>
@@ -697,8 +698,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>const val</code> 不能修饰 <code>var</code>，不能用于局部变量，不能用函数返回值初始化。
-② <code>val</code> 的自定义 getter 每次访问都会重新计算，不是只算一次。</p>
+<p class="num-item">① <code>const val</code> 不能修饰 <code>var</code>，不能用于局部变量，不能用函数返回值初始化。</p>
+<p class="num-item">② <code>val</code> 的自定义 getter 每次访问都会重新计算，不是只算一次。</p>
 <h3 id="_6">面试官常追问</h3>
 <ul>
 <li><code>val</code> 修饰的集合为什么还能 <code>add</code>？——<code>val</code> 保证引用不可变，不是对象不可变；想保证内容不可变，要用 <code>listOf()</code> 返回的只读 <code>List</code>，注意它只是只读视图，底层仍可被持有可变引用的代码修改。</li>
@@ -714,9 +715,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_8">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <strong>类型层面区分可空与非空</strong>：非空类型的值编译器直接保证不为 null，可空类型必须先处理 null 才能使用。
-② <strong>安全调用会短路</strong>：<code>a?.b?.c</code> 链上任一环节为 null，整个链直接返回 null。
-③ <strong><code>?:</code> 右侧常用来提前返回</strong>：<code>user?.name ?: return</code> 是最典型的写法。</p>
+<p class="num-item">① <strong>类型层面区分可空与非空</strong>：非空类型的值编译器直接保证不为 null，可空类型必须先处理 null 才能使用。</p>
+<p class="num-item">② <strong>安全调用会短路</strong>：<code>a?.b?.c</code> 链上任一环节为 null，整个链直接返回 null。</p>
+<p class="num-item">③ <strong><code>?:</code> 右侧常用来提前返回</strong>：<code>user?.name ?: return</code> 是最典型的写法。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">lengthOrZero</span><span class="p">(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="kt">String?</span><span class="p">):</span><span class="w"> </span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">?.</span><span class="na">length</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="m">0</span>
 
 <span class="kd">fun</span><span class="w"> </span><span class="nf">printName</span><span class="p">(</span><span class="n">user</span><span class="p">:</span><span class="w"> </span><span class="n">User?</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -726,8 +727,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 不要用 <code>!!</code> 去“修”编译错误，那是把编译期错误推迟成线上崩溃。
-② <code>a?.b?.c</code> 链式调用中任一环节为 null，整个链返回 null，别指望中间环节会执行。</p>
+<p class="num-item">① 不要用 <code>!!</code> 去“修”编译错误，那是把编译期错误推迟成线上崩溃。</p>
+<p class="num-item">② <code>a?.b?.c</code> 链式调用中任一环节为 null，整个链返回 null，别指望中间环节会执行。</p>
 <h3 id="_9">面试官常追问</h3>
 <ul>
 <li>一段没有任何 <code>!!</code> 的 Kotlin 代码为什么还会 NPE？——四个缺口：① Java 互调的平台类型 <code>String!</code>；② <code>lateinit</code> 未初始化；③ 显式抛出的 NPE；④ 泛型擦除后外部传入了 null，比如 Java 集合里塞了 null。</li>
@@ -740,8 +741,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_11">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>==</code> 比的是内容，<code>===</code> 比的是身份，两个概念不要混用。
-② 普通类不重写 <code>equals</code> 时，<code>==</code> 会退化为引用比较，和 <code>===</code> 效果一样。</p>
+<p class="num-item">① <code>==</code> 比的是内容，<code>===</code> 比的是身份，两个概念不要混用。</p>
+<p class="num-item">② 普通类不重写 <code>equals</code> 时，<code>==</code> 会退化为引用比较，和 <code>===</code> 效果一样。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hello"</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="s">"hello"</span><span class="p">.</span><span class="na">toCharArray</span><span class="p">())</span>
 <span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="w">   </span><span class="c1">// true，内容相同</span>
@@ -760,9 +761,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_14">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 模板里想输出字面 <code>$</code>，要写 <code>${'$'}</code>。
-② <code>trimIndent()</code> 按最小缩进裁剪，<code>trimMargin()</code> 默认以 <code>|</code> 为边界。
-③ 原始字符串里不能写 <code>${}</code> 转义，需要拼接。</p>
+<p class="num-item">① 模板里想输出字面 <code>$</code>，要写 <code>${'$'}</code>。</p>
+<p class="num-item">② <code>trimIndent()</code> 按最小缩进裁剪，<code>trimMargin()</code> 默认以 <code>|</code> 为边界。</p>
+<p class="num-item">③ 原始字符串里不能写 <code>${}</code> 转义，需要拼接。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Clark"</span>
 <span class="n">println</span><span class="p">(</span><span class="s">"Hello, </span><span class="si">$</span><span class="n">name</span><span class="s">! 长度 </span><span class="si">${</span><span class="n">name</span><span class="p">.</span><span class="na">length</span><span class="si">}</span><span class="s">"</span><span class="p">)</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"""</span>
@@ -779,8 +780,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_16">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 穷举检查的价值在于“加分支就报错”：新增一个 <code>Result</code> 子类，所有穷举的 <code>when</code> 都会编译报错，逼你在每个处理点补分支，这正是密封类型做 UI 状态机的价值。
-② <code>when</code> 无 subject 时退化为 if-else 链，分支是布尔表达式。</p>
+<p class="num-item">① 穷举检查的价值在于“加分支就报错”：新增一个 <code>Result</code> 子类，所有穷举的 <code>when</code> 都会编译报错，逼你在每个处理点补分支，这正是密封类型做 UI 状态机的价值。</p>
+<p class="num-item">② <code>when</code> 无 subject 时退化为 if-else 链，分支是布尔表达式。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">sealed</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nc">Result</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Ok</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">data</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Result</span>
 <span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Err</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Result</span>
@@ -793,8 +794,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>when</code> 作语句时 K2 编译器对 enum/sealed 非穷举会给出警告（可配置为错误）。
-② 不要用 <code>else -&gt; {}</code> 兜底来“消灭警告”，那会丢掉穷举检查的保护。</p>
+<p class="num-item">① <code>when</code> 作语句时 K2 编译器对 enum/sealed 非穷举会给出警告（可配置为错误）。</p>
+<p class="num-item">② 不要用 <code>else -&gt; {}</code> 兜底来“消灭警告”，那会丢掉穷举检查的保护。</p>
 <h3 id="_17">面试官常追问</h3>
 <ul>
 <li>新增一个 <code>Result</code> 子类会发生什么？——所有穷举的 <code>when</code> 都会编译报错，逼你在每个处理点补分支，这正是密封类型做 UI 状态机的价值。</li>
@@ -806,8 +807,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_19">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 表达式 <code>if</code> 的分支类型不一致时，编译器取公共父类型，如 <code>if (c) 1 else "x"</code> 的类型是 <code>Any</code>。
-② 分支是 <code>Unit</code> 与值混合时，类型推断可能出乎意料，面试常拿来考类型推断。</p>
+<p class="num-item">① 表达式 <code>if</code> 的分支类型不一致时，编译器取公共父类型，如 <code>if (c) 1 else "x"</code> 的类型是 <code>Any</code>。</p>
+<p class="num-item">② 分支是 <code>Unit</code> 与值混合时，类型推断可能出乎意料，面试常拿来考类型推断。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">score</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="m">90</span><span class="p">)</span><span class="w"> </span><span class="s">"A"</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s">"B"</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="n">input</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="n">Exception</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
@@ -823,8 +824,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_22">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>1..5</code> 是 <code>IntRange</code>，<code>'a'..'z'</code> 是 <code>CharRange</code>，区间本身是左闭右闭的数学概念。
-② <code>until</code> 最常用在“下标循环防越界”：<code>for (i in 0 until list.size)</code>。</p>
+<p class="num-item">① <code>1..5</code> 是 <code>IntRange</code>，<code>'a'..'z'</code> 是 <code>CharRange</code>，区间本身是左闭右闭的数学概念。</p>
+<p class="num-item">② <code>until</code> 最常用在“下标循环防越界”：<code>for (i in 0 until list.size)</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1.</span><span class="p">.</span><span class="m">5</span><span class="p">)</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w">        </span><span class="c1">// 1,2,3,4,5</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="n">until</span><span class="w"> </span><span class="m">5</span><span class="p">)</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w">   </span><span class="c1">// 1,2,3,4</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="n">downTo</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="n">step</span><span class="w"> </span><span class="m">2</span><span class="p">)</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="c1">// 5,3,1</span>
@@ -839,8 +840,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_24">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 解构声明本质是语法糖，编译后就是依次调用 <code>componentN()</code>，不存在“元组类型”。
-② 数据类的 <code>componentN</code> 只覆盖主构造器属性，类体内声明的属性不能解构。</p>
+<p class="num-item">① 解构声明本质是语法糖，编译后就是依次调用 <code>componentN()</code>，不存在“元组类型”。</p>
+<p class="num-item">② 数据类的 <code>componentN</code> 只覆盖主构造器属性，类体内声明的属性不能解构。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Point</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">x</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">y</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">)</span>
 <span class="kd">val</span><span class="w"> </span><span class="p">(</span><span class="nv">x</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">)</span>
 
@@ -860,8 +861,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_27">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 智能转换成立的前提是“检查完值不会变”，所以 <code>val</code> 天然满足，<code>var</code> 不满足。
-② 失效时的解决办法是把值先存到局部 <code>val</code> 再检查，或用显式 <code>as</code>。</p>
+<p class="num-item">① 智能转换成立的前提是“检查完值不会变”，所以 <code>val</code> 天然满足，<code>var</code> 不满足。</p>
+<p class="num-item">② 失效时的解决办法是把值先存到局部 <code>val</code> 再检查，或用显式 <code>as</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">demo</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">x</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w">  </span><span class="c1">// 自动转为 String</span>
 <span class="p">}</span>
@@ -879,8 +880,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_30">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① JVM 泛型在编译后被擦除，运行时拿不到类型参数，所以 <code>is List&lt;String&gt;</code> 这种检查没有意义，编译器直接拒绝。
-② 想在运行时保留泛型信息，要用 <code>reified</code> 内联函数（第 4 章），或传 <code>KClass</code> / <code>Class&lt;T&gt;</code> 显式携带类型。</p>
+<p class="num-item">① JVM 泛型在编译后被擦除，运行时拿不到类型参数，所以 <code>is List&lt;String&gt;</code> 这种检查没有意义，编译器直接拒绝。</p>
+<p class="num-item">② 想在运行时保留泛型信息，要用 <code>reified</code> 内联函数（第 4 章），或传 <code>KClass</code> / <code>Class&lt;T&gt;</code> 显式携带类型。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;*&gt;</span><span class="p">)</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="s">"是个 List，但不知道元素类型"</span><span class="p">)</span>
 <span class="w">    </span><span class="c1">// if (x is List&lt;String&gt;)  // 编译错误：擦除</span>
@@ -899,14 +900,14 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_33">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① Kotlin 调用 Java 的受检异常方法（如 <code>Thread.sleep</code>）不需要 try-catch。
-② 反过来 Java 调用 Kotlin 可能抛受检异常的函数时，需要 <code>@Throws</code> 注解声明，Java 侧才必须处理（见第 6 章）；而 <code>suspend</code> 函数在 Java 侧调用时要多传一个 <code>Continuation</code> 参数。</p>
+<p class="num-item">① Kotlin 调用 Java 的受检异常方法（如 <code>Thread.sleep</code>）不需要 try-catch。</p>
+<p class="num-item">② 反过来 Java 调用 Kotlin 可能抛受检异常的函数时，需要 <code>@Throws</code> 注解声明，Java 侧才必须处理（见第 6 章）；而 <code>suspend</code> 函数在 Java 侧调用时要多传一个 <code>Continuation</code> 参数。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user</span><span class="o">?.</span><span class="na">name</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"no name"</span><span class="p">)</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>Nothing</code> 类型表示“永不正常返回”，常用于 <code>TODO()</code>、<code>error()</code>、<code>throw</code> 表达式。
-② 不要在协程里用 <code>catch (e: Exception)</code> 吞掉 <code>CancellationException</code>（见第 5 章）。</p>
+<p class="num-item">① <code>Nothing</code> 类型表示“永不正常返回”，常用于 <code>TODO()</code>、<code>error()</code>、<code>throw</code> 表达式。</p>
+<p class="num-item">② 不要在协程里用 <code>catch (e: Exception)</code> 吞掉 <code>CancellationException</code>（见第 5 章）。</p>
 <h3 id="_34">面试官常追问</h3>
 <ul>
 <li>Kotlin 调用 Java 的受检异常方法为什么不需要 try-catch？——Kotlin 不区分受检异常，所有异常都不强制捕获；反过来 Java 调用 Kotlin 函数时：可能抛受检异常的要靠 <code>@Throws</code> 声明，<code>suspend</code> 函数则要在 Java 侧多传一个 <code>Continuation</code> 参数（见第 6 章）。</li>
@@ -919,8 +920,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_36">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 顶层 <code>val</code> 的初始化在类加载时由静态初始化块完成，天然线程安全。
-② 但 <code>var</code> 的读写没有同步语义，多线程下读写仍需自己保证。</p>
+<p class="num-item">① 顶层 <code>val</code> 的初始化在类加载时由静态初始化块完成，天然线程安全。</p>
+<p class="num-item">② 但 <code>var</code> 的读写没有同步语义，多线程下读写仍需自己保证。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 文件 Main.kt</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="s">"Hello"</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="n">Array</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">args</span><span class="p">.</span><span class="na">joinToString</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
@@ -1009,9 +1010,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_41">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 接口的成员默认就是 <code>open</code> 的，不用额外标注。
-② <code>abstract</code> 类不能实例化，抽象成员无需 <code>open</code> 修饰。
-③ Android 里 <code>Activity</code>、<code>ViewModel</code> 是 Java 类所以默认 open，Kotlin 自己写的基类要记得加 <code>open</code>。</p>
+<p class="num-item">① 接口的成员默认就是 <code>open</code> 的，不用额外标注。</p>
+<p class="num-item">② <code>abstract</code> 类不能实例化，抽象成员无需 <code>open</code> 修饰。</p>
+<p class="num-item">③ Android 里 <code>Activity</code>、<code>ViewModel</code> 是 Java 类所以默认 open，Kotlin 自己写的基类要记得加 <code>open</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">open</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Base</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">open</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">hello</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
 <span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">fixed</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w">          </span><span class="c1">// final，不能重写</span>
@@ -1033,8 +1034,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_44">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 主构造器里不能写代码，所有初始化逻辑放 <code>init</code>。
-② 属性初始化器与 <code>init</code> 块按出现顺序执行，不要互相依赖错位。</p>
+<p class="num-item">① 主构造器里不能写代码，所有初始化逻辑放 <code>init</code>。</p>
+<p class="num-item">② 属性初始化器与 <code>init</code> 块按出现顺序执行，不要互相依赖错位。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">upper</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">uppercase</span><span class="p">()</span><span class="w">   </span><span class="c1">// 1. 属性初始化</span>
 <span class="w">    </span><span class="k">init</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="s">"init: </span><span class="si">$</span><span class="n">name</span><span class="s">"</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="c1">// 2. init 块</span>
@@ -1045,9 +1046,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 主构造器里不能写代码，所有初始化逻辑放 <code>init</code>。
-② 次构造器没有 <code>this(...)</code> 委托会编译错误。
-③ 属性初始化器与 <code>init</code> 块是按出现顺序执行的，不要互相依赖错位。</p>
+<p class="num-item">① 主构造器里不能写代码，所有初始化逻辑放 <code>init</code>。</p>
+<p class="num-item">② 次构造器没有 <code>this(...)</code> 委托会编译错误。</p>
+<p class="num-item">③ 属性初始化器与 <code>init</code> 块是按出现顺序执行的，不要互相依赖错位。</p>
 <h2 id="23-kotlin">2.3 继承与接口：Kotlin 接口能带默认实现和属性吗？</h2>
 <h3 id="_45">简要回答</h3>
 <ol>
@@ -1056,7 +1057,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_46">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 多继承冲突要显式解决：类同时继承父类与接口的同名方法，必须显式 <code>override</code>，并用 <code>super&lt;接口名&gt;.方法()</code> 指定调用哪一个。</p>
+<p class="num-item">① 多继承冲突要显式解决：类同时继承父类与接口的同名方法，必须显式 <code>override</code>，并用 <code>super&lt;接口名&gt;.方法()</code> 指定调用哪一个。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nc">Clickable</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">tag</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="w">                  </span><span class="c1">// 抽象属性，实现类必须重写</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">label</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="k">get</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"click"</span><span class="w"> </span><span class="c1">// 带访问器的属性，无 backing field</span>
@@ -1078,8 +1079,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_49">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>internal</code> 是编译期概念，JVM 字节码层面没有对应修饰符，Kotlin 编译器通过改名（如 <code>foo$module_name</code>）来防误调。
-② 跨 module 的 <code>internal</code> 调用会编译报错，但 Java 代码可以绕过——不要把它当安全边界。</p>
+<p class="num-item">① <code>internal</code> 是编译期概念，JVM 字节码层面没有对应修饰符，Kotlin 编译器通过改名（如 <code>foo$module_name</code>）来防误调。</p>
+<p class="num-item">② 跨 module 的 <code>internal</code> 调用会编译报错，但 Java 代码可以绕过——不要把它当安全边界。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 同一 module 内可见，跨 module 编译报错</span>
 <span class="kd">internal</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">NetworkClient</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">internal</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
@@ -1103,17 +1104,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_52">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>copy()</code> 只改指定属性，其余沿用，但嵌套对象还是同一个引用。
-② 数据类没有无参构造，除非所有参数都有默认值。
-③ Kotlin 1.9+ 有 <code>data object</code>（见 2.9）。</p>
+<p class="num-item">① <code>copy()</code> 只改指定属性，其余沿用，但嵌套对象还是同一个引用。</p>
+<p class="num-item">② 数据类没有无参构造，除非所有参数都有默认值。</p>
+<p class="num-item">③ Kotlin 1.9+ 有 <code>data object</code>（见 2.9）。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">tags</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emptyList</span><span class="p">())</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">u2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u1</span><span class="p">.</span><span class="na">copy</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"new"</span><span class="p">)</span><span class="w">  </span><span class="c1">// 只改 name，其余沿用</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>copy</code> 是浅拷贝，<code>tags</code> 列表本身还是同一个对象。
-② 数据类没有无参构造（除非所有参数都有默认值）。
-③ <code>equals</code>/<code>hashCode</code> 只看主构造器属性，类体内后加的属性不参与。</p>
+<p class="num-item">① <code>copy</code> 是浅拷贝，<code>tags</code> 列表本身还是同一个对象。</p>
+<p class="num-item">② 数据类没有无参构造（除非所有参数都有默认值）。</p>
+<p class="num-item">③ <code>equals</code>/<code>hashCode</code> 只看主构造器属性，类体内后加的属性不参与。</p>
 <h3 id="_53">面试官常追问</h3>
 <ul>
 <li>数据类里放可变集合有什么坑？——<code>equals</code> 会比较集合内容，集合被外部修改后 <code>hashCode</code> 会变，放进 <code>HashSet</code>/<code>HashMap</code> 的 key 后再改集合就找不到了；做 key 的数据类属性应尽量不可变。</li>
@@ -1177,9 +1178,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_58">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 单例线程安全靠 JVM 类加载：对象声明编译为静态字段加静态初始化块（<code>&lt;clinit&gt;</code>），由 JVM 类加载机制保证只初始化一次。
-② 对象表达式每次执行都会创建新实例，不是单例。
-③ <code>companion object</code> 的成员在 Java 侧要通过 <code>Api.Companion</code> 访问，除非加 <code>@JvmStatic</code>。</p>
+<p class="num-item">① 单例线程安全靠 JVM 类加载：对象声明编译为静态字段加静态初始化块（<code>&lt;clinit&gt;</code>），由 JVM 类加载机制保证只初始化一次。</p>
+<p class="num-item">② 对象表达式每次执行都会创建新实例，不是单例。</p>
+<p class="num-item">③ <code>companion object</code> 的成员在 Java 侧要通过 <code>Api.Companion</code> 访问，除非加 <code>@JvmStatic</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">object</span><span class="w"> </span><span class="nc">Logger</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">d</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}</span><span class="w">              </span><span class="c1">// 单例</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">Api</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">companion</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">TIMEOUT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">5000</span><span class="w"> </span><span class="p">}</span><span class="w">    </span><span class="c1">// 伴生对象</span>
@@ -1202,8 +1203,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_61">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 伴生对象的属性有真正的 getter/setter，<code>const val</code> 除外。
-② 工厂方法放伴生对象里的好处：可以利用接口约束、可以被 mock 或替换；<code>object</code> 声明的单例在测试里难以替换，是常见可测试性短板。</p>
+<p class="num-item">① 伴生对象的属性有真正的 getter/setter，<code>const val</code> 除外。</p>
+<p class="num-item">② 工厂方法放伴生对象里的好处：可以利用接口约束、可以被 mock 或替换；<code>object</code> 声明的单例在测试里难以替换，是常见可测试性短板。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">Api</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">companion</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="err">: </span><span class="nc">Factory</span><span class="o">&lt;</span><span class="n">Api</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// 伴生对象可以实现接口</span>
 <span class="w">        </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">create</span><span class="p">():</span><span class="w"> </span><span class="n">Api</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Api</span><span class="p">()</span>
@@ -1223,9 +1224,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_64">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>data object</code> 不能有构造器参数。
-② <code>equals</code> 就是引用相等。
-③ 1.9 之前要手写 <code>object X : UiState</code>，<code>toString</code> 会是 <code>com.xxx.UiState$Loading@3a71</code> 这种难读形式。</p>
+<p class="num-item">① <code>data object</code> 不能有构造器参数。</p>
+<p class="num-item">② <code>equals</code> 就是引用相等。</p>
+<p class="num-item">③ 1.9 之前要手写 <code>object X : UiState</code>，<code>toString</code> 会是 <code>com.xxx.UiState$Loading@3a71</code> 这种难读形式。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">sealed</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nc">UiState</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">object</span><span class="w"> </span><span class="nc">Loading</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">UiState</span><span class="w">   </span><span class="c1">// toString() == "Loading"</span>
 <span class="w">    </span><span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Success</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">items</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">UiState</span>
@@ -1233,9 +1234,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>data object</code> 不能有构造器参数。
-② <code>equals</code> 就是引用相等。
-③ 它在 1.9 之前要手写 <code>object X : UiState</code>，<code>toString</code> 会是 <code>com.xxx.UiState$Loading@3a71</code> 这种难读形式。</p>
+<p class="num-item">① <code>data object</code> 不能有构造器参数。</p>
+<p class="num-item">② <code>equals</code> 就是引用相等。</p>
+<p class="num-item">③ 它在 1.9 之前要手写 <code>object X : UiState</code>，<code>toString</code> 会是 <code>com.xxx.UiState$Loading@3a71</code> 这种难读形式。</p>
 <h2 id="210-by">2.10 类委托（<code>by</code>）是怎么实现的？解决了什么问题？</h2>
 <h3 id="_65">简要回答</h3>
 <ol>
@@ -1243,8 +1244,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_66">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 委托的成员如果被重写，调用的是重写版本。
-② 但委托对象内部调用自己的方法时不会经过重写，因为委托对象不知道外层，这是组合与继承在行为上的一个细微差别。</p>
+<p class="num-item">① 委托的成员如果被重写，调用的是重写版本。</p>
+<p class="num-item">② 但委托对象内部调用自己的方法时不会经过重写，因为委托对象不知道外层，这是组合与继承在行为上的一个细微差别。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nc">Repo</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">):</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">CachedRepo</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">inner</span><span class="p">:</span><span class="w"> </span><span class="n">Repo</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Repo</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">):</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="p">{</span>
@@ -1306,8 +1307,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>lateinit</code> 不能用于基本类型（<code>Int</code> 等）、不能有自定义 getter/setter、不能用于 <code>val</code>。
-② <code>by lazy</code> 不能用于 <code>var</code>。</p>
+<p class="num-item">① <code>lateinit</code> 不能用于基本类型（<code>Int</code> 等）、不能有自定义 getter/setter、不能用于 <code>val</code>。</p>
+<p class="num-item">② <code>by lazy</code> 不能用于 <code>var</code>。</p>
 <h3 id="_70">面试官常追问</h3>
 <ul>
 <li><code>by lazy</code> 的三种线程安全模式分别是什么场景？——<code>SYNCHRONIZED</code> 默认，多线程安全；<code>NONE</code> 用于确定单线程（如主线程初始化的 UI 属性），省一次锁；<code>PUBLICATION</code> 用于初始化代价大、可重复执行的场景。</li>
@@ -1320,8 +1321,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_72">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>by map</code>（Map 委托）把属性名作为 key 从 Map 里取值，常用于 JSON 解析、动态配置：<code>val name: String by map</code>。
-② 注意 key 不存在会抛异常。</p>
+<p class="num-item">① <code>by map</code>（Map 委托）把属性名作为 key 从 Map 里取值，常用于 JSON 解析、动态配置：<code>val name: String by map</code>。</p>
+<p class="num-item">② 注意 key 不存在会抛异常。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">UpperDelegate</span><span class="p">(</span><span class="kd">var</span><span class="w"> </span><span class="nv">value</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">operator</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getValue</span><span class="p">(</span><span class="n">thisRef</span><span class="p">:</span><span class="w"> </span><span class="kt">Any?</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">KProperty</span><span class="o">&lt;*&gt;</span><span class="p">):</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="na">uppercase</span><span class="p">()</span>
 <span class="w">    </span><span class="kd">operator</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">setValue</span><span class="p">(</span><span class="n">thisRef</span><span class="p">:</span><span class="w"> </span><span class="kt">Any?</span><span class="p">,</span><span class="w"> </span><span class="n">property</span><span class="p">:</span><span class="w"> </span><span class="n">KProperty</span><span class="o">&lt;*&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">newValue</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newValue</span><span class="w"> </span><span class="p">}</span>
@@ -1341,9 +1342,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_75">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 扩展函数与成员函数同名时，成员函数优先。
-② 扩展函数里 <code>this</code> 是接收者；可空接收者扩展（如 <code>fun String?.orEmpty2()</code>）可以直接在可空对象上调用。
-③ 扩展函数适合给不属于自己的类（SDK、第三方库）加能力，是 Kotlin 替代工具类的惯用方式，但滥用会让调用点难以追踪定义。</p>
+<p class="num-item">① 扩展函数与成员函数同名时，成员函数优先。</p>
+<p class="num-item">② 扩展函数里 <code>this</code> 是接收者；可空接收者扩展（如 <code>fun String?.orEmpty2()</code>）可以直接在可空对象上调用。</p>
+<p class="num-item">③ 扩展函数适合给不属于自己的类（SDK、第三方库）加能力，是 Kotlin 替代工具类的惯用方式，但滥用会让调用点难以追踪定义。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">open</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Shape</span>
 <span class="kd">class</span><span class="w"> </span><span class="nc">Circle</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Shape</span><span class="p">()</span>
 <span class="kd">fun</span><span class="w"> </span><span class="n">Shape</span><span class="p">.</span><span class="nf">name</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"shape"</span>
@@ -1352,8 +1353,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 扩展函数里 <code>this</code> 是接收者。
-② 可空接收者扩展（如 <code>fun String?.orEmpty2()</code>）可以直接在可空对象上调用。</p>
+<p class="num-item">① 扩展函数里 <code>this</code> 是接收者。</p>
+<p class="num-item">② 可空接收者扩展（如 <code>fun String?.orEmpty2()</code>）可以直接在可空对象上调用。</p>
 <h3 id="_76">面试官常追问</h3>
 <ul>
 <li>扩展函数与成员函数同名时谁赢？——成员函数优先；扩展函数适合给不属于自己的类（SDK、第三方库）加能力，是 Kotlin 替代工具类的惯用方式，但滥用会让调用点难以追踪定义。</li>
@@ -1367,7 +1368,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_78">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>final override</code> 组合表示“重写了父类，但子类不能再重写”。</p>
+<p class="num-item">① <code>final override</code> 组合表示“重写了父类，但子类不能再重写”。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">open</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Base</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">open</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">open</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">Mid</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Base</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="kd">override</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">f</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w">  </span><span class="c1">// 封闭，子类不能再重写</span>
@@ -1576,9 +1577,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tr>
 </tbody>
 </table></div>
-<p>① 五个函数的差别就两维：<strong>接收者是 <code>this</code> 还是 <code>it</code></strong>，<strong>返回的是对象本身还是 lambda 结果</strong>。
-② <code>with</code> 是唯一一个不是扩展函数的，对象作为参数传进去，本质上就是非扩展版的 <code>run</code>。
-③ 链式调用里的口诀：想继续对原对象操作，选返回对象本身的 <code>apply</code>/<code>also</code>；想拿到算出来的值，选返回结果的 <code>let</code>/<code>run</code>/<code>with</code>。</p>
+<p class="num-item">① 五个函数的差别就两维：<strong>接收者是 <code>this</code> 还是 <code>it</code></strong>，<strong>返回的是对象本身还是 lambda 结果</strong>。</p>
+<p class="num-item">② <code>with</code> 是唯一一个不是扩展函数的，对象作为参数传进去，本质上就是非扩展版的 <code>run</code>。</p>
+<p class="num-item">③ 链式调用里的口诀：想继续对原对象操作，选返回对象本身的 <code>apply</code>/<code>also</code>；想拿到算出来的值，选返回结果的 <code>let</code>/<code>run</code>/<code>with</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user</span><span class="o">?.</span><span class="na">let</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="s">"匿名"</span><span class="w">          </span><span class="c1">// let：可空转换</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OkHttpClient</span><span class="p">.</span><span class="na">Builder</span><span class="p">().</span><span class="na">apply</span><span class="w"> </span><span class="p">{</span><span class="w">        </span><span class="c1">// apply：配置后返回自身</span>
 <span class="w">    </span><span class="n">connectTimeout</span><span class="p">(</span><span class="m">10</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">)</span>
@@ -1588,9 +1589,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>apply</code> 返回的是接收者对象，不是 lambda 的最后一行——在 <code>apply</code> 里算了半天结果全丢了，是新手最常见的坑。
-② 链式调用里混用 <code>let</code> 与 <code>run</code> 时注意 <code>this</code>/<code>it</code> 的切换，切错了就访问不到想要的成员。
-③ 可空对象上 <code>?.let</code> 是最常见的空安全链，对象为 <code>null</code> 时整个链直接跳过。</p>
+<p class="num-item">① <code>apply</code> 返回的是接收者对象，不是 lambda 的最后一行——在 <code>apply</code> 里算了半天结果全丢了，是新手最常见的坑。</p>
+<p class="num-item">② 链式调用里混用 <code>let</code> 与 <code>run</code> 时注意 <code>this</code>/<code>it</code> 的切换，切错了就访问不到想要的成员。</p>
+<p class="num-item">③ 可空对象上 <code>?.let</code> 是最常见的空安全链，对象为 <code>null</code> 时整个链直接跳过。</p>
 <h3 id="_83">面试官常追问</h3>
 <ul>
 <li>选型口诀是什么？——答：要“返回对象本身”用 <code>apply</code>/<code>also</code>；要“返回计算结果”用 <code>let</code>/<code>run</code>/<code>with</code>；需要 <code>this</code> 用 <code>run</code>/<code>apply</code>/<code>with</code>，需要 <code>it</code> 用 <code>let</code>/<code>also</code>。</li>
@@ -1649,8 +1650,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>fold</code> 有初始值，空集合也能跑；<code>reduce</code> 没有初始值，空集合抛异常。
-② <code>associateBy</code> 的 key 唯一，重复会覆盖；<code>groupBy</code> 的 key 对应一个列表，重复的都收进同一个列表。</p>
+<p class="num-item">① <code>fold</code> 有初始值，空集合也能跑；<code>reduce</code> 没有初始值，空集合抛异常。</p>
+<p class="num-item">② <code>associateBy</code> 的 key 唯一，重复会覆盖；<code>groupBy</code> 的 key 对应一个列表，重复的都收进同一个列表。</p>
 <h3 id="_86">面试官常追问</h3>
 <ul>
 <li><code>fold</code> 与 <code>reduce</code> 的区别？——答：<code>fold</code> 有初始值、空集合也能跑；<code>reduce</code> 没有初始值，空集合抛异常。</li>
@@ -1665,9 +1666,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_88">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>listOf</code> 返回的对象底层通常就是一个 <code>ArrayList</code>，只不过你手里拿的是 <code>List</code> 接口，没有 <code>add</code>、<code>remove</code> 这些方法。
-② 接口拦得住你，但拦不住别人：谁手里有 <code>MutableList</code> 引用，谁就能改，改完之后你这边只读视图里的内容也跟着变。
-③ 所以“只读集合”准确的叫法是<strong>只读视图</strong>，不是不可变集合；真正不可变的快照要靠复制。</p>
+<p class="num-item">① <code>listOf</code> 返回的对象底层通常就是一个 <code>ArrayList</code>，只不过你手里拿的是 <code>List</code> 接口，没有 <code>add</code>、<code>remove</code> 这些方法。</p>
+<p class="num-item">② 接口拦得住你，但拦不住别人：谁手里有 <code>MutableList</code> 引用，谁就能改，改完之后你这边只读视图里的内容也跟着变。</p>
+<p class="num-item">③ 所以“只读集合”准确的叫法是<strong>只读视图</strong>，不是不可变集合；真正不可变的快照要靠复制。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">mutable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mutableListOf</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">readOnly</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">Int</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mutable</span>
 <span class="n">mutable</span><span class="p">.</span><span class="na">add</span><span class="p">(</span><span class="m">4</span><span class="p">)</span>
@@ -1675,8 +1676,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 别以为把 <code>MutableList</code> 赋值给 <code>List</code> 就安全了，底层引用还在别人手里，随时能改。
-② 防御性复制用 <code>toList()</code>；Compose 场景用 <code>SnapshotStateList</code>，持久化数据结构用 <code>kotlinx.collections.immutable</code> 的 <code>persistentListOf</code>。</p>
+<p class="num-item">① 别以为把 <code>MutableList</code> 赋值给 <code>List</code> 就安全了，底层引用还在别人手里，随时能改。</p>
+<p class="num-item">② 防御性复制用 <code>toList()</code>；Compose 场景用 <code>SnapshotStateList</code>，持久化数据结构用 <code>kotlinx.collections.immutable</code> 的 <code>persistentListOf</code>。</p>
 <h3 id="_89">面试官常追问</h3>
 <ul>
 <li>真正的不可变快照怎么做？——答：<code>toList()</code> 复制一份；Compose 用 <code>SnapshotStateList</code>，持久化数据结构用 <code>persistentListOf</code>。</li>
@@ -1690,9 +1691,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_91">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>List</code> 的 <code>map</code>、<code>filter</code> 每一步都返回一个新集合，<code>map</code> 之后 <code>filter</code>，等于把数据完整遍历了两遍，中间集合还占内存。
-② <code>Sequence</code> 的中间操作只是把操作记下来，不执行；等 <code>toList()</code>、<code>first()</code> 这类终端操作触发时，一个元素从头流到尾（<code>map</code>→<code>filter</code>），再处理下一个元素。
-③ 惰性的收益在“提前结束”时最明显：<code>sequence.first { it &gt; 100 }</code> 找到就停，后面的元素根本不会被处理。</p>
+<p class="num-item">① <code>List</code> 的 <code>map</code>、<code>filter</code> 每一步都返回一个新集合，<code>map</code> 之后 <code>filter</code>，等于把数据完整遍历了两遍，中间集合还占内存。</p>
+<p class="num-item">② <code>Sequence</code> 的中间操作只是把操作记下来，不执行；等 <code>toList()</code>、<code>first()</code> 这类终端操作触发时，一个元素从头流到尾（<code>map</code>→<code>filter</code>），再处理下一个元素。</p>
+<p class="num-item">③ 惰性的收益在“提前结束”时最明显：<code>sequence.first { it &gt; 100 }</code> 找到就停，后面的元素根本不会被处理。</p>
 <div class="highlight"><pre><span></span><code><span class="n">listOf</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">,</span><span class="w"> </span><span class="m">4</span><span class="p">)</span>
 <span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// 生成中间 List [2,4,6,8]</span>
 <span class="w">    </span><span class="p">.</span><span class="na">filter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// 再生成 [6,8]</span>
@@ -1704,8 +1705,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 序列的中间操作是惰性的，副作用（如打印）不会立即发生；对序列调用 <code>toList()</code> 等终端操作才会真正执行。
-② 入口是 <code>asSequence()</code>，把集合转成序列；<code>generateSequence</code> 可以构造无限序列。</p>
+<p class="num-item">① 序列的中间操作是惰性的，副作用（如打印）不会立即发生；对序列调用 <code>toList()</code> 等终端操作才会真正执行。</p>
+<p class="num-item">② 入口是 <code>asSequence()</code>，把集合转成序列；<code>generateSequence</code> 可以构造无限序列。</p>
 <h3 id="_92">面试官常追问</h3>
 <ul>
 <li>序列适合什么场景？——答：大集合 + 多步操作 + 可能提前结束（如 <code>first</code>、<code>take</code>）；小集合上序列的额外开销反而更慢。</li>
@@ -1719,17 +1720,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_94">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 函数在 Kotlin 里是一等公民，可以赋值给变量、作为参数传、作为返回值返回，函数类型就是描述这种值的类型。
-② lambda 是函数类型的字面量，<code>{ a, b -&gt; a + b }</code> 就是一个 <code>(Int, Int) -&gt; Int</code> 的值。
-③ 单参数 lambda 的隐式 <code>it</code> 是语法糖，参数多了就必须显式写出来。</p>
+<p class="num-item">① 函数在 Kotlin 里是一等公民，可以赋值给变量、作为参数传、作为返回值返回，函数类型就是描述这种值的类型。</p>
+<p class="num-item">② lambda 是函数类型的字面量，<code>{ a, b -&gt; a + b }</code> 就是一个 <code>(Int, Int) -&gt; Int</code> 的值。</p>
+<p class="num-item">③ 单参数 lambda 的隐式 <code>it</code> 是语法糖，参数多了就必须显式写出来。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">sum</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">runTwice</span><span class="p">(</span><span class="n">action</span><span class="p">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Unit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">action</span><span class="p">();</span><span class="w"> </span><span class="n">action</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
 <span class="n">list</span><span class="p">.</span><span class="na">filter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}.</span><span class="na">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// it 是隐式单参数</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 函数类型可空要把整个类型括起来：<code>((Int) -&gt; Int)?</code>，只给返回值加 <code>?</code> 是错的。
-② 带接收者的函数类型 <code>String.() -&gt; Int</code> 是 DSL 的基础，接收者 <code>this</code> 在 lambda 里可以直接用。</p>
+<p class="num-item">① 函数类型可空要把整个类型括起来：<code>((Int) -&gt; Int)?</code>，只给返回值加 <code>?</code> 是错的。</p>
+<p class="num-item">② 带接收者的函数类型 <code>String.() -&gt; Int</code> 是 DSL 的基础，接收者 <code>this</code> 在 lambda 里可以直接用。</p>
 <h3 id="_95">面试官常追问</h3>
 <ul>
 <li>函数类型可空怎么写？——答：<code>((Int) -&gt; Int)?</code>；带接收者的函数类型 <code>String.() -&gt; Int</code> 用于 DSL。</li>
@@ -1743,9 +1744,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_97">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 尾随 lambda 是语法糖，<code>list.filter { it &gt; 0 }</code> 和 <code>list.filter({ it &gt; 0 })</code> 完全等价，只是前者读起来像语言内置的语法。
-② SAM 转换的原理是编译器自动生成一个实现该接口的匿名类，把 lambda 体填进唯一的抽象方法里。
-③ Java 接口的 SAM 在 Kotlin 里可以直接传 lambda，是 Kotlin-Java 互操作的重要便利——写 Android 回调基本全靠它。</p>
+<p class="num-item">① 尾随 lambda 是语法糖，<code>list.filter { it &gt; 0 }</code> 和 <code>list.filter({ it &gt; 0 })</code> 完全等价，只是前者读起来像语言内置的语法。</p>
+<p class="num-item">② SAM 转换的原理是编译器自动生成一个实现该接口的匿名类，把 lambda 体填进唯一的抽象方法里。</p>
+<p class="num-item">③ Java 接口的 SAM 在 Kotlin 里可以直接传 lambda，是 Kotlin-Java 互操作的重要便利——写 Android 回调基本全靠它。</p>
 <div class="highlight"><pre><span></span><code><span class="n">list</span><span class="p">.</span><span class="na">filter</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">}</span><span class="w">                       </span><span class="c1">// 尾随 lambda</span>
 <span class="n">button</span><span class="p">.</span><span class="na">setOnClickListener</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* SAM 转换 */</span><span class="w"> </span><span class="p">}</span>
 <span class="n">executor</span><span class="p">.</span><span class="na">execute</span><span class="p">(</span><span class="n">Runnable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">doWork</span><span class="p">()</span><span class="w"> </span><span class="p">})</span><span class="w">     </span><span class="c1">// Java SAM</span>
@@ -1801,9 +1802,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>first</code> 与 <code>firstOrNull</code> 的区别是面试高频考点，写代码时默认用 <code>firstOrNull</code> 更安全。
-② <code>single</code> 要求恰好一个元素，多了或少了都抛异常，别拿它当 <code>first</code> 用。
-③ <code>find</code> 就是 <code>firstOrNull</code> 的别名，两者行为完全一样。</p>
+<p class="num-item">① <code>first</code> 与 <code>firstOrNull</code> 的区别是面试高频考点，写代码时默认用 <code>firstOrNull</code> 更安全。</p>
+<p class="num-item">② <code>single</code> 要求恰好一个元素，多了或少了都抛异常，别拿它当 <code>first</code> 用。</p>
+<p class="num-item">③ <code>find</code> 就是 <code>firstOrNull</code> 的别名，两者行为完全一样。</p>
 <h3 id="_101">面试官常追问</h3>
 <ul>
 <li><code>first</code> 和 <code>firstOrNull</code> 有什么区别？——答：找不到时 <code>first</code> 抛 <code>NoSuchElementException</code>，<code>firstOrNull</code> 返回 <code>null</code>；面试里推荐 <code>firstOrNull</code>。</li>
@@ -1854,8 +1855,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>zip</code> 长度取短的，多出来的元素直接丢掉，不会报错。
-② <code>chunked</code> 最后一块可能不足 n 个；<code>windowed</code> 默认步长是 1，窗口之间是重叠的。</p>
+<p class="num-item">① <code>zip</code> 长度取短的，多出来的元素直接丢掉，不会报错。</p>
+<p class="num-item">② <code>chunked</code> 最后一块可能不足 n 个；<code>windowed</code> 默认步长是 1，窗口之间是重叠的。</p>
 <h3 id="_104">面试官常追问</h3>
 <ul>
 <li><code>chunked</code> 和 <code>windowed</code> 有什么区别？——答：<code>chunked</code> 是不重叠的切块，<code>windowed</code> 是步长为 1 的滑动窗口，窗口之间重叠。</li>
@@ -1869,17 +1870,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_106">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>+</code> 对应 <code>plus</code> 函数，<code>listOf(1, 2) + 3</code> 的本质是创建一个包含原元素和新元素的新列表，原列表一动不动。
-② <code>+=</code> 是语法糖，编译器按变量类型决定展开方式：<code>var</code> 的 <code>List</code> 展开成 <code>a = a + 3</code>（重新赋值）；<code>val</code> 的 <code>MutableList</code> 展开成 <code>plusAssign</code>，也就是 <code>add</code>（原地修改）。
-③ 所以同一行 <code>a += 3</code>，<code>var</code> 和 <code>val</code> 的语义完全不同，读代码时先看声明。</p>
+<p class="num-item">① <code>+</code> 对应 <code>plus</code> 函数，<code>listOf(1, 2) + 3</code> 的本质是创建一个包含原元素和新元素的新列表，原列表一动不动。</p>
+<p class="num-item">② <code>+=</code> 是语法糖，编译器按变量类型决定展开方式：<code>var</code> 的 <code>List</code> 展开成 <code>a = a + 3</code>（重新赋值）；<code>val</code> 的 <code>MutableList</code> 展开成 <code>plusAssign</code>，也就是 <code>add</code>（原地修改）。</p>
+<p class="num-item">③ 所以同一行 <code>a += 3</code>，<code>var</code> 和 <code>val</code> 的语义完全不同，读代码时先看声明。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">listOf</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">)</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">3</span><span class="w">      </span><span class="c1">// [1, 2, 3]，a 不变</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="m">1</span><span class="w">      </span><span class="c1">// [2]，a 不变</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>var list = listOf(1, 2); list += 3</code> 是重新赋值，原列表被丢弃，新列表赋给变量。
-② <code>val list = mutableListOf(1, 2); list += 3</code> 是 <code>add</code>，原地修改，别以为 <code>val</code> 就改不了——<code>val</code> 拦的是重新赋值，不是内容修改。</p>
+<p class="num-item">① <code>var list = listOf(1, 2); list += 3</code> 是重新赋值，原列表被丢弃，新列表赋给变量。</p>
+<p class="num-item">② <code>val list = mutableListOf(1, 2); list += 3</code> 是 <code>add</code>，原地修改，别以为 <code>val</code> 就改不了——<code>val</code> 拦的是重新赋值，不是内容修改。</p>
 <h3 id="_107">面试官常追问</h3>
 <ul>
 <li><code>var</code> 集合和 <code>val</code> 可变集合上的 <code>+=</code> 有什么区别？——答：<code>var</code> 上是重新赋值（<code>a = a + 3</code>），<code>val</code> 的 <code>MutableList</code> 上是原地 <code>add</code>。</li>
@@ -1893,17 +1894,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_109">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 函数引用没有额外的对象分配（复用已有函数），可读性也更好，适合直接传给高阶函数。
-② 函数引用的短板是不能捕获局部变量做闭包变形，lambda 能做的事它不一定能做。
-③ <code>KFunction</code> 是反射层面的函数对象，调用它有性能开销，不要在热路径上用反射。</p>
+<p class="num-item">① 函数引用没有额外的对象分配（复用已有函数），可读性也更好，适合直接传给高阶函数。</p>
+<p class="num-item">② 函数引用的短板是不能捕获局部变量做闭包变形，lambda 能做的事它不一定能做。</p>
+<p class="num-item">③ <code>KFunction</code> 是反射层面的函数对象，调用它有性能开销，不要在热路径上用反射。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">isEven</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">::</span><span class="n">isEvenNumber</span><span class="w">           </span><span class="c1">// 函数引用</span>
 <span class="n">list</span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="o">::</span><span class="n">isEven</span><span class="p">)</span><span class="w">                 </span><span class="c1">// 直接传函数</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">getName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">User</span><span class="o">::</span><span class="n">name</span><span class="w">              </span><span class="c1">// 属性引用 KProperty1</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>::</code> 后面是顶层函数或对象成员时是已绑定引用，直接能调；<code>ClassName::method</code> 是未绑定引用，调用时要传接收者。
-② 反射（<code>KFunction</code>、<code>KProperty</code>）有性能开销，热路径上用函数引用或 lambda，别用反射。</p>
+<p class="num-item">① <code>::</code> 后面是顶层函数或对象成员时是已绑定引用，直接能调；<code>ClassName::method</code> 是未绑定引用，调用时要传接收者。</p>
+<p class="num-item">② 反射（<code>KFunction</code>、<code>KProperty</code>）有性能开销，热路径上用函数引用或 lambda，别用反射。</p>
 <h3 id="_110">面试官常追问</h3>
 <ul>
 <li>函数引用与 lambda 的区别？——答：函数引用复用已有函数、没有额外对象分配，可读性更好；但不能捕获局部变量做闭包变形。</li>
@@ -1917,17 +1918,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_112">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① lambda 捕获的是变量本身（引用），不是某一时刻的值，所以闭包里 <code>count++</code> 改的就是外部的 <code>count</code>。
-② 捕获 <code>var</code> 意味着闭包和外部共享同一块可变状态，这是灵活性的来源，也是 bug 的来源。
-③ 循环捕获的坑在 Kotlin 里不存在：每次迭代的循环变量都是新变量，不会像某些语言那样所有 lambda 共享同一个循环变量。</p>
+<p class="num-item">① lambda 捕获的是变量本身（引用），不是某一时刻的值，所以闭包里 <code>count++</code> 改的就是外部的 <code>count</code>。</p>
+<p class="num-item">② 捕获 <code>var</code> 意味着闭包和外部共享同一块可变状态，这是灵活性的来源，也是 bug 的来源。</p>
+<p class="num-item">③ 循环捕获的坑在 Kotlin 里不存在：每次迭代的循环变量都是新变量，不会像某些语言那样所有 lambda 共享同一个循环变量。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">var</span><span class="w"> </span><span class="nv">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">inc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">count</span><span class="o">++</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// 捕获 count 的引用</span>
 <span class="n">inc</span><span class="p">();</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">count</span><span class="p">)</span><span class="w">   </span><span class="c1">// 1</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 在协程、异步回调里捕获 <code>var</code> 可能产生竞态，回调执行时外部变量可能已经被改掉了。
-② Compose 的 <code>remember</code> 捕获过期值是经典 bug，要用 <code>rememberUpdatedState</code> 或把值当参数传进去。</p>
+<p class="num-item">① 在协程、异步回调里捕获 <code>var</code> 可能产生竞态，回调执行时外部变量可能已经被改掉了。</p>
+<p class="num-item">② Compose 的 <code>remember</code> 捕获过期值是经典 bug，要用 <code>rememberUpdatedState</code> 或把值当参数传进去。</p>
 <h3 id="_113">面试官常追问</h3>
 <ul>
 <li>协程里捕获 <code>var</code> 有什么风险？——答：异步回调执行时变量可能已被改掉，产生竞态；Compose 里 <code>remember</code> 捕获过期值要用 <code>rememberUpdatedState</code> 解决。</li>
@@ -1941,8 +1942,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_115">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>runCatching</code> 的返回值是 <code>Result&lt;T&gt;</code>，成功时包着值，失败时包着异常，调用方用链式 API 处理两种情况。
-② <code>getOrNull()</code> 拿值（失败返回 <code>null</code>），<code>getOrElse { 默认值 }</code> 给兜底，<code>onSuccess</code>/<code>onFailure</code> 做副作用，组合起来比 <code>try-catch</code> 干净得多。</p>
+<p class="num-item">① <code>runCatching</code> 的返回值是 <code>Result&lt;T&gt;</code>，成功时包着值，失败时包着异常，调用方用链式 API 处理两种情况。</p>
+<p class="num-item">② <code>getOrNull()</code> 拿值（失败返回 <code>null</code>），<code>getOrElse { 默认值 }</code> 给兜底，<code>onSuccess</code>/<code>onFailure</code> 做副作用，组合起来比 <code>try-catch</code> 干净得多。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runCatching</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">fetchUser</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="p">.</span><span class="na">onSuccess</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">cache</span><span class="p">(</span><span class="nb">it</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="p">.</span><span class="na">onFailure</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Log</span><span class="p">.</span><span class="na">e</span><span class="p">(</span><span class="s">"TAG"</span><span class="p">,</span><span class="w"> </span><span class="s">"fail"</span><span class="p">,</span><span class="w"> </span><span class="nb">it</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
@@ -1950,9 +1951,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 协程里不要用 <code>runCatching</code> 包 <code>suspend</code> 调用，否则取消会被吞掉、协程无法正常取消。
-② 正确做法是只捕获业务异常，或在 <code>catch</code> 后重新抛 <code>CancellationException</code>（见第 5 章）。
-③ <code>runCatching</code> 捕获的是所有 <code>Throwable</code>，包括 <code>OutOfMemoryError</code> 这类不该吞的严重错误，别把它当成万能的异常兜底。</p>
+<p class="num-item">① 协程里不要用 <code>runCatching</code> 包 <code>suspend</code> 调用，否则取消会被吞掉、协程无法正常取消。</p>
+<p class="num-item">② 正确做法是只捕获业务异常，或在 <code>catch</code> 后重新抛 <code>CancellationException</code>（见第 5 章）。</p>
+<p class="num-item">③ <code>runCatching</code> 捕获的是所有 <code>Throwable</code>，包括 <code>OutOfMemoryError</code> 这类不该吞的严重错误，别把它当成万能的异常兜底。</p>
 <h3 id="_116">面试官常追问</h3>
 <ul>
 <li><code>runCatching</code> 会吞掉 <code>CancellationException</code> 吗？——答：会，它捕获所有 <code>Throwable</code>；协程里不要用它包 <code>suspend</code> 调用，否则取消会被吞掉，要只捕获业务异常或重新抛出取消异常。</li>
@@ -2122,16 +2123,16 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_120">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 泛型是<strong>编译期</strong>的类型检查工具，写代码时帮你拦错，跑起来时类型信息就没了。
-② 擦除后的类型由<strong>上界</strong>决定：<code>&lt;T&gt;</code> 擦成 <code>Any?</code>，<code>&lt;T : Number&gt;</code> 擦成 <code>Number</code>。
-③ 上界同时决定了你能在 <code>T</code> 上调用哪些方法——没上界就只能调 <code>Any?</code> 的方法。</p>
+<p class="num-item">① 泛型是<strong>编译期</strong>的类型检查工具，写代码时帮你拦错，跑起来时类型信息就没了。</p>
+<p class="num-item">② 擦除后的类型由<strong>上界</strong>决定：<code>&lt;T&gt;</code> 擦成 <code>Any?</code>，<code>&lt;T : Number&gt;</code> 擦成 <code>Number</code>。</p>
+<p class="num-item">③ 上界同时决定了你能在 <code>T</code> 上调用哪些方法——没上界就只能调 <code>Any?</code> 的方法。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">Box</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">value</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">)</span>
 <span class="kd">fun</span><span class="w"> </span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">first</span><span class="p">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">):</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">list</span><span class="o">[</span><span class="m">0</span><span class="o">]</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 擦除后不能用 <code>is T</code> 做类型判断，不能写 <code>T::class</code>，不能 <code>T()</code> 构造实例，也不能直接创建 <code>Array&lt;T&gt;</code>（要借助 <code>arrayOfNulls</code> 或传入 <code>Class&lt;T&gt;</code>）。
-② 想绕过擦除，看 4.7 的 <code>reified</code>。</p>
+<p class="num-item">① 擦除后不能用 <code>is T</code> 做类型判断，不能写 <code>T::class</code>，不能 <code>T()</code> 构造实例，也不能直接创建 <code>Array&lt;T&gt;</code>（要借助 <code>arrayOfNulls</code> 或传入 <code>Class&lt;T&gt;</code>）。</p>
+<p class="num-item">② 想绕过擦除，看 4.7 的 <code>reified</code>。</p>
 <h3 id="_121">面试官常追问</h3>
 <ul>
 <li>擦除带来什么限制？——答：<code>is T</code>、<code>T::class</code>、<code>T()</code>、创建 <code>Array&lt;T&gt;</code> 全都不行，绕过办法是 4.7 的 <code>reified</code>。</li>
@@ -2175,9 +2176,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tr>
 </tbody>
 </table></div>
-<p>① <code>List</code> 是协变的，因为它只“生产”元素（<code>get</code> 返回 <code>E</code>），不消费。
-② <code>MutableList</code> 既生产又消费（<code>add</code> 是消费、<code>get</code> 是生产），所以必须不变。
-③ 如果允许 <code>MutableList</code> 协变，就能往 <code>List&lt;Dog&gt;</code> 里塞一只 <code>Cat</code>，类型安全直接崩掉，<code>Array&lt;T&gt;</code> 不变也是同理。</p>
+<p class="num-item">① <code>List</code> 是协变的，因为它只“生产”元素（<code>get</code> 返回 <code>E</code>），不消费。</p>
+<p class="num-item">② <code>MutableList</code> 既生产又消费（<code>add</code> 是消费、<code>get</code> 是生产），所以必须不变。</p>
+<p class="num-item">③ 如果允许 <code>MutableList</code> 协变，就能往 <code>List&lt;Dog&gt;</code> 里塞一只 <code>Cat</code>，类型安全直接崩掉，<code>Array&lt;T&gt;</code> 不变也是同理。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nc">Producer</span><span class="o">&lt;</span><span class="k">out</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">produce</span><span class="p">():</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">interface</span><span class="w"> </span><span class="nc">Consumer</span><span class="o">&lt;</span><span class="k">in</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">consume</span><span class="p">(</span><span class="n">t</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 
@@ -2185,8 +2186,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>out</code> 的类型参数不能出现在函数参数位置，<code>in</code> 的不能出现在返回值位置，否则编译报错。
-② 声明处变型（<code>out</code>/<code>in</code> 写在类上）和使用处变型（调用时写 <code>List&lt;out Animal&gt;</code>）别混淆，效果一样，位置不同。</p>
+<p class="num-item">① <code>out</code> 的类型参数不能出现在函数参数位置，<code>in</code> 的不能出现在返回值位置，否则编译报错。</p>
+<p class="num-item">② 声明处变型（<code>out</code>/<code>in</code> 写在类上）和使用处变型（调用时写 <code>List&lt;out Animal&gt;</code>）别混淆，效果一样，位置不同。</p>
 <h3 id="_124">面试官常追问</h3>
 <ul>
 <li>为什么 <code>List</code> 是协变的而 <code>MutableList</code> 不是？——答：<code>MutableList</code> 的 <code>add</code> 是消费、<code>get</code> 是生产，又产又消，协变就会让 <code>Cat</code> 混进 <code>List&lt;Dog&gt;</code>。</li>
@@ -2201,9 +2202,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_126">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 星投影是“类型未知”的占位写法，编译器把它当成 <code>out Any?</code> 处理——只读方向是安全的。
-② 写操作被禁掉，是因为编译器无法验证你塞进去的值跟未知类型匹不匹配，干脆一律不让写。
-③ <code>List&lt;*&gt;</code> 和 <code>List&lt;Any?&gt;</code> 的差别就在这张表里：</p>
+<p class="num-item">① 星投影是“类型未知”的占位写法，编译器把它当成 <code>out Any?</code> 处理——只读方向是安全的。</p>
+<p class="num-item">② 写操作被禁掉，是因为编译器无法验证你塞进去的值跟未知类型匹不匹配，干脆一律不让写。</p>
+<p class="num-item">③ <code>List&lt;*&gt;</code> 和 <code>List&lt;Any?&gt;</code> 的差别就在这张表里：</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -2247,16 +2248,16 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_129">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 上界决定了两件事：擦除后 <code>T</code> 变成什么类型，以及能在 <code>T</code> 上调用哪些方法。
-② 单个上界直接写在类型参数后面，多个约束用 <code>where</code> 子句列出来。
-③ <code>T : Comparable&lt;T&gt;</code> 这种“自己约束自己”的写法很常见，<code>max</code> 函数就是典型例子。</p>
+<p class="num-item">① 上界决定了两件事：擦除后 <code>T</code> 变成什么类型，以及能在 <code>T</code> 上调用哪些方法。</p>
+<p class="num-item">② 单个上界直接写在类型参数后面，多个约束用 <code>where</code> 子句列出来。</p>
+<p class="num-item">③ <code>T : Comparable&lt;T&gt;</code> 这种“自己约束自己”的写法很常见，<code>max</code> 函数就是典型例子。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="o">&lt;</span><span class="n">T</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Comparable</span><span class="err">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="err">&gt; </span><span class="nf">max</span><span class="p">(</span><span class="n">a</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">):</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">b</span>
 <span class="kd">fun</span><span class="w"> </span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">copyAndClose</span><span class="p">(</span><span class="n">src</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">,</span><span class="w"> </span><span class="n">dst</span><span class="p">:</span><span class="w"> </span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Appendable</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">AutoCloseable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 没写上界≠没有上界，默认上界是 <code>Any?</code>，所以 <code>T</code> 上调不到 <code>Number</code> 的方法。
-② 想让 <code>T</code> 非空必须显式写 <code>T : Any</code>，光写 <code>&lt;T&gt;</code> 允许传 <code>null</code>。</p>
+<p class="num-item">① 没写上界≠没有上界，默认上界是 <code>Any?</code>，所以 <code>T</code> 上调不到 <code>Number</code> 的方法。</p>
+<p class="num-item">② 想让 <code>T</code> 非空必须显式写 <code>T : Any</code>，光写 <code>&lt;T&gt;</code> 允许传 <code>null</code>。</p>
 <h3 id="_130">面试官常追问</h3>
 <ul>
 <li>没有显式上界时 <code>T</code> 的上界是什么？——答：<code>Any?</code>；要求非空用 <code>T : Any</code>，上界同时决定擦除后的类型和可调的方法。</li>
@@ -2296,9 +2297,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tr>
 </tbody>
 </table></div>
-<p>① 三者的关系一句话：<code>Any</code> 是所有类型的爹，<code>Nothing</code> 是所有类型的儿子，<code>Unit</code> 是个表示“没返回值”的普通类型。
-② <code>Unit</code> 和 <code>void</code> 的关键差别：<code>void</code> 不是类型，<code>Unit</code> 是真实存在的对象，所以函数类型 <code>() -&gt; Unit</code> 可以当值传，<code>Unit</code> 单例也能被引用。
-③ 编译细节：<code>fun foo(): Unit</code> 编译后通常是 <code>void</code> 方法，Java 侧调用时看到的就是 <code>void</code>，不用处理返回值。</p>
+<p class="num-item">① 三者的关系一句话：<code>Any</code> 是所有类型的爹，<code>Nothing</code> 是所有类型的儿子，<code>Unit</code> 是个表示“没返回值”的普通类型。</p>
+<p class="num-item">② <code>Unit</code> 和 <code>void</code> 的关键差别：<code>void</code> 不是类型，<code>Unit</code> 是真实存在的对象，所以函数类型 <code>() -&gt; Unit</code> 可以当值传，<code>Unit</code> 单例也能被引用。</p>
+<p class="num-item">③ 编译细节：<code>fun foo(): Unit</code> 编译后通常是 <code>void</code> 方法，Java 侧调用时看到的就是 <code>void</code>，不用处理返回值。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">log</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="kt">Unit</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// Unit 是真实对象，可当值</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">u</span><span class="p">:</span><span class="w"> </span><span class="kt">Unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">log</span><span class="p">(</span><span class="s">"hi"</span><span class="p">)</span>
 
@@ -2323,9 +2324,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_135">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>Nothing</code> 在类型层级的最底端，是<strong>所有类型</strong>的子类型，所以它能塞进任何需要返回值的位置，编译器不会抱怨类型不匹配。
-② 正因为它是“永不返回”，编译器看到 <code>Nothing</code> 就知道这条分支走不下去，后面的代码不需要再考虑这个分支，穷举检查就能通过。
-③ 实际写代码时你很少直接写 <code>Nothing</code>，更多是靠它撑起 <code>TODO()</code>、<code>error()</code>、<code>throw</code> 这些“占位式”的表达式，让没写完的代码也能先编译通过。</p>
+<p class="num-item">① <code>Nothing</code> 在类型层级的最底端，是<strong>所有类型</strong>的子类型，所以它能塞进任何需要返回值的位置，编译器不会抱怨类型不匹配。</p>
+<p class="num-item">② 正因为它是“永不返回”，编译器看到 <code>Nothing</code> 就知道这条分支走不下去，后面的代码不需要再考虑这个分支，穷举检查就能通过。</p>
+<p class="num-item">③ 实际写代码时你很少直接写 <code>Nothing</code>，更多是靠它撑起 <code>TODO()</code>、<code>error()</code>、<code>throw</code> 这些“占位式”的表达式，让没写完的代码也能先编译通过。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">fail</span><span class="p">(</span><span class="n">msg</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">Nothing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nullableName</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="n">fail</span><span class="p">(</span><span class="s">"name is null"</span><span class="p">)</span><span class="w">  </span><span class="c1">// 类型推断通过</span>
 </code></pre></div>
@@ -2343,9 +2344,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_138">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 普通泛型在编译后被擦除，运行时根本不知道 <code>T</code> 是谁，所以 <code>is T</code>、<code>T::class</code> 全被禁掉。
-② <code>inline</code> 会把函数体原样拷贝到每个调用处，<code>reified</code> 就利用这一点：编译器在拷贝时把调用点的<strong>真实类型</strong>直接填进去，相当于擦除被绕过去了。
-③ 只有内联函数才有“调用点”这个概念，普通函数编译后只剩一份字节码，无处可填真实类型，所以 <code>reified</code> 只能长在 <code>inline</code> 函数上。</p>
+<p class="num-item">① 普通泛型在编译后被擦除，运行时根本不知道 <code>T</code> 是谁，所以 <code>is T</code>、<code>T::class</code> 全被禁掉。</p>
+<p class="num-item">② <code>inline</code> 会把函数体原样拷贝到每个调用处，<code>reified</code> 就利用这一点：编译器在拷贝时把调用点的<strong>真实类型</strong>直接填进去，相当于擦除被绕过去了。</p>
+<p class="num-item">③ 只有内联函数才有“调用点”这个概念，普通函数编译后只剩一份字节码，无处可填真实类型，所以 <code>reified</code> 只能长在 <code>inline</code> 函数上。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">inline</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="o">&lt;</span><span class="k">reified</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">Any</span><span class="o">?.</span><span class="na">asOrNull</span><span class="p">():</span><span class="w"> </span><span class="n">T?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="w"> </span><span class="k">as?</span><span class="w"> </span><span class="n">T</span>
 
 <span class="kd">inline</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="o">&lt;</span><span class="k">reified</span><span class="w"> </span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">fromJson</span><span class="p">(</span><span class="n">json</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">):</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Json</span><span class="p">.</span><span class="na">decodeFromString</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="n">json</span><span class="p">)</span>
@@ -2353,8 +2354,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>reified</code> 类型参数不能用在非内联的 lambda 内部，<code>crossinline</code> 的 lambda 里也不能用。
-② 典型应用：<code>intent.getParcelableExtra&lt;T&gt;()</code> 的泛型封装、Gson/Retrofit 的 <code>reified</code> 扩展。</p>
+<p class="num-item">① <code>reified</code> 类型参数不能用在非内联的 lambda 内部，<code>crossinline</code> 的 lambda 里也不能用。</p>
+<p class="num-item">② 典型应用：<code>intent.getParcelableExtra&lt;T&gt;()</code> 的泛型封装、Gson/Retrofit 的 <code>reified</code> 扩展。</p>
 <h3 id="_139">面试官常追问</h3>
 <ul>
 <li><code>reified</code> 有什么代价？——答：函数体复制到每个调用点导致代码膨胀，且不能存成函数引用、不能递归、不能用于 <code>noinline</code> 的 lambda 参数。</li>
@@ -2394,9 +2395,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tr>
 </tbody>
 </table></div>
-<p>① <code>inline</code> 的收益是性能：高频调用的高阶函数省掉了每次创建 lambda 对象和一次函数调用。
-② <code>noinline</code> 的原因是：内联的代码无法被当成对象存起来、传出去，必须保留成真正的 lambda 对象。
-③ <code>crossinline</code> 的原因是：lambda 被包进 <code>Runnable</code> 这类对象里换了上下文执行，这时 <code>return</code> 想返回外层函数在语义上是错的，所以编译器直接禁掉。</p>
+<p class="num-item">① <code>inline</code> 的收益是性能：高频调用的高阶函数省掉了每次创建 lambda 对象和一次函数调用。</p>
+<p class="num-item">② <code>noinline</code> 的原因是：内联的代码无法被当成对象存起来、传出去，必须保留成真正的 lambda 对象。</p>
+<p class="num-item">③ <code>crossinline</code> 的原因是：lambda 被包进 <code>Runnable</code> 这类对象里换了上下文执行，这时 <code>return</code> 想返回外层函数在语义上是错的，所以编译器直接禁掉。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">inline</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">runTwice</span><span class="p">(</span><span class="n">crossinline</span><span class="w"> </span><span class="n">block</span><span class="p">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Unit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">runnable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Runnable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">block</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// block 在别的上下文执行，必须 crossinline</span>
 <span class="w">    </span><span class="n">runnable</span><span class="p">.</span><span class="na">run</span><span class="p">();</span><span class="w"> </span><span class="n">runnable</span><span class="p">.</span><span class="na">run</span><span class="p">()</span>
@@ -2410,8 +2411,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 内联函数不能访问调用方的 <code>private</code> 成员——内联后的代码跑在调用方的上下文里，调用方可能没有访问权限，解决办法是 <code>@PublishedApi internal</code>。
-② 内联大函数会显著增大字节码，只适合高阶函数这种小而热的场景，别给大函数乱加 <code>inline</code>。</p>
+<p class="num-item">① 内联函数不能访问调用方的 <code>private</code> 成员——内联后的代码跑在调用方的上下文里，调用方可能没有访问权限，解决办法是 <code>@PublishedApi internal</code>。</p>
+<p class="num-item">② 内联大函数会显著增大字节码，只适合高阶函数这种小而热的场景，别给大函数乱加 <code>inline</code>。</p>
 <h3 id="_142">面试官常追问</h3>
 <ul>
 <li>内联函数为什么不能访问 <code>private</code> 成员？——答：内联后的代码跑在调用方上下文里，调用方可能没权限，解决办法是 <code>@PublishedApi internal</code>。</li>
@@ -2425,9 +2426,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_144">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 普通 lambda 里的 <code>return</code> 只能返回 lambda 自身（而且普通 lambda 里直接写 <code>return</code> 是不允许的）。
-② 内联之后，lambda 的代码被原样贴进外层函数，<code>return</code> 贴过去之后语义就变成了“返回外层函数”。
-③ 这就是 <code>forEach</code> 里 <code>return true</code> 能直接结束整个 <code>hasNegative</code> 的原因，也是 <code>crossinline</code> 存在的意义——lambda 被拿到别的上下文执行时，这种返回语义就错乱了。</p>
+<p class="num-item">① 普通 lambda 里的 <code>return</code> 只能返回 lambda 自身（而且普通 lambda 里直接写 <code>return</code> 是不允许的）。</p>
+<p class="num-item">② 内联之后，lambda 的代码被原样贴进外层函数，<code>return</code> 贴过去之后语义就变成了“返回外层函数”。</p>
+<p class="num-item">③ 这就是 <code>forEach</code> 里 <code>return true</code> 能直接结束整个 <code>hasNegative</code> 的原因，也是 <code>crossinline</code> 存在的意义——lambda 被拿到别的上下文执行时，这种返回语义就错乱了。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">hasNegative</span><span class="p">(</span><span class="n">list</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">Int</span><span class="o">&gt;</span><span class="p">):</span><span class="w"> </span><span class="kt">Boolean</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="na">forEach</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">it</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="m">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="w">   </span><span class="c1">// 直接返回 hasNegative，不是 forEach</span>
@@ -2450,9 +2451,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_147">详细回答</h3>
 <p><strong>易错点</strong></p>
-<p>① 坑一是<strong>重载冲突</strong>：两个函数的参数只差泛型实参，擦除后 JVM 签名一模一样，编译器直接报错，想重载只能改函数名或改参数结构。
-② 坑二是 <strong><code>is</code> 检查失效</strong>：运行时 <code>List&lt;String&gt;</code> 和 <code>List&lt;Int&gt;</code> 都是 <code>List</code>，<code>is List&lt;String&gt;</code> 没法判断，只能写 <code>is List&lt;*&gt;</code>，再对元素逐个 <code>is</code> 检查。
-③ 坑三是 <strong>Gson 反序列化</strong>：<code>fromJson&lt;List&lt;User&gt;&gt;(json)</code> 里的 <code>List&lt;User&gt;</code> 擦除后只剩 <code>List</code>，Gson 不知道元素是 <code>User</code>，反序列化出来的元素类型是错的，必须用 <code>TypeToken</code> 把泛型信息留住。</p>
+<p class="num-item">① 坑一是<strong>重载冲突</strong>：两个函数的参数只差泛型实参，擦除后 JVM 签名一模一样，编译器直接报错，想重载只能改函数名或改参数结构。</p>
+<p class="num-item">② 坑二是 <strong><code>is</code> 检查失效</strong>：运行时 <code>List&lt;String&gt;</code> 和 <code>List&lt;Int&gt;</code> 都是 <code>List</code>，<code>is List&lt;String&gt;</code> 没法判断，只能写 <code>is List&lt;*&gt;</code>，再对元素逐个 <code>is</code> 检查。</p>
+<p class="num-item">③ 坑三是 <strong>Gson 反序列化</strong>：<code>fromJson&lt;List&lt;User&gt;&gt;(json)</code> 里的 <code>List&lt;User&gt;</code> 擦除后只剩 <code>List</code>，Gson 不知道元素是 <code>User</code>，反序列化出来的元素类型是错的，必须用 <code>TypeToken</code> 把泛型信息留住。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 坑 1：编译错误，JVM 签名冲突</span>
 <span class="c1">// fun handle(a: List&lt;String&gt;) {}</span>
 <span class="c1">// fun handle(a: List&lt;Int&gt;) {}</span>
@@ -2475,9 +2476,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_150">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 嵌套类与外部类只是“写在一起”，默认情况下两者没有实例上的关联，访问不到外部类的成员。
-② <code>inner</code> 关键字给内部类加了一个指向外部类实例的隐式引用，内部类就能直接用外部类的属性和方法。
-③ 隐式引用就是泄漏的根源：内部类对象活着，外部类对象就释放不掉，Activity 被长生命周期的 Handler、协程、监听器间接拴住，就泄漏了。</p>
+<p class="num-item">① 嵌套类与外部类只是“写在一起”，默认情况下两者没有实例上的关联，访问不到外部类的成员。</p>
+<p class="num-item">② <code>inner</code> 关键字给内部类加了一个指向外部类实例的隐式引用，内部类就能直接用外部类的属性和方法。</p>
+<p class="num-item">③ 隐式引用就是泄漏的根源：内部类对象活着，外部类对象就释放不掉，Activity 被长生命周期的 Handler、协程、监听器间接拴住，就泄漏了。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">Outer</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"outer"</span>
 <span class="w">    </span><span class="kd">class</span><span class="w"> </span><span class="nc">Nested</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 不能访问 name */</span><span class="w"> </span><span class="p">}</span>
@@ -2486,8 +2487,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① Adapter、ViewHolder、Runnable 优先用静态嵌套类（不加 <code>inner</code>），需要外部数据就显式传参或用弱引用。
-② 匿名监听器、匿名内部类同样持有外部引用，写在 Activity 里一样要小心，别以为只有 <code>inner class</code> 会泄漏。</p>
+<p class="num-item">① Adapter、ViewHolder、Runnable 优先用静态嵌套类（不加 <code>inner</code>），需要外部数据就显式传参或用弱引用。</p>
+<p class="num-item">② 匿名监听器、匿名内部类同样持有外部引用，写在 Activity 里一样要小心，别以为只有 <code>inner class</code> 会泄漏。</p>
 <h3 id="_151">面试官常追问</h3>
 <ul>
 <li>Android 里 <code>inner class</code> 的坑是什么？——答：非静态内部类持有外部 Activity/Fragment 引用，配 Handler、协程、监听器容易内存泄漏；优先静态嵌套类加显式传参或弱引用。</li>
@@ -2501,9 +2502,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_153">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>value class</code> 的设计目标是“类型安全不要钱”：写代码时 <code>UserId</code> 和 <code>Password</code> 是两个类型，跑起来时它们就是底层的 <code>Long</code> 和 <code>String</code>，不额外分配对象。
-② 典型场景是业务里的各种 ID、密码、金额——底层都是 <code>String</code>/<code>Long</code>，但语义完全不同，混用是真实 bug，<code>value class</code> 让编译器替你拦住。
-③ 限制不少：只能有一个 <code>val</code> 属性；较新版本开始实验性支持多字段 value class，但会装箱；泛型擦除后可能装箱；<code>value class</code> 不能继承其他类。</p>
+<p class="num-item">① <code>value class</code> 的设计目标是“类型安全不要钱”：写代码时 <code>UserId</code> 和 <code>Password</code> 是两个类型，跑起来时它们就是底层的 <code>Long</code> 和 <code>String</code>，不额外分配对象。</p>
+<p class="num-item">② 典型场景是业务里的各种 ID、密码、金额——底层都是 <code>String</code>/<code>Long</code>，但语义完全不同，混用是真实 bug，<code>value class</code> 让编译器替你拦住。</p>
+<p class="num-item">③ 限制不少：只能有一个 <code>val</code> 属性；较新版本开始实验性支持多字段 value class，但会装箱；泛型擦除后可能装箱；<code>value class</code> 不能继承其他类。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@JvmInline</span>
 <span class="kd">value</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">UserId</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">value</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">)</span>
 <span class="nd">@JvmInline</span>
@@ -2515,8 +2516,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>value class</code> 只能有一个 <code>val</code> 属性，不能是 <code>data</code> 以外的复杂结构。
-② “零分配”是有条件的：泛型擦除后、或作为接口类型使用时可能装箱，别把它当成绝对零开销。</p>
+<p class="num-item">① <code>value class</code> 只能有一个 <code>val</code> 属性，不能是 <code>data</code> 以外的复杂结构。</p>
+<p class="num-item">② “零分配”是有条件的：泛型擦除后、或作为接口类型使用时可能装箱，别把它当成绝对零开销。</p>
 <h3 id="_154">面试官常追问</h3>
 <ul>
 <li><code>value class</code> 有什么限制？——答：只能有一个 <code>val</code> 属性，较新版本开始实验性支持多字段 value class 但会装箱；泛型擦除后可能装箱；不能继承其他类。</li>
@@ -2676,12 +2677,12 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_159">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 协程由编译器加运行时库实现，调度在<strong>用户态</strong>完成，不经过操作系统。
-② 挂起时把“剩下的计算”存进 <strong>Continuation</strong> 对象，线程立刻去跑别的协程。
-③ 恢复时从保存的状态继续执行，不用新建线程、不用内核切换。</p>
+<p class="num-item">① 协程由编译器加运行时库实现，调度在<strong>用户态</strong>完成，不经过操作系统。</p>
+<p class="num-item">② 挂起时把“剩下的计算”存进 <strong>Continuation</strong> 对象，线程立刻去跑别的协程。</p>
+<p class="num-item">③ 恢复时从保存的状态继续执行，不用新建线程、不用内核切换。</p>
 <p><strong>易错点</strong></p>
-<p>① 轻不代表免费：挂起点越多，编译出的<strong>状态机</strong>越大。
-② 协程切换仍有调度开销；<strong>CPU 密集任务</strong>靠协程变不轻，得换线程。</p>
+<p class="num-item">① 轻不代表免费：挂起点越多，编译出的<strong>状态机</strong>越大。</p>
+<p class="num-item">② 协程切换仍有调度开销；<strong>CPU 密集任务</strong>靠协程变不轻，得换线程。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 10 万个协程：毫秒级启动，内存占用小</span>
 <span class="n">repeat</span><span class="p">(</span><span class="m">100</span><span class="n">_000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">delay</span><span class="p">(</span><span class="m">1000</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
@@ -2705,9 +2706,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_162">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 调用 <code>suspend</code> 函数时，调用方把自己的 <strong>Continuation</strong> 传进去，形成一条调用链。
-② 函数体按挂起点切成多段，每段对应一个 <strong>label</strong>，恢复时按 <strong>label</strong> 跳到对应位置。
-③ 局部变量在挂起期间被保存在 <strong>Continuation</strong> 对象里，不会丢。</p>
+<p class="num-item">① 调用 <code>suspend</code> 函数时，调用方把自己的 <strong>Continuation</strong> 传进去，形成一条调用链。</p>
+<p class="num-item">② 函数体按挂起点切成多段，每段对应一个 <strong>label</strong>，恢复时按 <strong>label</strong> 跳到对应位置。</p>
+<p class="num-item">③ 局部变量在挂起期间被保存在 <strong>Continuation</strong> 对象里，不会丢。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 源码</span>
 <span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">loadUser</span><span class="p">():</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getId</span><span class="p">()</span><span class="w">        </span><span class="c1">// 挂起点 1</span>
@@ -2717,8 +2718,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 普通函数调不了 <code>suspend</code> 函数：没有 <strong>Continuation</strong> 可传，编译器编不进状态机。
-② <code>runBlocking</code> 是例外：它自己创建 <strong>Continuation</strong> 并阻塞当前线程等结果。</p>
+<p class="num-item">① 普通函数调不了 <code>suspend</code> 函数：没有 <strong>Continuation</strong> 可传，编译器编不进状态机。</p>
+<p class="num-item">② <code>runBlocking</code> 是例外：它自己创建 <strong>Continuation</strong> 并阻塞当前线程等结果。</p>
 <h3 id="_163">面试官常追问</h3>
 <ul>
 <li>为什么普通函数里调不了 <code>suspend</code> 函数？——普通函数没有 <strong>Continuation</strong> 参数，编译器无法把调用点编进状态机。</li>
@@ -2732,17 +2733,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_165">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>launch</code> 适合“发出去就行”的任务：写库、埋点、上报。
-② <code>async</code> 适合“要结果”的任务：网络请求、并行计算。
-③ 多个并行请求用 <code>async</code> 加 <code>awaitAll</code>，但异常处理要当心。</p>
+<p class="num-item">① <code>launch</code> 适合“发出去就行”的任务：写库、埋点、上报。</p>
+<p class="num-item">② <code>async</code> 适合“要结果”的任务：网络请求、并行计算。</p>
+<p class="num-item">③ 多个并行请求用 <code>async</code> 加 <code>awaitAll</code>，但异常处理要当心。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">job</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">saveToDb</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w">          </span><span class="c1">// 不需要结果</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">deferred</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="na">async</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">fetchUser</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w">     </span><span class="c1">// 需要结果</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">deferred</span><span class="p">.</span><span class="na">await</span><span class="p">()</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>async</code> 的异常没人 <code>await</code> 时，会被存在 <strong>Deferred</strong> 里，无人消费时在 <strong>Deferred</strong> 被 GC 或父作用域结束时按未捕获异常处理，可能导致崩溃。
-② <code>launch</code> 的异常直接走异常处理机制，不会“藏起来”。</p>
+<p class="num-item">① <code>async</code> 的异常没人 <code>await</code> 时，会被存在 <strong>Deferred</strong> 里，无人消费时在 <strong>Deferred</strong> 被 GC 或父作用域结束时按未捕获异常处理，可能导致崩溃。</p>
+<p class="num-item">② <code>launch</code> 的异常直接走异常处理机制，不会“藏起来”。</p>
 <h3 id="_166">面试官常追问</h3>
 <ul>
 <li><code>async</code> 的异常没人 <code>await</code> 会怎样？——异常暂存在 <strong>Deferred</strong> 里，无人消费时在 GC 或父作用域结束时按未捕获异常处理，可能崩溃。</li>
@@ -2757,9 +2758,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_168">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 作用域即生命周期：协程的生死跟着 <strong>Scope</strong> 走，不会出现“野协程”。
-② 默认<strong>失败即整体失败</strong>：任一子协程抛异常，兄弟全部取消（<strong>fail-fast</strong>）。
-③ <code>coroutineScope</code> 是挂起函数：它会等内部所有子协程完成才返回。</p>
+<p class="num-item">① 作用域即生命周期：协程的生死跟着 <strong>Scope</strong> 走，不会出现“野协程”。</p>
+<p class="num-item">② 默认<strong>失败即整体失败</strong>：任一子协程抛异常，兄弟全部取消（<strong>fail-fast</strong>）。</p>
+<p class="num-item">③ <code>coroutineScope</code> 是挂起函数：它会等内部所有子协程完成才返回。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">loadAll</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">coroutineScope</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">loadA</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">loadB</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
@@ -2768,8 +2769,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>coroutineScope</code> 不是启动新协程，只是划一个“等全部完成”的边界。
-② 想让子协程失败不影响兄弟，用 <code>supervisorScope</code>（见 5.10）。</p>
+<p class="num-item">① <code>coroutineScope</code> 不是启动新协程，只是划一个“等全部完成”的边界。</p>
+<p class="num-item">② 想让子协程失败不影响兄弟，用 <code>supervisorScope</code>（见 5.10）。</p>
 <h3 id="_169">面试官常追问</h3>
 <ul>
 <li><code>coroutineScope</code> 与 <code>supervisorScope</code> 的区别？——前者任一子协程失败就取消全部；后者子协程失败不影响兄弟。</li>
@@ -2783,8 +2784,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_171">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 子协程的 <strong>context</strong> 等于父 <strong>context</strong> 加自己传的 <strong>context</strong> 合并，同 <strong>key</strong> 的子级覆盖父级。
-② <strong>Job</strong> 是例外：子协程的 <strong>Job</strong> 永远是父 <strong>Job</strong> 的孩子，不会被覆盖（除非用 <strong>SupervisorJob</strong>）。</p>
+<p class="num-item">① 子协程的 <strong>context</strong> 等于父 <strong>context</strong> 加自己传的 <strong>context</strong> 合并，同 <strong>key</strong> 的子级覆盖父级。</p>
+<p class="num-item">② <strong>Job</strong> 是例外：子协程的 <strong>Job</strong> 永远是父 <strong>Job</strong> 的孩子，不会被覆盖（除非用 <strong>SupervisorJob</strong>）。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineScope</span><span class="p">(</span><span class="n">Job</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">Main</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">CoroutineName</span><span class="p">(</span><span class="s">"ui"</span><span class="p">))</span>
 </code></pre></div>
 
@@ -2835,9 +2836,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tbody>
 </table></div>
 <p><strong>易错点</strong></p>
-<p>① IO 任务放 <strong>Default</strong> 会占满 CPU 线程池，卡住计算任务；CPU 任务放 <strong>IO</strong> 会无谓占 IO 线程；主线程做耗时操作直接 <strong>ANR</strong>。
-② <code>Dispatchers.IO</code> 的 64 线程上限是<strong>全 App 共享</strong>的：某个库无节制开 IO 协程会拖垮全 App 的 IO。
-③ 关键路径可以自建调度器：<code>Dispatchers.IO.limitedParallelism(n)</code> 或自定义 <code>Executor.asCoroutineDispatcher()</code>（<code>newFixedThreadPoolContext</code> 已废弃）。</p>
+<p class="num-item">① IO 任务放 <strong>Default</strong> 会占满 CPU 线程池，卡住计算任务；CPU 任务放 <strong>IO</strong> 会无谓占 IO 线程；主线程做耗时操作直接 <strong>ANR</strong>。</p>
+<p class="num-item">② <code>Dispatchers.IO</code> 的 64 线程上限是<strong>全 App 共享</strong>的：某个库无节制开 IO 协程会拖垮全 App 的 IO。</p>
+<p class="num-item">③ 关键路径可以自建调度器：<code>Dispatchers.IO.limitedParallelism(n)</code> 或自定义 <code>Executor.asCoroutineDispatcher()</code>（<code>newFixedThreadPoolContext</code> 已废弃）。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// UI 更新：Main；网络/磁盘：IO；计算：Default</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="p">(</span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">Main</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">textView</span><span class="p">.</span><span class="na">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="p">}</span>
 
@@ -2858,11 +2859,11 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_177">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>lifecycleScope</code> 跟随 <strong>Lifecycle</strong>；<code>viewModelScope</code> 跟随 <strong>ViewModel</strong>，<code>onCleared</code> 时取消。
-② <strong>Repository</strong> 自己持有 <code>CoroutineScope(SupervisorJob() + Dispatchers.IO)</code>，不需要时显式 <code>cancel()</code>。</p>
+<p class="num-item">① <code>lifecycleScope</code> 跟随 <strong>Lifecycle</strong>；<code>viewModelScope</code> 跟随 <strong>ViewModel</strong>，<code>onCleared</code> 时取消。</p>
+<p class="num-item">② <strong>Repository</strong> 自己持有 <code>CoroutineScope(SupervisorJob() + Dispatchers.IO)</code>，不需要时显式 <code>cancel()</code>。</p>
 <p><strong>易错点</strong></p>
-<p>① <code>viewModelScope</code> 默认 <strong>dispatcher</strong> 是 <code>Main.immediate</code>，IO 操作要 <code>withContext(Dispatchers.IO)</code> 切换。
-② <code>lifecycleScope.launch</code> 在 Activity 销毁时取消；“启动后立刻取消”的竞态要注意，收集 <strong>Flow</strong> 用 <code>repeatOnLifecycle</code>（见本章第二节）。</p>
+<p class="num-item">① <code>viewModelScope</code> 默认 <strong>dispatcher</strong> 是 <code>Main.immediate</code>，IO 操作要 <code>withContext(Dispatchers.IO)</code> 切换。</p>
+<p class="num-item">② <code>lifecycleScope.launch</code> 在 Activity 销毁时取消；“启动后立刻取消”的竞态要注意，收集 <strong>Flow</strong> 用 <code>repeatOnLifecycle</code>（见本章第二节）。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 错误：Activity 销毁了，协程还在跑，回调里更新 UI 会崩</span>
 <span class="n">GlobalScope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">api</span><span class="p">.</span><span class="na">fetch</span><span class="p">()</span>
@@ -2890,9 +2891,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_180">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① 取消是<strong>协作式</strong>的：框架只负责发信号，协程自己要在合适时机响应。
-② 挂起函数内部会检查 <strong>Job</strong> 状态，发现已取消就抛 <strong>CancellationException</strong>。
-③ <code>isActive</code>、<code>ensureActive()</code>、<code>yield()</code> 是给无挂起点代码用的“手动检查点”。</p>
+<p class="num-item">① 取消是<strong>协作式</strong>的：框架只负责发信号，协程自己要在合适时机响应。</p>
+<p class="num-item">② 挂起函数内部会检查 <strong>Job</strong> 状态，发现已取消就抛 <strong>CancellationException</strong>。</p>
+<p class="num-item">③ <code>isActive</code>、<code>ensureActive()</code>、<code>yield()</code> 是给无挂起点代码用的“手动检查点”。</p>
 <div class="highlight"><pre><span></span><code><span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">isActive</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// 显式检查取消状态</span>
 <span class="w">        </span><span class="n">computeChunk</span><span class="p">()</span>
@@ -2902,8 +2903,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <strong>CancellationException</strong> 是特殊异常：它是 <code>IllegalStateException</code> 的子类，框架用它表示“正常取消”，不触发 <strong>CoroutineExceptionHandler</strong>、不当崩溃上报。
-② <code>catch (e: Exception)</code> 会把它也 <strong>catch</strong> 住，必须重抛（见 5.9）。</p>
+<p class="num-item">① <strong>CancellationException</strong> 是特殊异常：它是 <code>IllegalStateException</code> 的子类，框架用它表示“正常取消”，不触发 <strong>CoroutineExceptionHandler</strong>、不当崩溃上报。</p>
+<p class="num-item">② <code>catch (e: Exception)</code> 会把它也 <strong>catch</strong> 住，必须重抛（见 5.9）。</p>
 <h3 id="_181">面试官常追问</h3>
 <ul>
 <li><code>cancel()</code> 后协程一定停吗？——不一定，只在挂起点响应；纯 CPU 循环要显式检查 <code>isActive</code>。</li>
@@ -2918,7 +2919,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_183">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>catch</code> 的顺序有讲究：<strong>CancellationException</strong> 必须第一个接住并重抛，让取消继续传播。</p>
+<p class="num-item">① <code>catch</code> 的顺序有讲究：<strong>CancellationException</strong> 必须第一个接住并重抛，让取消继续传播。</p>
 <div class="highlight"><pre><span></span><code><span class="k">try</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">fetchData</span><span class="p">()</span>
 <span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">:</span><span class="w"> </span><span class="n">CancellationException</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -2929,9 +2930,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>runCatching</code> 同样会捕获 <strong>CancellationException</strong>，协程里不要用它包 <code>suspend</code> 调用；Kotlin 1.9+ 的 <strong>Result</strong> 也有同样问题。
-② <code>withTimeout</code> 超时抛的是 <strong>TimeoutCancellationException</strong>（<strong>CancellationException</strong> 的子类），同样要重抛。
-③ <code>finally</code> 块里可以做清理，但 <code>finally</code> 里再调挂起函数会被立即取消——用 <code>withContext(NonCancellable)</code> 包起来。</p>
+<p class="num-item">① <code>runCatching</code> 同样会捕获 <strong>CancellationException</strong>，协程里不要用它包 <code>suspend</code> 调用；Kotlin 1.9+ 的 <strong>Result</strong> 也有同样问题。</p>
+<p class="num-item">② <code>withTimeout</code> 超时抛的是 <strong>TimeoutCancellationException</strong>（<strong>CancellationException</strong> 的子类），同样要重抛。</p>
+<p class="num-item">③ <code>finally</code> 块里可以做清理，但 <code>finally</code> 里再调挂起函数会被立即取消——用 <code>withContext(NonCancellable)</code> 包起来。</p>
 <h3 id="_184">面试官常追问</h3>
 <ul>
 <li><code>runCatching</code> 能在协程里用吗？——不能，它会吞掉 <strong>CancellationException</strong>，让取消失效。</li>
@@ -2946,9 +2947,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_186">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>CoroutineScope(SupervisorJob() + ...)</code> 是作用域级隔离；<code>supervisorScope</code> 是限定范围的隔离。
-② <code>supervisorScope</code> 里的 <code>async</code> 异常仍需 <code>await()</code> 消费，否则会被当作未捕获异常。
-③ <strong>CoroutineExceptionHandler</strong> 只对 <code>launch</code> 的根协程异常生效，对 <code>async</code> 无效（异常在 <strong>Deferred</strong> 里）。</p>
+<p class="num-item">① <code>CoroutineScope(SupervisorJob() + ...)</code> 是作用域级隔离；<code>supervisorScope</code> 是限定范围的隔离。</p>
+<p class="num-item">② <code>supervisorScope</code> 里的 <code>async</code> 异常仍需 <code>await()</code> 消费，否则会被当作未捕获异常。</p>
+<p class="num-item">③ <strong>CoroutineExceptionHandler</strong> 只对 <code>launch</code> 的根协程异常生效，对 <code>async</code> 无效（异常在 <strong>Deferred</strong> 里）。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineScope</span><span class="p">(</span><span class="n">SupervisorJob</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">IO</span><span class="p">)</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">loadAvatar</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// 失败不影响下面两个</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">loadPosts</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
@@ -2976,17 +2977,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_189">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>handler</strong> 是兜底，不是常规错误处理：能 <strong>catch</strong> 的异常先在业务代码里 <strong>catch</strong>。
-② 异常的传播路径是自下而上：子协程抛异常，先取消父协程，再一路向上传到根协程，最后才交给 <strong>handler</strong>。
-③ 给子协程单独挂 <strong>handler</strong> 没用，会被忽略。</p>
+<p class="num-item">① <strong>handler</strong> 是兜底，不是常规错误处理：能 <strong>catch</strong> 的异常先在业务代码里 <strong>catch</strong>。</p>
+<p class="num-item">② 异常的传播路径是自下而上：子协程抛异常，先取消父协程，再一路向上传到根协程，最后才交给 <strong>handler</strong>。</p>
+<p class="num-item">③ 给子协程单独挂 <strong>handler</strong> 没用，会被忽略。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">handler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineExceptionHandler</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Log</span><span class="p">.</span><span class="na">e</span><span class="p">(</span><span class="s">"TAG"</span><span class="p">,</span><span class="w"> </span><span class="s">"uncaught"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineScope</span><span class="p">(</span><span class="n">Job</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">Main</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">handler</span><span class="p">)</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">RuntimeException</span><span class="p">(</span><span class="s">"boom"</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// 走 handler</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>async</code> 加 <strong>handler</strong> 是经典无效组合：异常永远在 <strong>Deferred</strong> 里，<strong>handler</strong> 收不到。
-② <strong>CancellationException</strong> 不走 <strong>handler</strong>，别指望用它来感知取消。</p>
+<p class="num-item">① <code>async</code> 加 <strong>handler</strong> 是经典无效组合：异常永远在 <strong>Deferred</strong> 里，<strong>handler</strong> 收不到。</p>
+<p class="num-item">② <strong>CancellationException</strong> 不走 <strong>handler</strong>，别指望用它来感知取消。</p>
 <h3 id="_190">面试官常追问</h3>
 <ul>
 <li>为什么 <strong>handler</strong> 对 <code>async</code> 无效？——<code>async</code> 的异常封装在 <strong>Deferred</strong> 里，等 <code>await()</code> 时才抛出，不走未捕获异常通道。</li>
@@ -3001,9 +3002,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_192">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>withContext</code> 会挂起当前协程但不阻塞线程。
-② 频繁 <code>withContext</code> 切换有调度开销，连续的 IO 操作可以合并到一次 <code>withContext</code> 里。
-③ <code>withContext</code> 内部抛异常会向上传播、取消当前协程。</p>
+<p class="num-item">① <code>withContext</code> 会挂起当前协程但不阻塞线程。</p>
+<p class="num-item">② 频繁 <code>withContext</code> 切换有调度开销，连续的 IO 操作可以合并到一次 <code>withContext</code> 里。</p>
+<p class="num-item">③ <code>withContext</code> 内部抛异常会向上传播、取消当前协程。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 推荐：简单的线程切换</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">withContext</span><span class="p">(</span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">IO</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">readFromDisk</span><span class="p">()</span><span class="w"> </span><span class="p">}</span>
 
@@ -3025,8 +3026,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_195">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 超时取消同样是<strong>协作式</strong>的：内部代码没有挂起点（如死循环计算），超时不会生效。
-② 网络请求的超时应该由 <strong>OkHttp</strong> 的 <code>callTimeout</code> 兜底，不要只依赖协程超时。</p>
+<p class="num-item">① 超时取消同样是<strong>协作式</strong>的：内部代码没有挂起点（如死循环计算），超时不会生效。</p>
+<p class="num-item">② 网络请求的超时应该由 <strong>OkHttp</strong> 的 <code>callTimeout</code> 兜底，不要只依赖协程超时。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">withTimeoutOrNull</span><span class="p">(</span><span class="m">3</span><span class="n">_000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">fetchData</span><span class="p">()</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// 超时返回 null</span>
 </code></pre></div>
 
@@ -3044,8 +3045,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_198">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>delay</code> 的等待期间线程是自由的，可以跑别的协程；<code>sleep</code> 的等待期间线程被占住。
-② <code>delay</code> 响应取消，<code>cancel()</code> 后立刻抛 <strong>CancellationException</strong> 结束。</p>
+<p class="num-item">① <code>delay</code> 的等待期间线程是自由的，可以跑别的协程；<code>sleep</code> 的等待期间线程被占住。</p>
+<p class="num-item">② <code>delay</code> 响应取消，<code>cancel()</code> 后立刻抛 <strong>CancellationException</strong> 结束。</p>
 <div class="highlight"><pre><span></span><code><span class="n">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">delay</span><span class="p">(</span><span class="m">1000</span><span class="p">);</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="s">"1 秒后"</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// 不占线程</span>
 <span class="n">Thread</span><span class="p">.</span><span class="na">sleep</span><span class="p">(</span><span class="m">1000</span><span class="p">)</span><span class="w">                        </span><span class="c1">// 占住线程 1 秒</span>
 </code></pre></div>
@@ -3064,8 +3065,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_201">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>runBlocking</code> 里再 <code>launch</code> 的子协程会等它结束。
-② <code>runBlocking(Dispatchers.IO)</code> 可以指定线程池，但依然阻塞调用线程。</p>
+<p class="num-item">① <code>runBlocking</code> 里再 <code>launch</code> 的子协程会等它结束。</p>
+<p class="num-item">② <code>runBlocking(Dispatchers.IO)</code> 可以指定线程池，但依然阻塞调用线程。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">runBlocking</span><span class="w"> </span><span class="p">{</span><span class="w">   </span><span class="c1">// main 函数里可以</span>
 <span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">fetchData</span><span class="p">())</span>
 <span class="p">}</span>
@@ -3085,8 +3086,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_204">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 每次调用都生成一份独立的 <strong>Continuation</strong>：状态机实例互不共享，所以函数本身是<strong>可重入</strong>的。
-② 可重入不等于线程安全：多个协程同时读写同一个共享变量，照样要加锁或用原子操作。</p>
+<p class="num-item">① 每次调用都生成一份独立的 <strong>Continuation</strong>：状态机实例互不共享，所以函数本身是<strong>可重入</strong>的。</p>
+<p class="num-item">② 可重入不等于线程安全：多个协程同时读写同一个共享变量，照样要加锁或用原子操作。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">loadUser</span><span class="p">(</span><span class="n">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">):</span><span class="w"> </span><span class="n">User</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
 
 <span class="c1">// 正确：在协程内或另一个 suspend 函数内调用</span>
@@ -3114,8 +3115,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_207">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>Mutex</strong> 是挂起式的：等待锁时不占线程；<code>withLock</code> 在临界区结束自动释放。
-② <strong>Semaphore</strong> 管“并发数”，<strong>Mutex</strong> 管“互斥”，<code>limitedParallelism</code> 管“某段代码在共享池上的并行度”。</p>
+<p class="num-item">① <strong>Mutex</strong> 是挂起式的：等待锁时不占线程；<code>withLock</code> 在临界区结束自动释放。</p>
+<p class="num-item">② <strong>Semaphore</strong> 管“并发数”，<strong>Mutex</strong> 管“互斥”，<code>limitedParallelism</code> 管“某段代码在共享池上的并行度”。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">mutex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Mutex</span><span class="p">()</span>
 <span class="kd">suspend</span><span class="w"> </span><span class="kd">fun</span><span class="w"> </span><span class="nf">updateCache</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mutex</span><span class="p">.</span><span class="na">withLock</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 临界区 */</span><span class="w"> </span><span class="p">}</span>
 
@@ -3124,8 +3125,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 不要用 <code>synchronized</code> / <code>ReentrantLock</code> 保护 <code>suspend</code> 代码：它们会阻塞线程，挂起期间占住线程。
-② <code>withLock</code> 里不要再调会挂起很久的操作，避免锁饥饿。</p>
+<p class="num-item">① 不要用 <code>synchronized</code> / <code>ReentrantLock</code> 保护 <code>suspend</code> 代码：它们会阻塞线程，挂起期间占住线程。</p>
+<p class="num-item">② <code>withLock</code> 里不要再调会挂起很久的操作，避免锁饥饿。</p>
 <h3 id="_208">面试官常追问</h3>
 <ul>
 <li>为什么不能用 <code>synchronized</code> 保护 <code>suspend</code> 代码？——它会阻塞线程，挂起期间占住线程；<strong>Mutex</strong> 是挂起式的，等待时不占线程。</li>
@@ -3169,13 +3170,13 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </tbody>
 </table></div>
 <p><strong>异常与取消</strong></p>
-<p>① 异常默认向上传播，取消父协程；<strong>SupervisorJob</strong> / <code>supervisorScope</code> 隔离失败。
-② 取消是协作式的，只在挂起点响应；无挂起点的循环要手动检查 <code>isActive</code>。
-③ <strong>CoroutineExceptionHandler</strong> 只处理未捕获异常，只对根 <code>launch</code> 生效，对 <code>async</code> 无效；<strong>CancellationException</strong> 不走 <strong>handler</strong>。</p>
+<p class="num-item">① 异常默认向上传播，取消父协程；<strong>SupervisorJob</strong> / <code>supervisorScope</code> 隔离失败。</p>
+<p class="num-item">② 取消是协作式的，只在挂起点响应；无挂起点的循环要手动检查 <code>isActive</code>。</p>
+<p class="num-item">③ <strong>CoroutineExceptionHandler</strong> 只处理未捕获异常，只对根 <code>launch</code> 生效，对 <code>async</code> 无效；<strong>CancellationException</strong> 不走 <strong>handler</strong>。</p>
 <p><strong>作用域</strong></p>
-<p>① <code>GlobalScope</code> 禁用，生命周期等于整个应用。
-② <code>viewModelScope</code> / <code>lifecycleScope</code> 跟生命周期走。
-③ <strong>Repository</strong> 自持 <code>CoroutineScope(SupervisorJob() + Dispatchers.IO)</code>，不需要时显式 <code>cancel()</code>。</p>
+<p class="num-item">① <code>GlobalScope</code> 禁用，生命周期等于整个应用。</p>
+<p class="num-item">② <code>viewModelScope</code> / <code>lifecycleScope</code> 跟生命周期走。</p>
+<p class="num-item">③ <strong>Repository</strong> 自持 <code>CoroutineScope(SupervisorJob() + Dispatchers.IO)</code>，不需要时显式 <code>cancel()</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 启动模式对照</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="p">(</span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineStart</span><span class="p">.</span><span class="na">LAZY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 等 start() 才执行 */</span><span class="w"> </span><span class="p">}</span>
 <span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="p">(</span><span class="n">start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CoroutineStart</span><span class="p">.</span><span class="na">ATOMIC</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* 取消也至少跑到第一个挂起点 */</span><span class="w"> </span><span class="p">}</span>
@@ -3200,9 +3201,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_213">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 按需生产、不浪费：没人收集就不生产。
-② 坑：多个收集者会重复触发昂贵操作。
-③ 共享上游用 <code>shareIn</code> / <code>stateIn</code> 转热流。</p>
+<p class="num-item">① 按需生产、不浪费：没人收集就不生产。</p>
+<p class="num-item">② 坑：多个收集者会重复触发昂贵操作。</p>
+<p class="num-item">③ 共享上游用 <code>shareIn</code> / <code>stateIn</code> 转热流。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">flow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flow</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"开始生产"</span><span class="p">)</span>
 <span class="w">    </span><span class="n">emit</span><span class="p">(</span><span class="n">fetchFromNetwork</span><span class="p">())</span>
@@ -3276,8 +3277,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 旋转屏幕后重建的 UI 重新收集 <strong>StateFlow</strong>，会立即拿到最新状态，不会闪一下 <strong>Loading</strong>。
-② 别拿 <code>SharedFlow(replay=1)</code> 当状态用：<strong>StateFlow</strong> 自带去重、必须有初始值，语义就是“状态”；<strong>SharedFlow</strong> 是事件总线语义。</p>
+<p class="num-item">① 旋转屏幕后重建的 UI 重新收集 <strong>StateFlow</strong>，会立即拿到最新状态，不会闪一下 <strong>Loading</strong>。</p>
+<p class="num-item">② 别拿 <code>SharedFlow(replay=1)</code> 当状态用：<strong>StateFlow</strong> 自带去重、必须有初始值，语义就是“状态”；<strong>SharedFlow</strong> 是事件总线语义。</p>
 <h3 id="_217">面试官常追问</h3>
 <ul>
 <li>为什么 UI 状态用 <code>StateFlow</code> 而不是 <code>SharedFlow(replay=1)</code>？——<strong>StateFlow</strong> 自带去重、必须有初始值、语义就是“状态”；<strong>SharedFlow</strong> 是事件总线语义。</li>
@@ -3292,8 +3293,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_219">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 三个参数共同定义缓冲区行为：<strong>replay</strong> 管重放，<strong>extraBufferCapacity</strong> 管额外缓冲，<strong>onBufferOverflow</strong> 管满了怎么办。
-② 事件总线的经典配置：不重放、缓冲 1 条、满了丢最旧。</p>
+<p class="num-item">① 三个参数共同定义缓冲区行为：<strong>replay</strong> 管重放，<strong>extraBufferCapacity</strong> 管额外缓冲，<strong>onBufferOverflow</strong> 管满了怎么办。</p>
+<p class="num-item">② 事件总线的经典配置：不重放、缓冲 1 条、满了丢最旧。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 事件总线：不重放、缓冲 1 条、满了丢最旧</span>
 <span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">_events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MutableSharedFlow</span><span class="o">&lt;</span><span class="n">Event</span><span class="o">&gt;</span><span class="p">(</span>
 <span class="w">    </span><span class="n">replay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0</span><span class="p">,</span>
@@ -3303,8 +3304,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>tryEmit</code> 与 <code>emit</code> 的区别：<code>emit</code> 是挂起函数，缓冲满且策略为 <code>SUSPEND</code> 时会挂起；<code>tryEmit</code> 是非挂起的，缓冲满就返回 <strong>false</strong>。
-② UI 事件发射常用 <code>tryEmit</code> 或 <code>emit</code> 都可以，但要在协程内调 <code>emit</code>。</p>
+<p class="num-item">① <code>tryEmit</code> 与 <code>emit</code> 的区别：<code>emit</code> 是挂起函数，缓冲满且策略为 <code>SUSPEND</code> 时会挂起；<code>tryEmit</code> 是非挂起的，缓冲满就返回 <strong>false</strong>。</p>
+<p class="num-item">② UI 事件发射常用 <code>tryEmit</code> 或 <code>emit</code> 都可以，但要在协程内调 <code>emit</code>。</p>
 <h3 id="_220">面试官常追问</h3>
 <ul>
 <li><code>tryEmit</code> 与 <code>emit</code> 的区别？——<code>emit</code> 是挂起函数，缓冲满且策略为 <code>SUSPEND</code> 时会挂起；<code>tryEmit</code> 非挂起，缓冲满返回 <strong>false</strong>。</li>
@@ -3319,9 +3320,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_222">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>shareIn</code> / <code>stateIn</code> 把冷流转成热流，多订阅者共享同一份上游。
-② <code>stateIn</code> 必须给初始值；<code>shareIn</code> 不需要。
-③ <code>WhileSubscribed(5000)</code> 的 5 秒延迟是干什么的？屏幕旋转、短暂切后台时订阅会短暂断开，5 秒内恢复就不重启上游，避免重复请求与闪烁。</p>
+<p class="num-item">① <code>shareIn</code> / <code>stateIn</code> 把冷流转成热流，多订阅者共享同一份上游。</p>
+<p class="num-item">② <code>stateIn</code> 必须给初始值；<code>shareIn</code> 不需要。</p>
+<p class="num-item">③ <code>WhileSubscribed(5000)</code> 的 5 秒延迟是干什么的？屏幕旋转、短暂切后台时订阅会短暂断开，5 秒内恢复就不重启上游，避免重复请求与闪烁。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">val</span><span class="w"> </span><span class="nv">users</span><span class="p">:</span><span class="w"> </span><span class="n">StateFlow</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">User</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">repo</span><span class="p">.</span><span class="na">getUsers</span><span class="p">()</span>
 <span class="w">    </span><span class="p">.</span><span class="na">stateIn</span><span class="p">(</span>
 <span class="w">        </span><span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">viewModelScope</span><span class="p">,</span>
@@ -3343,8 +3344,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_225">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>flowOn</code> 的作用范围是“它上面那一段”，多个 <code>flowOn</code> 可以分段指定不同线程。
-② <code>catch</code> 里可以 <code>emit</code> 兜底值，实现降级。</p>
+<p class="num-item">① <code>flowOn</code> 的作用范围是“它上面那一段”，多个 <code>flowOn</code> 可以分段指定不同线程。</p>
+<p class="num-item">② <code>catch</code> 里可以 <code>emit</code> 兜底值，实现降级。</p>
 <div class="highlight"><pre><span></span><code><span class="n">flow</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">emit</span><span class="p">(</span><span class="n">loadFromDisk</span><span class="p">())</span><span class="w"> </span><span class="p">}</span><span class="w">      </span><span class="c1">// 上游</span>
 <span class="w">    </span><span class="p">.</span><span class="na">map</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="nb">it</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w">             </span><span class="c1">// 上游</span>
 <span class="w">    </span><span class="p">.</span><span class="na">flowOn</span><span class="p">(</span><span class="n">Dispatchers</span><span class="p">.</span><span class="na">IO</span><span class="p">)</span><span class="w">        </span><span class="c1">// 只让上面两步跑在 IO</span>
@@ -3353,7 +3354,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>collect</code> 里的异常怎么办？在 <code>collect</code> 的 <strong>lambda</strong> 内自己 <strong>try-catch</strong>，或把可能抛异常的逻辑移到上游操作符里。</p>
+<p class="num-item">① <code>collect</code> 里的异常怎么办？在 <code>collect</code> 的 <strong>lambda</strong> 内自己 <strong>try-catch</strong>，或把可能抛异常的逻辑移到上游操作符里。</p>
 <h3 id="_226">面试官常追问</h3>
 <ul>
 <li><code>collect</code> 里的异常怎么办？——在 <code>collect</code> 的 <strong>lambda</strong> 内自己 <strong>try-catch</strong>，或把可能抛异常的逻辑移到上游操作符里。</li>
@@ -3370,9 +3371,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_228">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>combine</code> 是“最新值组合”：任一上游更新就重新组合发射。
-② <code>zip</code> 是“一一配对”：两个上游各取一个新值才发射一次，慢的决定节奏。
-③ <code>flatMapLatest</code> 是“切换内层流”：新值来了，旧的内层 <strong>Flow</strong> 立刻取消。</p>
+<p class="num-item">① <code>combine</code> 是“最新值组合”：任一上游更新就重新组合发射。</p>
+<p class="num-item">② <code>zip</code> 是“一一配对”：两个上游各取一个新值才发射一次，慢的决定节奏。</p>
+<p class="num-item">③ <code>flatMapLatest</code> 是“切换内层流”：新值来了，旧的内层 <strong>Flow</strong> 立刻取消。</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nn">kotlin.time.Duration.Companion.milliseconds</span>
 
 <span class="c1">// 搜索框：输入变化就取消上一次请求</span>
@@ -3386,7 +3387,7 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>flatMapLatest</code> 与 <code>collectLatest</code> 的区别：前者是“切换内层流”，后者是“每次新值都取消上一次的 <strong>collect</strong> 体”；搜索场景两者都能用，<code>flatMapLatest</code> 更声明式。</p>
+<p class="num-item">① <code>flatMapLatest</code> 与 <code>collectLatest</code> 的区别：前者是“切换内层流”，后者是“每次新值都取消上一次的 <strong>collect</strong> 体”；搜索场景两者都能用，<code>flatMapLatest</code> 更声明式。</p>
 <h3 id="_229">面试官常追问</h3>
 <ul>
 <li><code>flatMapLatest</code> 与 <code>collectLatest</code> 的区别？——前者是“切换内层流”，后者是“每次新值都取消上一次的 <strong>collect</strong> 体”；搜索场景两者都能用，<code>flatMapLatest</code> 更声明式。</li>
@@ -3402,16 +3403,16 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_231">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>Flow</strong> 默认是“生产者等消费者”的协作模式：<code>emit</code> 挂起，直到下游处理完。
-② <code>buffer</code> 解耦生产与消费；<code>conflate</code> 适合“只关心最新值”的场景；<code>collectLatest</code> 适合“处理可以被打断”的场景。</p>
+<p class="num-item">① <strong>Flow</strong> 默认是“生产者等消费者”的协作模式：<code>emit</code> 挂起，直到下游处理完。</p>
+<p class="num-item">② <code>buffer</code> 解耦生产与消费；<code>conflate</code> 适合“只关心最新值”的场景；<code>collectLatest</code> 适合“处理可以被打断”的场景。</p>
 <div class="highlight"><pre><span></span><code><span class="n">flow</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">repeat</span><span class="p">(</span><span class="m">100</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">emit</span><span class="p">(</span><span class="nb">it</span><span class="p">);</span><span class="w"> </span><span class="n">delay</span><span class="p">(</span><span class="m">10</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="p">.</span><span class="na">conflate</span><span class="p">()</span><span class="w">          </span><span class="c1">// 消费者慢时跳过中间值，只看最新</span>
 <span class="w">    </span><span class="p">.</span><span class="na">collect</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">heavyWork</span><span class="p">(</span><span class="nb">it</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <strong>Flow</strong> 的背压与 <strong>RxJava</strong> 不同：<strong>Flow</strong> 没有 <code>onBackpressureDrop</code> 这种显式策略，靠挂起协作加 <code>buffer</code> / <code>conflate</code> 组合。
-② <code>SharedFlow</code> 的 <code>onBufferOverflow</code> 是热流侧的背压配置（见 5.21）。</p>
+<p class="num-item">① <strong>Flow</strong> 的背压与 <strong>RxJava</strong> 不同：<strong>Flow</strong> 没有 <code>onBackpressureDrop</code> 这种显式策略，靠挂起协作加 <code>buffer</code> / <code>conflate</code> 组合。</p>
+<p class="num-item">② <code>SharedFlow</code> 的 <code>onBufferOverflow</code> 是热流侧的背压配置（见 5.21）。</p>
 <h3 id="_232">面试官常追问</h3>
 <ul>
 <li><strong>Flow</strong> 和 <strong>RxJava</strong> 的背压有什么不同？——<strong>Flow</strong> 没有 <code>onBackpressureDrop</code> 这种显式策略，靠挂起协作加 <code>buffer</code> / <code>conflate</code> 组合。</li>
@@ -3463,8 +3464,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>Channel</code> 保证“恰好消费一次”（旋转屏幕也不会重放），但订阅者断开期间的值会积压在缓冲里。
-② 官方现在推荐 <code>SharedFlow</code> 做事件，<code>Channel</code> 更多用于生产者-消费者管道。</p>
+<p class="num-item">① <code>Channel</code> 保证“恰好消费一次”（旋转屏幕也不会重放），但订阅者断开期间的值会积压在缓冲里。</p>
+<p class="num-item">② 官方现在推荐 <code>SharedFlow</code> 做事件，<code>Channel</code> 更多用于生产者-消费者管道。</p>
 <h3 id="_235">面试官常追问</h3>
 <ul>
 <li>一次性 UI 事件用 <code>Channel</code> 还是 <code>SharedFlow</code>？——两者都行；<code>Channel</code> 保证“恰好消费一次”，但订阅者断开期间的值会积压在缓冲里；<code>SharedFlow(replay=0)</code> 更简单，是目前 <strong>ViewModel</strong> 事件的主流选择。</li>
@@ -3479,8 +3480,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_237">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 为什么 <code>repeatOnLifecycle</code> 是“取消再重启”而不是“挂起”？取消能让上游 <code>stateIn(WhileSubscribed)</code> 感知到订阅者消失、停止生产，真正省资源；挂起只是堵住了下游，上游还在白白生产。
-② <code>repeatOnLifecycle</code> 与 <code>stateIn(WhileSubscribed)</code> 是配套的：下游取消，上游停；下游恢复，上游重启。</p>
+<p class="num-item">① 为什么 <code>repeatOnLifecycle</code> 是“取消再重启”而不是“挂起”？取消能让上游 <code>stateIn(WhileSubscribed)</code> 感知到订阅者消失、停止生产，真正省资源；挂起只是堵住了下游，上游还在白白生产。</p>
+<p class="num-item">② <code>repeatOnLifecycle</code> 与 <code>stateIn(WhileSubscribed)</code> 是配套的：下游取消，上游停；下游恢复，上游重启。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 推荐写法</span>
 <span class="n">viewLifecycleOwner</span><span class="p">.</span><span class="na">lifecycleScope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">viewLifecycleOwner</span><span class="p">.</span><span class="na">repeatOnLifecycle</span><span class="p">(</span><span class="n">Lifecycle</span><span class="p">.</span><span class="na">State</span><span class="p">.</span><span class="na">STARTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -3503,14 +3504,14 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_240">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>StateFlow</strong> 内部用 <strong>AtomicReference</strong> 持有状态，<code>update {}</code> 是 <strong>CAS</strong>（<strong>compare-and-set</strong>）循环。
-② <code>MutableStateFlow</code> 的 <code>value</code> 读写是线程安全的，但“读-改-写”三步必须用 <code>update</code>。</p>
+<p class="num-item">① <strong>StateFlow</strong> 内部用 <strong>AtomicReference</strong> 持有状态，<code>update {}</code> 是 <strong>CAS</strong>（<strong>compare-and-set</strong>）循环。</p>
+<p class="num-item">② <code>MutableStateFlow</code> 的 <code>value</code> 读写是线程安全的，但“读-改-写”三步必须用 <code>update</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="n">_uiState</span><span class="p">.</span><span class="na">update</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">copy</span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">it</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="p">)</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// 原子读改写</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <strong>StateFlow</strong> 的去重用 <code>equals</code>：数据类改了一个字段才会发射。
-② 状态是个 <code>List</code> 时，<code>List</code> 的 <code>equals</code> 按内容比较：<code>toList()</code> 复制出内容相同的新列表时 <code>equals</code> 相等，不会发射；只有内容变了才会发射。真正要注意的是别原地改同一个列表再赋值——引用没变、<code>equals</code> 相等，同样不发射。</p>
+<p class="num-item">① <strong>StateFlow</strong> 的去重用 <code>equals</code>：数据类改了一个字段才会发射。</p>
+<p class="num-item">② 状态是个 <code>List</code> 时，<code>List</code> 的 <code>equals</code> 按内容比较：<code>toList()</code> 复制出内容相同的新列表时 <code>equals</code> 相等，不会发射；只有内容变了才会发射。真正要注意的是别原地改同一个列表再赋值——引用没变、<code>equals</code> 相等，同样不发射。</p>
 <h3 id="_241">面试官常追问</h3>
 <ul>
 <li><code>List</code> 内容不变时 <code>toList()</code> 会发射吗？——不会。<code>List</code> 的 <code>equals</code> 按内容比较，<code>toList()</code> 复制出内容相同的新列表时相等，不发射；只有内容变了才发射。</li>
@@ -3525,8 +3526,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_243">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>flow {}</code> 块内的 <strong>try-catch</strong> 只能抓块内的异常；块内抛异常会沿流向下游传播，被 <code>catch</code> 捕获或在 <code>collect</code> 处抛出。
-② 非协程里给 <code>SharedFlow</code> 发值用 <code>tryEmit</code>（非挂起），缓冲满返回 <strong>false</strong>。</p>
+<p class="num-item">① <code>flow {}</code> 块内的 <strong>try-catch</strong> 只能抓块内的异常；块内抛异常会沿流向下游传播，被 <code>catch</code> 捕获或在 <code>collect</code> 处抛出。</p>
+<p class="num-item">② 非协程里给 <code>SharedFlow</code> 发值用 <code>tryEmit</code>（非挂起），缓冲满返回 <strong>false</strong>。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 错误：不能在 flow 块外 emit</span>
 <span class="c1">// fun wrong(flow: MutableSharedFlow&lt;Int&gt;) { flow.emit(1) }  // emit 是挂起函数，需要协程</span>
 
@@ -3547,8 +3548,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_246">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 取消从下游一路传到上游：<code>collect</code> 取消 → 上游 <code>flow {}</code> 块收到取消 → <code>finally</code> 执行清理。
-② <code>finally</code> 里调挂起函数会被立即取消，必须用 <code>withContext(NonCancellable)</code> 包起来。</p>
+<p class="num-item">① 取消从下游一路传到上游：<code>collect</code> 取消 → 上游 <code>flow {}</code> 块收到取消 → <code>finally</code> 执行清理。</p>
+<p class="num-item">② <code>finally</code> 里调挂起函数会被立即取消，必须用 <code>withContext(NonCancellable)</code> 包起来。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">fun</span><span class="w"> </span><span class="nf">cursorFlow</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flow</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">cursor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">query</span><span class="p">()</span>
 <span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
@@ -3716,9 +3717,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_251">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① Java 类型没有可空注解时，Kotlin 编译器无法判断它能不能为 null，只能生成<strong>平台类型</strong> <code>T!</code>，两种用法都放行。
-② 平台类型本质上是“编译器放弃检查”，风险没有消失，只是延后到了运行时。
-③ 收窄要发生在<strong>边界层</strong>，越早上岸越安全：拿到值就定死可空性，后面全链路都有类型保护。</p>
+<p class="num-item">① Java 类型没有可空注解时，Kotlin 编译器无法判断它能不能为 null，只能生成<strong>平台类型</strong> <code>T!</code>，两种用法都放行。</p>
+<p class="num-item">② 平台类型本质上是“编译器放弃检查”，风险没有消失，只是延后到了运行时。</p>
+<p class="num-item">③ 收窄要发生在<strong>边界层</strong>，越早上岸越安全：拿到值就定死可空性，后面全链路都有类型保护。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Java: String getName();  // Kotlin 侧看到 String!</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">javaApi</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w">   </span><span class="c1">// 显式收窄为可空</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">safe</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">?:</span><span class="w"> </span><span class="s">"未知"</span>
@@ -3727,8 +3728,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 重灾区：Android Framework（<code>Bundle.getString()</code>、<code>Intent.getStringExtra()</code>）、<code>SavedStateHandle.get()</code>、旧版 Java 三方 SDK（Retrofit 接口、Gson 模型）。
-② <code>SavedStateHandle.get&lt;String&gt;(key)</code> 返回的是平台类型，标准写法是 <code>?.let</code> + <code>runCatching</code> 处理非法值，别直接 <code>!!</code>。</p>
+<p class="num-item">① 重灾区：Android Framework（<code>Bundle.getString()</code>、<code>Intent.getStringExtra()</code>）、<code>SavedStateHandle.get()</code>、旧版 Java 三方 SDK（Retrofit 接口、Gson 模型）。</p>
+<p class="num-item">② <code>SavedStateHandle.get&lt;String&gt;(key)</code> 返回的是平台类型，标准写法是 <code>?.let</code> + <code>runCatching</code> 处理非法值，别直接 <code>!!</code>。</p>
 <h3 id="_252">面试官常追问</h3>
 <ul>
 <li>哪些是平台类型的重灾区？——Android Framework 的 <code>Bundle</code> / <code>Intent</code> 取值、<code>SavedStateHandle.get()</code>、旧版 Java 三方 SDK。</li>
@@ -3743,12 +3744,12 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_254">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① Java 的 <code>getName()</code> / <code>setName()</code> 在 Kotlin 里直接当属性用：<code>user.name</code>，不用写括号。
-② 以 <code>is</code> 开头的布尔 getter（如 <code>isEmpty()</code>）映射为属性 <code>empty</code>，setter 是 <code>setEmpty()</code>。
-③ Java 的静态方法直接用类名调用；Java 的 SAM 接口（如 <code>Runnable</code>）在 Kotlin 里可直接传 lambda。</p>
+<p class="num-item">① Java 的 <code>getName()</code> / <code>setName()</code> 在 Kotlin 里直接当属性用：<code>user.name</code>，不用写括号。</p>
+<p class="num-item">② 以 <code>is</code> 开头的布尔 getter（如 <code>isEmpty()</code>）映射为属性 <code>empty</code>，setter 是 <code>setEmpty()</code>。</p>
+<p class="num-item">③ Java 的静态方法直接用类名调用；Java 的 SAM 接口（如 <code>Runnable</code>）在 Kotlin 里可直接传 lambda。</p>
 <p><strong>易错点</strong></p>
-<p>① <code>is</code> 前缀最绕：Kotlin 属性本身以 <code>is</code> 开头时，getter 保持原名 <code>isActive()</code>，setter 把 <code>is</code> 换成 <code>set</code> 得到 <code>setActive()</code>。
-② 跨语言 API 设计应尽量避免 <code>is</code> 前缀命名，否则两边映射规则不一致，容易写错。</p>
+<p class="num-item">① <code>is</code> 前缀最绕：Kotlin 属性本身以 <code>is</code> 开头时，getter 保持原名 <code>isActive()</code>，setter 把 <code>is</code> 换成 <code>set</code> 得到 <code>setActive()</code>。</p>
+<p class="num-item">② 跨语言 API 设计应尽量避免 <code>is</code> 前缀命名，否则两边映射规则不一致，容易写错。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Java: class User { public String getName() { ... } public void setName(String n) { ... } }</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">name</span><span class="w">        </span><span class="c1">// 实际调 getName()</span>
 <span class="n">user</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"new"</span><span class="w">           </span><span class="c1">// 实际调 setName("new")</span>
@@ -3775,14 +3776,14 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_257">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 顶层函数 → <code>文件名Kt</code> 类的静态方法（或 <code>@file:JvmName</code> 指定的类）。
-② 伴生对象成员 → <code>类名.Companion.成员</code>（<code>@JvmStatic</code> 后直接 <code>类名.成员</code>）。
-③ 默认参数 → 只有完整签名（<code>@JvmOverloads</code> 后才有重载）。
-④ 扩展函数 → 第一个参数是接收者的静态方法：<code>fun String.foo()</code> 在 Java 侧是 <code>StringKt.foo(String)</code>。
-⑤ <code>object</code> 单例 → <code>类名.INSTANCE</code>。</p>
+<p class="num-item">① 顶层函数 → <code>文件名Kt</code> 类的静态方法（或 <code>@file:JvmName</code> 指定的类）。</p>
+<p class="num-item">② 伴生对象成员 → <code>类名.Companion.成员</code>（<code>@JvmStatic</code> 后直接 <code>类名.成员</code>）。</p>
+<p class="num-item">③ 默认参数 → 只有完整签名（<code>@JvmOverloads</code> 后才有重载）。</p>
+<p class="num-item">④ 扩展函数 → 第一个参数是接收者的静态方法：<code>fun String.foo()</code> 在 Java 侧是 <code>StringKt.foo(String)</code>。</p>
+<p class="num-item">⑤ <code>object</code> 单例 → <code>类名.INSTANCE</code>。</p>
 <p><strong>易错点</strong></p>
-<p>① <code>const val</code> 是编译期常量，直接是静态字段，Java 可直接访问。
-② 普通 <code>val</code> 是 <code>private final</code> 字段 + getter，Java 侧要调 getter，别当字段用。</p>
+<p class="num-item">① <code>const val</code> 是编译期常量，直接是静态字段，Java 可直接访问。</p>
+<p class="num-item">② 普通 <code>val</code> 是 <code>private final</code> 字段 + getter，Java 侧要调 getter，别当字段用。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Kotlin：Utils.kt 顶层函数</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">formatPrice</span><span class="p">(</span><span class="n">price</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">):</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"¥</span><span class="si">$</span><span class="n">price</span><span class="s">"</span>
 <span class="c1">// Java 侧：UtilsKt.formatPrice(100)</span>
@@ -3851,9 +3852,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 没有 <code>@JvmStatic</code> 时，Java 得写 <code>ApiFactory.Companion.create()</code> 才能调到伴生对象方法。
-② 没有 <code>@JvmOverloads</code> 时，Java 必须传全部参数，默认参数对其不可见。
-③ <code>@JvmField</code> 别滥用：它破坏封装，优先用 <code>@JvmStatic</code> + getter。</p>
+<p class="num-item">① 没有 <code>@JvmStatic</code> 时，Java 得写 <code>ApiFactory.Companion.create()</code> 才能调到伴生对象方法。</p>
+<p class="num-item">② 没有 <code>@JvmOverloads</code> 时，Java 必须传全部参数，默认参数对其不可见。</p>
+<p class="num-item">③ <code>@JvmField</code> 别滥用：它破坏封装，优先用 <code>@JvmStatic</code> + getter。</p>
 <h3 id="_261">面试官常追问</h3>
 <ul>
 <li>没有 <code>@JvmStatic</code> 时 Java 怎么调伴生对象方法？——必须走 <code>类名.Companion.方法名()</code>。</li>
@@ -3868,9 +3869,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_263">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>@file:JvmName("PriceUtils")</code>：顶层函数默认编译进 <code>文件名Kt</code> 类（如 <code>PriceUtilsKt</code>），加注解后改成指定类名，Java 侧写 <code>PriceUtils.calcPrice()</code>。
-② <code>@JvmName</code>：两个函数在 Kotlin 侧签名不同、泛型擦除后却撞成同一个 JVM 签名时，用它改名消解冲突；也可以单纯给 Java 侧换个更好读的名字。
-③ <code>@Throws(IOException::class)</code>：Kotlin 不强制检查异常，Java 调 Kotlin 函数时 catch 不到；加了它，Java 编译器会要求调用方处理。</p>
+<p class="num-item">① <code>@file:JvmName("PriceUtils")</code>：顶层函数默认编译进 <code>文件名Kt</code> 类（如 <code>PriceUtilsKt</code>），加注解后改成指定类名，Java 侧写 <code>PriceUtils.calcPrice()</code>。</p>
+<p class="num-item">② <code>@JvmName</code>：两个函数在 Kotlin 侧签名不同、泛型擦除后却撞成同一个 JVM 签名时，用它改名消解冲突；也可以单纯给 Java 侧换个更好读的名字。</p>
+<p class="num-item">③ <code>@Throws(IOException::class)</code>：Kotlin 不强制检查异常，Java 调 Kotlin 函数时 catch 不到；加了它，Java 编译器会要求调用方处理。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@file</span><span class="p">:</span><span class="n">JvmName</span><span class="p">(</span><span class="s">"PriceUtils"</span><span class="p">)</span>
 <span class="k">package</span><span class="w"> </span><span class="nn">com.example</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">calcPrice</span><span class="p">(</span><span class="n">base</span><span class="p">:</span><span class="w"> </span><span class="kt">Int</span><span class="p">):</span><span class="w"> </span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="m">2</span>
@@ -3894,9 +3895,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_266">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① Kotlin 的函数类型 <code>(A, B) -&gt; C</code> 在 JVM 上是 <code>Function2&lt;A, B, C&gt;</code> 接口（<code>kotlin.jvm.functions</code> 包），有 0–22 号共 23 个 <code>FunctionN</code> 接口，每个都有 <code>invoke</code> 方法。
-② Java 侧调用 Kotlin 的高阶函数，要传 <code>FunctionN</code> 实现；因为 <code>FunctionN</code> 是 Java 视角的 SAM 接口，所以可用 lambda 直接写。
-③ 数字 N 就是参数个数：<code>(A) -&gt; C</code> 是 <code>Function1</code>，<code>() -&gt; C</code> 是 <code>Function0</code>，以此类推。</p>
+<p class="num-item">① Kotlin 的函数类型 <code>(A, B) -&gt; C</code> 在 JVM 上是 <code>Function2&lt;A, B, C&gt;</code> 接口（<code>kotlin.jvm.functions</code> 包），有 0–22 号共 23 个 <code>FunctionN</code> 接口，每个都有 <code>invoke</code> 方法。</p>
+<p class="num-item">② Java 侧调用 Kotlin 的高阶函数，要传 <code>FunctionN</code> 实现；因为 <code>FunctionN</code> 是 Java 视角的 SAM 接口，所以可用 lambda 直接写。</p>
+<p class="num-item">③ 数字 N 就是参数个数：<code>(A) -&gt; C</code> 是 <code>Function1</code>，<code>() -&gt; C</code> 是 <code>Function0</code>，以此类推。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Kotlin：(Int, String) -&gt; Boolean 在 JVM 上就是 Function2&lt;Int, String, Boolean&gt;</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">p</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Boolean</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">}</span>
 
@@ -3921,10 +3922,10 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_269">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① <code>suspend</code> 函数编译后多一个 <code>Continuation&lt;? super T&gt;</code> 参数，Java 调用方要自己实现 <code>Continuation</code> 回调，非常别扭。
-② 标准做法是给 Java 暴露回调版 API，内部用 <code>runBlocking</code> 或 <code>scope.launch</code> 桥接。
-③ 或者用 <code>kotlinx-coroutines-jdk8</code> 的 <code>Future</code> 适配（<code>Deferred.asCompletableFuture()</code>），Java 侧拿到 <code>CompletableFuture</code> 正常用。
-④ Android 侧 Java 代码调 Kotlin 协程，推荐 <code>lifecycleScope</code> / <code>viewModelScope</code> 的 Java 兼容写法。</p>
+<p class="num-item">① <code>suspend</code> 函数编译后多一个 <code>Continuation&lt;? super T&gt;</code> 参数，Java 调用方要自己实现 <code>Continuation</code> 回调，非常别扭。</p>
+<p class="num-item">② 标准做法是给 Java 暴露回调版 API，内部用 <code>runBlocking</code> 或 <code>scope.launch</code> 桥接。</p>
+<p class="num-item">③ 或者用 <code>kotlinx-coroutines-jdk8</code> 的 <code>Future</code> 适配（<code>Deferred.asCompletableFuture()</code>），Java 侧拿到 <code>CompletableFuture</code> 正常用。</p>
+<p class="num-item">④ Android 侧 Java 代码调 Kotlin 协程，推荐 <code>lifecycleScope</code> / <code>viewModelScope</code> 的 Java 兼容写法。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Kotlin 侧给 Java 的桥接</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">loadUserAsync</span><span class="p">(</span><span class="n">callback</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="n">User?</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Unit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">scope</span><span class="p">.</span><span class="na">launch</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">callback</span><span class="p">(</span><span class="n">runCatching</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">loadUser</span><span class="p">()</span><span class="w"> </span><span class="p">}.</span><span class="na">getOrNull</span><span class="p">())</span><span class="w"> </span><span class="p">}</span>
@@ -3932,8 +3933,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>runBlocking</code> 桥接有风险：它会阻塞当前线程，别在主线程或协程里调。
-② 桥接层别把 <code>CancellationException</code> 当普通错误吞掉（见 3.12、5.9）。</p>
+<p class="num-item">① <code>runBlocking</code> 桥接有风险：它会阻塞当前线程，别在主线程或协程里调。</p>
+<p class="num-item">② 桥接层别把 <code>CancellationException</code> 当普通错误吞掉（见 3.12、5.9）。</p>
 <h3 id="_270">面试官常追问</h3>
 <ul>
 <li>Java 调 <code>suspend</code> 函数会看到什么签名？——原参数后面多一个 <code>Continuation&lt;? super T&gt;</code>。</li>
@@ -3948,9 +3949,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_272">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① Kotlin 编译产物是标准 JVM 字节码 + 一个 <code>@Metadata</code> 注解，里面存了 Kotlin 特有的类型信息（可空性、扩展函数、挂起函数、数据类等），供 Kotlin 编译器 / IDE / 反射读取。
-② Java 编译器忽略它，只看字节码——所以 Kotlin 代码对 Java 来说就是普通类。
-③ 没有 <code>@Metadata</code>，Kotlin 编译器就认不出哪些方法是扩展函数、哪些参数可空，跨模块调用时会丢信息。</p>
+<p class="num-item">① Kotlin 编译产物是标准 JVM 字节码 + 一个 <code>@Metadata</code> 注解，里面存了 Kotlin 特有的类型信息（可空性、扩展函数、挂起函数、数据类等），供 Kotlin 编译器 / IDE / 反射读取。</p>
+<p class="num-item">② Java 编译器忽略它，只看字节码——所以 Kotlin 代码对 Java 来说就是普通类。</p>
+<p class="num-item">③ 没有 <code>@Metadata</code>，Kotlin 编译器就认不出哪些方法是扩展函数、哪些参数可空，跨模块调用时会丢信息。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// Kotlin 源码</span>
 <span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span>
 
@@ -3977,16 +3978,16 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_275">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <strong>空安全</strong>：类型系统级可空区分，编译期拦截大部分 NPE，这是 Kotlin 对 Java 最大的改进。
-② <strong>简洁</strong>：数据类、扩展函数、字符串模板、类型推断，样板代码少 30–40%。
-③ <strong>函数式</strong>：lambda、高阶函数、集合操作符、作用域函数。
-④ <strong>协程</strong>：语言级异步，比 Java 线程 + 回调更轻、更好组合。
-⑤ <strong>互操作</strong>：与 Java 100% 双向互调，渐进迁移。
-⑥ <strong>现代语言特性</strong>：密封类、委托、智能转换、解构。</p>
+<p class="num-item">① <strong>空安全</strong>：类型系统级可空区分，编译期拦截大部分 NPE，这是 Kotlin 对 Java 最大的改进。</p>
+<p class="num-item">② <strong>简洁</strong>：数据类、扩展函数、字符串模板、类型推断，样板代码少 30–40%。</p>
+<p class="num-item">③ <strong>函数式</strong>：lambda、高阶函数、集合操作符、作用域函数。</p>
+<p class="num-item">④ <strong>协程</strong>：语言级异步，比 Java 线程 + 回调更轻、更好组合。</p>
+<p class="num-item">⑤ <strong>互操作</strong>：与 Java 100% 双向互调，渐进迁移。</p>
+<p class="num-item">⑥ <strong>现代语言特性</strong>：密封类、委托、智能转换、解构。</p>
 <p><strong>易错点</strong></p>
-<p>① 只会吹优势不够，劣势也要能讲：编译速度比 Java 慢（K2 已大幅改善）。
-② 方法数 / 包体积略增（stdlib 约 1MB+，R8 后可接受）。
-③ 某些 Java 写法（如受检异常）在 Kotlin 里没有对应约束；团队 Java 存量大时混编有心智成本。</p>
+<p class="num-item">① 只会吹优势不够，劣势也要能讲：编译速度比 Java 慢（K2 已大幅改善）。</p>
+<p class="num-item">② 方法数 / 包体积略增（stdlib 约 1MB+，R8 后可接受）。</p>
+<p class="num-item">③ 某些 Java 写法（如受检异常）在 Kotlin 里没有对应约束；团队 Java 存量大时混编有心智成本。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 同一个 User 类：Java 要写构造器 + getter/setter + equals/hashCode/toString（几十行）</span>
 <span class="c1">// Kotlin 一行：</span>
 <span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">id</span><span class="p">:</span><span class="w"> </span><span class="kt">Long</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span>
@@ -4015,12 +4016,12 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_278">详细回答</h3>
 <p><strong>易错点</strong></p>
-<p>① <strong>平台类型一路透传</strong>：Java 返回值不收窄，NPE 在 UI 层爆发——收口要做在边界层（见 6.1）。
-② <strong><code>!!</code> 滥用</strong>：自动转换工具（Java to Kotlin）会把判空转成 <code>!!</code>，要手动改成 <code>?.</code> + Elvis。
-③ <strong>静态方法变伴生对象</strong>：Java 的 <code>static</code> 工具类转 Kotlin 后常被写成 <code>companion object</code>，但 <code>object</code> 声明更合适。
-④ <strong>受检异常消失</strong>：Java 的 <code>throws</code> 在 Kotlin 里不强制处理，异常处理责任转移了，调用方容易漏 catch。
-⑤ <strong>数组与可变参数</strong>：Java 的 <code>String...</code> 是 <code>vararg</code>，Kotlin 调用时要展开 <code>*array</code>。
-⑥ <strong>字段与属性</strong>：Java 的 public 字段在 Kotlin 里是属性，但自定义 getter / setter 的语义可能变化。</p>
+<p class="num-item">① <strong>平台类型一路透传</strong>：Java 返回值不收窄，NPE 在 UI 层爆发——收口要做在边界层（见 6.1）。</p>
+<p class="num-item">② <strong><code>!!</code> 滥用</strong>：自动转换工具（Java to Kotlin）会把判空转成 <code>!!</code>，要手动改成 <code>?.</code> + Elvis。</p>
+<p class="num-item">③ <strong>静态方法变伴生对象</strong>：Java 的 <code>static</code> 工具类转 Kotlin 后常被写成 <code>companion object</code>，但 <code>object</code> 声明更合适。</p>
+<p class="num-item">④ <strong>受检异常消失</strong>：Java 的 <code>throws</code> 在 Kotlin 里不强制处理，异常处理责任转移了，调用方容易漏 catch。</p>
+<p class="num-item">⑤ <strong>数组与可变参数</strong>：Java 的 <code>String...</code> 是 <code>vararg</code>，Kotlin 调用时要展开 <code>*array</code>。</p>
+<p class="num-item">⑥ <strong>字段与属性</strong>：Java 的 public 字段在 Kotlin 里是属性，但自定义 getter / setter 的语义可能变化。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 坑 1：平台类型一路透传</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">javaApi</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w">   </span><span class="c1">// getName() 返回 String!，可能为 null</span>
 <span class="n">println</span><span class="p">(</span><span class="n">name</span><span class="p">.</span><span class="na">length</span><span class="p">)</span><span class="w">                    </span><span class="c1">// NPE 在运行时才爆发</span>
@@ -4155,9 +4156,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_283">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>viewModelScope</code> 是跟随 ViewModel 生命周期的作用域，<code>onCleared()</code> 时自动取消。
-② <code>viewModelScope</code> 默认跑在 <code>Dispatchers.Main.immediate</code>，IO 操作要 <code>withContext(Dispatchers.IO)</code> 切换。
-③ 不要在 ViewModel 里用 <code>GlobalScope</code>，也别自己 <code>launch</code> 一个无生命周期的 Scope——泄漏和野协程都从这来。</p>
+<p class="num-item">① <code>viewModelScope</code> 是跟随 ViewModel 生命周期的作用域，<code>onCleared()</code> 时自动取消。</p>
+<p class="num-item">② <code>viewModelScope</code> 默认跑在 <code>Dispatchers.Main.immediate</code>，IO 操作要 <code>withContext(Dispatchers.IO)</code> 切换。</p>
+<p class="num-item">③ 不要在 ViewModel 里用 <code>GlobalScope</code>，也别自己 <code>launch</code> 一个无生命周期的 Scope——泄漏和野协程都从这来。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">HomeViewModel</span><span class="p">(</span>
 <span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">repo</span><span class="p">:</span><span class="w"> </span><span class="n">UserRepo</span>
 <span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ViewModel</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -4180,9 +4181,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>runCatching</code> 包 suspend 调用会吞 <code>CancellationException</code>（见 3.12、5.9）：上面写法里 <code>runCatching</code> 包的是 <code>repo.getUsers()</code>，如果它内部取消，会被 <code>fold</code> 的 <code>onFailure</code> 当成普通错误。
-② 更严谨的写法是先 <code>catch (e: CancellationException) { throw e }</code> 再处理业务异常，或用 <code>try-catch</code> 显式区分。
-③ 耗时操作取消时，<code>viewModelScope</code> 会自动取消子协程，别自己再写一套取消逻辑。</p>
+<p class="num-item">① <code>runCatching</code> 包 suspend 调用会吞 <code>CancellationException</code>（见 3.12、5.9）：上面写法里 <code>runCatching</code> 包的是 <code>repo.getUsers()</code>，如果它内部取消，会被 <code>fold</code> 的 <code>onFailure</code> 当成普通错误。</p>
+<p class="num-item">② 更严谨的写法是先 <code>catch (e: CancellationException) { throw e }</code> 再处理业务异常，或用 <code>try-catch</code> 显式区分。</p>
+<p class="num-item">③ 耗时操作取消时，<code>viewModelScope</code> 会自动取消子协程，别自己再写一套取消逻辑。</p>
 <h3 id="_284">面试官常追问</h3>
 <ul>
 <li><code>viewModelScope</code> 默认在哪个线程？——<code>Dispatchers.Main.immediate</code>，IO 操作要 <code>withContext(Dispatchers.IO)</code> 切走。</li>
@@ -4197,9 +4198,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_286">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① Repository 层用冷流暴露数据，<code>flowOn</code> 切换 IO，<code>catch</code> 做降级；ViewModel 用 <code>stateIn</code> 转热流。
-② 缓存 + 网络的“先缓存后网络”模式是面试常考的设计题。
-③ Repository 不应该持有 <code>viewModelScope</code>，自己持 <code>SupervisorJob</code> 作用域或只暴露冷流。</p>
+<p class="num-item">① Repository 层用冷流暴露数据，<code>flowOn</code> 切换 IO，<code>catch</code> 做降级；ViewModel 用 <code>stateIn</code> 转热流。</p>
+<p class="num-item">② 缓存 + 网络的“先缓存后网络”模式是面试常考的设计题。</p>
+<p class="num-item">③ Repository 不应该持有 <code>viewModelScope</code>，自己持 <code>SupervisorJob</code> 作用域或只暴露冷流。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">UserRepo</span><span class="p">(</span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">api</span><span class="p">:</span><span class="w"> </span><span class="n">UserApi</span><span class="p">,</span><span class="w"> </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">dao</span><span class="p">:</span><span class="w"> </span><span class="n">UserDao</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">fun</span><span class="w"> </span><span class="nf">getUsers</span><span class="p">():</span><span class="w"> </span><span class="n">Flow</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">User</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flow</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="n">emit</span><span class="p">(</span><span class="n">dao</span><span class="p">.</span><span class="na">getAll</span><span class="p">())</span><span class="w">                    </span><span class="c1">// 先给缓存</span>
@@ -4212,8 +4213,8 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>catch</code> 在 <code>flowOn</code> 下游只能抓上游异常，<code>dao</code> 的异常也要在 <code>flow {}</code> 内处理。
-② Repository 层别碰 UI 的作用域：不持有 <code>viewModelScope</code>，只暴露冷流或自己持 <code>SupervisorJob</code> 作用域。</p>
+<p class="num-item">① <code>catch</code> 在 <code>flowOn</code> 下游只能抓上游异常，<code>dao</code> 的异常也要在 <code>flow {}</code> 内处理。</p>
+<p class="num-item">② Repository 层别碰 UI 的作用域：不持有 <code>viewModelScope</code>，只暴露冷流或自己持 <code>SupervisorJob</code> 作用域。</p>
 <h3 id="_287">面试官常追问</h3>
 <ul>
 <li>“先缓存后网络”模式怎么实现？——<code>flow</code> 里先 <code>emit</code> 缓存，再拉网络、写库、再 <code>emit</code> 新数据。</li>
@@ -4229,10 +4230,10 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_289">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>remember</code>：在重组中保留对象，key 变化时重新计算。
-② <code>derivedStateOf</code>：从一个或多个 State 派生出新 State，只有依赖变化时才重算，避免每次重组都算。
-③ <code>snapshotFlow</code>：把 Compose 的 State 转成冷流，用于“状态变化触发副作用”（如滚动位置变化时加载更多）。
-④ <code>rememberUpdatedState</code>：在副作用（<code>LaunchedEffect</code>）里捕获最新的回调 / 值，避免闭包过期。</p>
+<p class="num-item">① <code>remember</code>：在重组中保留对象，key 变化时重新计算。</p>
+<p class="num-item">② <code>derivedStateOf</code>：从一个或多个 State 派生出新 State，只有依赖变化时才重算，避免每次重组都算。</p>
+<p class="num-item">③ <code>snapshotFlow</code>：把 Compose 的 State 转成冷流，用于“状态变化触发副作用”（如滚动位置变化时加载更多）。</p>
+<p class="num-item">④ <code>rememberUpdatedState</code>：在副作用（<code>LaunchedEffect</code>）里捕获最新的回调 / 值，避免闭包过期。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@Composable</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">SearchBox</span><span class="p">(</span><span class="n">query</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="n">onQueryChange</span><span class="p">:</span><span class="w"> </span><span class="p">(</span><span class="kt">String</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Unit</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">listState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rememberLazyListState</span><span class="p">()</span>
@@ -4248,9 +4249,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① <code>remember</code> 的 key 变化会丢状态，key 要选真正决定值的那个。
-② <code>derivedStateOf</code> 必须配合 <code>by</code> 委托或 <code>.value</code> 读取才生效，光创建不读等于白写。
-③ <code>snapshotFlow</code> 发射的是 State 的快照变化，第一次收集会立即发射当前值。</p>
+<p class="num-item">① <code>remember</code> 的 key 变化会丢状态，key 要选真正决定值的那个。</p>
+<p class="num-item">② <code>derivedStateOf</code> 必须配合 <code>by</code> 委托或 <code>.value</code> 读取才生效，光创建不读等于白写。</p>
+<p class="num-item">③ <code>snapshotFlow</code> 发射的是 State 的快照变化，第一次收集会立即发射当前值。</p>
 <h3 id="_290">面试官常追问</h3>
 <ul>
 <li><code>derivedStateOf</code> 不用 <code>by</code> 委托会怎样？——必须配合 <code>by</code> 委托或 <code>.value</code> 读取才生效，否则派生值不会被订阅。</li>
@@ -4265,17 +4266,17 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_292">详细回答</h3>
 <p><strong>底层原理</strong></p>
-<p>① Compose 编译器用“稳定性”判断参数是否变化：稳定类型（基本类型、String、不可变数据类等）相同时跳过重组；不稳定类型（<code>List</code> 接口、<code>var</code> 属性、普通类）每次都可能触发重组。
-② <code>@Immutable</code>：这个类型的值创建后永远不变（所有属性都是 <code>val</code> 且类型也稳定）。
-③ <code>@Stable</code>：值可能变，但变化时会通知 Compose（通过 <code>State</code> 或 <code>equals</code> 比较）。</p>
+<p class="num-item">① Compose 编译器用“稳定性”判断参数是否变化：稳定类型（基本类型、String、不可变数据类等）相同时跳过重组；不稳定类型（<code>List</code> 接口、<code>var</code> 属性、普通类）每次都可能触发重组。</p>
+<p class="num-item">② <code>@Immutable</code>：这个类型的值创建后永远不变（所有属性都是 <code>val</code> 且类型也稳定）。</p>
+<p class="num-item">③ <code>@Stable</code>：值可能变，但变化时会通知 Compose（通过 <code>State</code> 或 <code>equals</code> 比较）。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@Immutable</span>
 <span class="kd">data</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nc">UserUiState</span><span class="p">(</span><span class="kd">val</span><span class="w"> </span><span class="nv">name</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">avatarUrl</span><span class="p">:</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span>
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① 最常见的性能坑：给 Composable 传 <code>List&lt;T&gt;</code>（接口类型不稳定）导致每次重组；解决办法是传 <code>ImmutableList</code>（kotlinx.collections.immutable）或加 <code>@Immutable</code> 包装。
-② <code>var</code> 属性会让数据类不稳定——UI 状态类全部用 <code>val</code>。
-③ 注解只是“承诺”，不是“保证”：写了 <code>@Immutable</code> 却在里面放 <code>var</code>，编译器不会拦你，重组照样乱。</p>
+<p class="num-item">① 最常见的性能坑：给 Composable 传 <code>List&lt;T&gt;</code>（接口类型不稳定）导致每次重组；解决办法是传 <code>ImmutableList</code>（kotlinx.collections.immutable）或加 <code>@Immutable</code> 包装。</p>
+<p class="num-item">② <code>var</code> 属性会让数据类不稳定——UI 状态类全部用 <code>val</code>。</p>
+<p class="num-item">③ 注解只是“承诺”，不是“保证”：写了 <code>@Immutable</code> 却在里面放 <code>var</code>，编译器不会拦你，重组照样乱。</p>
 <h3 id="_293">面试官常追问</h3>
 <ul>
 <li><code>List</code> 参数为什么会让 Composable 每次都重组？——<code>List</code> 是接口类型，编译器判定为不稳定，无法确认内容没变。</li>
@@ -4290,9 +4291,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_295">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① <code>collectAsState()</code> 把 <code>StateFlow</code> 转成 Compose 的 <code>State</code>，但它在 Composable 进入组合时就开始收集、不感知生命周期（后台也在收集）。
-② <code>collectAsStateWithLifecycle()</code>（<code>androidx.lifecycle:lifecycle-runtime-compose</code>）在生命周期低于 STARTED 时停止收集，恢复时继续，是推荐写法。
-③ 底层原理是 <code>collectAsStateWithLifecycle</code> 内部用了 <code>repeatOnLifecycle</code>；<code>minActiveState</code> 参数可以指定最低收集状态，默认 <code>STARTED</code>。</p>
+<p class="num-item">① <code>collectAsState()</code> 把 <code>StateFlow</code> 转成 Compose 的 <code>State</code>，但它在 Composable 进入组合时就开始收集、不感知生命周期（后台也在收集）。</p>
+<p class="num-item">② <code>collectAsStateWithLifecycle()</code>（<code>androidx.lifecycle:lifecycle-runtime-compose</code>）在生命周期低于 STARTED 时停止收集，恢复时继续，是推荐写法。</p>
+<p class="num-item">③ 底层原理是 <code>collectAsStateWithLifecycle</code> 内部用了 <code>repeatOnLifecycle</code>；<code>minActiveState</code> 参数可以指定最低收集状态，默认 <code>STARTED</code>。</p>
 <div class="highlight"><pre><span></span><code><span class="nd">@Composable</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">HomeScreen</span><span class="p">(</span><span class="n">viewModel</span><span class="p">:</span><span class="w"> </span><span class="n">HomeViewModel</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="nv">uiState</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">viewModel</span><span class="p">.</span><span class="na">uiState</span><span class="p">.</span><span class="na">collectAsStateWithLifecycle</span><span class="p">()</span>
@@ -4314,9 +4315,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_298">详细回答</h3>
 <p><strong>适用场景</strong></p>
-<p>① <code>by lazy</code>：适合“首次使用时才初始化、初始化代价大”的属性（如 Repository、解析器），默认线程安全。
-② <code>lateinit var</code>：适合“生命周期回调里赋值”的属性（如 <code>Activity.onCreate</code> 里初始化的 <code>adapter</code>）。
-③ ViewBinding 的标准写法是用可空 <code>_binding</code> + 非空 <code>binding</code> getter，在 <code>onDestroyView</code> 置空。</p>
+<p class="num-item">① <code>by lazy</code>：适合“首次使用时才初始化、初始化代价大”的属性（如 Repository、解析器），默认线程安全。</p>
+<p class="num-item">② <code>lateinit var</code>：适合“生命周期回调里赋值”的属性（如 <code>Activity.onCreate</code> 里初始化的 <code>adapter</code>）。</p>
+<p class="num-item">③ ViewBinding 的标准写法是用可空 <code>_binding</code> + 非空 <code>binding</code> getter，在 <code>onDestroyView</code> 置空。</p>
 <div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nc">HomeFragment</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">Fragment</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">var</span><span class="w"> </span><span class="nv">_binding</span><span class="p">:</span><span class="w"> </span><span class="n">FragmentHomeBinding?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span>
 <span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">val</span><span class="w"> </span><span class="nv">binding</span><span class="w"> </span><span class="k">get</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_binding</span><span class="o">!!</span><span class="w">   </span><span class="c1">// 仅在视图存活期访问</span>
@@ -4329,9 +4330,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>易错点</strong></p>
-<p>① Fragment 的 <code>onDestroyView</code> 后要手动置空或改用 <code>_binding</code> 模式，否则持有已销毁 View 的引用导致泄漏。
-② <code>binding</code> 的 <code>!!</code> 是这里唯一合理的用法（访问时机由生命周期保证）。
-③ <code>lateinit</code> 的 <code>isInitialized</code> 检查在 Fragment 复用时很有用。</p>
+<p class="num-item">① Fragment 的 <code>onDestroyView</code> 后要手动置空或改用 <code>_binding</code> 模式，否则持有已销毁 View 的引用导致泄漏。</p>
+<p class="num-item">② <code>binding</code> 的 <code>!!</code> 是这里唯一合理的用法（访问时机由生命周期保证）。</p>
+<p class="num-item">③ <code>lateinit</code> 的 <code>isInitialized</code> 检查在 Fragment 复用时很有用。</p>
 <h3 id="_299">面试官常追问</h3>
 <ul>
 <li>Fragment 里 <code>lateinit</code> 的 binding 不置空会怎样？——持有已销毁 View 的引用，导致内存泄漏。</li>
@@ -4348,14 +4349,14 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_301">详细回答</h3>
 <p><strong>性能影响</strong></p>
-<p>① <strong>装箱</strong>：可空基本类型（<code>Int?</code>）、泛型里的基本类型（<code>List&lt;Int&gt;</code>）会装箱，热路径上避免。
-② <strong>lambda 分配</strong>：非内联高阶函数的每次调用都会创建 lambda 对象，高频调用（如 <code>RecyclerView</code> 的 bind、每帧执行的代码）优先用内联函数或方法引用。
-③ <strong><code>inline</code> 的代价</strong>：内联大函数会增大字节码，只内联小而热的函数。
-④ <strong>字符串拼接</strong>：循环里用 <code>StringBuilder</code> 或 <code>buildString</code>，不要用 <code>+</code>。
-⑤ <strong>反射</strong>：<code>KClass</code>、<code>::class</code> 反射有性能开销，不要在热路径用。</p>
+<p class="num-item">① <strong>装箱</strong>：可空基本类型（<code>Int?</code>）、泛型里的基本类型（<code>List&lt;Int&gt;</code>）会装箱，热路径上避免。</p>
+<p class="num-item">② <strong>lambda 分配</strong>：非内联高阶函数的每次调用都会创建 lambda 对象，高频调用（如 <code>RecyclerView</code> 的 bind、每帧执行的代码）优先用内联函数或方法引用。</p>
+<p class="num-item">③ <strong><code>inline</code> 的代价</strong>：内联大函数会增大字节码，只内联小而热的函数。</p>
+<p class="num-item">④ <strong>字符串拼接</strong>：循环里用 <code>StringBuilder</code> 或 <code>buildString</code>，不要用 <code>+</code>。</p>
+<p class="num-item">⑤ <strong>反射</strong>：<code>KClass</code>、<code>::class</code> 反射有性能开销，不要在热路径用。</p>
 <p><strong>易错点</strong></p>
-<p>① Compose 里的性能：<code>remember</code> 缓存计算结果、<code>derivedStateOf</code> 避免无效重算、稳定参数跳过重组、不要在组合里做 IO 或大量计算。
-② 内联不是越多越好：大函数内联一次就复制一份代码，包体积和编译时间都会涨。</p>
+<p class="num-item">① Compose 里的性能：<code>remember</code> 缓存计算结果、<code>derivedStateOf</code> 避免无效重算、稳定参数跳过重组、不要在组合里做 IO 或大量计算。</p>
+<p class="num-item">② 内联不是越多越好：大函数内联一次就复制一份代码，包体积和编译时间都会涨。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// 装箱：Int? 和泛型里的 Int 会装箱，热路径避免</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">boxed</span><span class="p">:</span><span class="w"> </span><span class="kt">Int?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">42</span><span class="w">                     </span><span class="c1">// 装箱成 Integer</span>
 <span class="kd">val</span><span class="w"> </span><span class="nv">list</span><span class="p">:</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="kt">Int</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">listOf</span><span class="p">(</span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="m">2</span><span class="p">,</span><span class="w"> </span><span class="m">3</span><span class="p">)</span><span class="w">     </span><span class="c1">// 元素全部装箱</span>
@@ -4382,12 +4383,12 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_304">详细回答</h3>
 <p><strong>性能影响</strong></p>
-<p>① Kotlin stdlib 会增加约 1MB+ 的 DEX 体积（R8 / ProGuard 会裁剪未使用的部分，实际增量通常在几百 KB）。
-② Kotlin 的元数据（<code>@Metadata</code>）与合成方法也会增加少量体积。
-③ 缓解办法：开启 R8 全模式（<code>android.enableR8.fullMode=true</code>）、用 <code>isMinifyEnabled</code>、避免引入不必要的 Kotlin 扩展库（如 <code>kotlinx-coroutines-android</code> 只在需要时引入）。</p>
+<p class="num-item">① Kotlin stdlib 会增加约 1MB+ 的 DEX 体积（R8 / ProGuard 会裁剪未使用的部分，实际增量通常在几百 KB）。</p>
+<p class="num-item">② Kotlin 的元数据（<code>@Metadata</code>）与合成方法也会增加少量体积。</p>
+<p class="num-item">③ 缓解办法：开启 R8 全模式（<code>android.enableR8.fullMode=true</code>）、用 <code>isMinifyEnabled</code>、避免引入不必要的 Kotlin 扩展库（如 <code>kotlinx-coroutines-android</code> 只在需要时引入）。</p>
 <p><strong>易错点</strong></p>
-<p>① <code>inline</code> 函数会在每个调用点复制代码，滥用会胀包。
-② <code>data class</code> 的 <code>copy</code> / <code>componentN</code> 也是合成方法，大量数据类会累积体积——但都在可接受范围，不要因噎废食。</p>
+<p class="num-item">① <code>inline</code> 函数会在每个调用点复制代码，滥用会胀包。</p>
+<p class="num-item">② <code>data class</code> 的 <code>copy</code> / <code>componentN</code> 也是合成方法，大量数据类会累积体积——但都在可接受范围，不要因噎废食。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// app/build.gradle.kts：开 R8 全模式 + 混淆</span>
 <span class="n">android</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">buildTypes</span><span class="w"> </span><span class="p">{</span>
@@ -4416,13 +4417,13 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_307">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① K2 是 Kotlin 2.0 起默认的新编译器：前端重写，编译速度提升（官方数据约 2 倍，增量编译更快）、类型推断更准、智能转换更强。
-② 语言层面 K2 解锁了多接收者、上下文参数等新特性。
-③ 面试里讲三点就够：编译更快；对新语言特性的支持；迁移时注意检查更严格。</p>
+<p class="num-item">① K2 是 Kotlin 2.0 起默认的新编译器：前端重写，编译速度提升（官方数据约 2 倍，增量编译更快）、类型推断更准、智能转换更强。</p>
+<p class="num-item">② 语言层面 K2 解锁了多接收者、上下文参数等新特性。</p>
+<p class="num-item">③ 面试里讲三点就够：编译更快；对新语言特性的支持；迁移时注意检查更严格。</p>
 <p><strong>易错点</strong></p>
-<p>① K2 对某些旧代码的类型检查更严格（如智能转换、重载决议），升级后要修少量编译错误。
-② K2 的智能转换在更多场景生效（如 <code>when</code> 的 subject 智能转换）；某些以前能编译的模糊重载在 K2 下会报错。
-③ 团队升级 K2 前要先跑全量编译 + 测试，别直接上生产。</p>
+<p class="num-item">① K2 对某些旧代码的类型检查更严格（如智能转换、重载决议），升级后要修少量编译错误。</p>
+<p class="num-item">② K2 的智能转换在更多场景生效（如 <code>when</code> 的 subject 智能转换）；某些以前能编译的模糊重载在 K2 下会报错。</p>
+<p class="num-item">③ 团队升级 K2 前要先跑全量编译 + 测试，别直接上生产。</p>
 <div class="highlight"><pre><span></span><code><span class="c1">// K2 下智能转换更强：when 的 subject 也能被智能转换</span>
 <span class="kd">fun</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="kt">Any</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">is</span><span class="w"> </span><span class="kt">String</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">.</span><span class="na">length</span><span class="w">   </span><span class="c1">// K2：subject 被智能转换为 String</span>
@@ -4448,10 +4449,10 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </ol>
 <h3 id="_310">详细回答</h3>
 <p><strong>核心特性</strong></p>
-<p>① 防抖：输入停 300ms 后才搜，中间输入会取消上一次。
-② <code>filter { it.isNotBlank() }</code>：空输入不发请求。
-③ <code>flatMapLatest</code>：新输入取消旧请求，保证搜的永远是最新关键词。
-④ <code>stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())</code>：转成热流给 UI 订阅，无人订阅 5 秒后停掉上游。</p>
+<p class="num-item">① 防抖：输入停 300ms 后才搜，中间输入会取消上一次。</p>
+<p class="num-item">② <code>filter { it.isNotBlank() }</code>：空输入不发请求。</p>
+<p class="num-item">③ <code>flatMapLatest</code>：新输入取消旧请求，保证搜的永远是最新关键词。</p>
+<p class="num-item">④ <code>stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())</code>：转成热流给 UI 订阅，无人订阅 5 秒后停掉上游。</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nn">kotlin.time.Duration.Companion.milliseconds</span>
 
 <span class="kd">class</span><span class="w"> </span><span class="nc">SearchViewModel</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ViewModel</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
@@ -4470,9 +4471,9 @@ html:not([data-theme="light"]) .highlight{background:var(--code-bg)}
 </code></pre></div>
 
 <p><strong>适用场景</strong></p>
-<p>① 搜索用 <code>debounce</code>：等用户停手再搜，别每敲一个字发一次请求。
-② 高频传感器 / 滚动回调节流用 <code>sample</code>：固定周期取最新一个，丢掉中间值。
-③ 精确节流要自己写操作符（记录上次发射时间），<code>sample</code> / <code>conflate</code> 只是近似。</p>
+<p class="num-item">① 搜索用 <code>debounce</code>：等用户停手再搜，别每敲一个字发一次请求。</p>
+<p class="num-item">② 高频传感器 / 滚动回调节流用 <code>sample</code>：固定周期取最新一个，丢掉中间值。</p>
+<p class="num-item">③ 精确节流要自己写操作符（记录上次发射时间），<code>sample</code> / <code>conflate</code> 只是近似。</p>
 <h3 id="_311">面试官常追问</h3>
 <ul>
 <li><code>debounce</code> 与 <code>sample</code> 的区别？——前者是“安静一段时间后发射”，后者是“固定周期取最新”；搜索用 <code>debounce</code>，高频传感器 / 滚动回调节流用 <code>sample</code>。</li>
